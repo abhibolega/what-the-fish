@@ -17,6 +17,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 #acct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-weight:700}#acct span{overflow-wrap:anywhere}#acct button{flex:none;min-height:44px;font-size:16px;padding:8px 16px}
 #apav{width:100%;margin-bottom:12px}#am{color:var(--red);font-weight:700;min-height:1.4em}.fine{font-size:14px;margin:12px 0 0}
 #srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #0b33381c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#0b3338aa}.sp .unk b{color:inherit}
+.made{font-size:15px;text-align:center;margin:14px 0 0}.made a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
 #gate{background:var(--deep);z-index:9;text-align:center}#gic{width:150px;display:block;margin:0 auto 8px}
 button.pink{background:#ff9bb3}button:disabled{opacity:.5}
 input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:16px;padding:8px 14px;font:700 18px "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text;margin:4px 0 12px}
@@ -71,6 +72,7 @@ ul{list-style:none;margin:0 0 14px;padding:0}
 <p id="note">Look for bubbles and a shadow, then move your line there. You won’t know what it is until it’s out of the water. If the line twitches fast it’s a crab: don’t pull and it lets go. Hold the phone firmly.</p>
 <h2>What’s in the water</h2>
 <ul class="sp" id="guide"></ul>
+<p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p>
 </div></div>
 
 <div class="over" id="lob" hidden><div class="card"><h1>Fish together</h1><p id="lnote" role="status"></p>
@@ -100,7 +102,7 @@ ul{list-style:none;margin:0 0 14px;padding:0}
 <div class="row"><button id="again">New game</button><button id="menu" class="alt">Change controls</button></div>
 </div></div>
 
-<div class="over" id="gate" hidden><div class="card"><svg id="gic" viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#0b3338" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="42" y="8" width="36" height="66" rx="7" fill="#ffab1f"/><path d="M55 65h10M22 26Q10 44 22 62M22 62l-10-2M22 62l3-10M98 62Q110 44 98 26M98 26l10 2M98 26l-3 10"/></g></svg><h1 id="gh"></h1><p id="gp"></p></div></div>
+<div class="over" id="gate" hidden><div class="card"><svg id="gic" viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#0b3338" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="42" y="8" width="36" height="66" rx="7" fill="#ffab1f"/><path d="M55 65h10M22 26Q10 44 22 62M22 62l-10-2M22 62l3-10M98 62Q110 44 98 26M98 26l10 2M98 26l-3 10"/></g></svg><h1 id="gh"></h1><p id="gp"></p><p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p></div></div>
 
 <script>/* NET */
 /* Live play without accounts. Everyone with the same #code in the link shares a pond. Small state messages go through two
@@ -656,7 +658,7 @@ async function enter(u,h){ // u and h are already checked by the caller
  U={u,h,name:r.name||u,st:r};if(r.fresh&&guest>0)LS.s('wtf-ocean',0);apply(r);flush();return true}
 function logout(){flush(true);U=null;try{localStorage.removeItem('wtf-user')}catch{}ocean=Math.round(+LS.g('wtf-ocean',0))||0;who();$('stats').hidden=true;$('start').hidden=false}
 function who(){
- $('acct').hidden=!ONLINE;$('hi').textContent=U?'Hi, '+U.name:'Playing as a guest';$('me').textContent=U?'My stats':'Log in';
+ $('acct').hidden=!ONLINE;$('hi').textContent=U?'Hi, '+U.name:'Playing as a guest';$('me').textContent=U?'My stats':'Log in / Sign up';
  $('nick').hidden=$('nickl').hidden=!!U;if(U)$('nick').value=U.name.slice(0,10);tally()}
 /* log in and sign up */
 const pav=()=>{const u=LS.raw('sp-cur'),h=LS.raw('sp-ch');return u&&h&&/^[a-z0-9_]{3,16}$/.test(u)?{u,h}:null};

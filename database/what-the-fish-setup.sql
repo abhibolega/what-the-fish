@@ -1,4 +1,4 @@
--- What the Fish: saved stats and the ocean leaderboard.
+-- What the Fish: saved stats, the shared ocean and its leaderboard.
 -- Run this in Supabase > SQL Editor, in the SAME project as Straight to the Pavilion.
 -- It reuses that game's players table, so one username works in both games.
 -- It never changes the cricket game's data. It is safe to run again later.
@@ -169,6 +169,64 @@ returns jsonb language sql stable security definer set search_path = public as $
       order by w.points desc limit 50)
   ) x
 $$;
+
+-- The leaderboard with the player's own place in it, all time or this week.
+create or replace function public.wtf_board(p_week boolean default false, p_username text default null, p_hash text default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare u text; wk date := date_trunc('week', now() at time zone 'utc')::date; r jsonb;
+begin
+  select username into u from public.players where username = lower(p_username) and hash = p_hash;
+  with b as (
+    select s.username, s.ocean as points from public.wtf_stats s where not coalesce(p_week, false) and s.ocean > 0
+    union all
+    select w.username, w.points from public.wtf_weeks w where coalesce(p_week, false) and w.week = wk and w.points > 0
+  ), k as (select b.*, rank() over (order by b.points desc) as pos from b)
+  select jsonb_build_object(
+    'players', (select count(*) from k),
+    'me', (select jsonb_build_object('pos', k.pos, 'points', k.points) from k where k.username = u),
+    'top', coalesce((select jsonb_agg(jsonb_build_object('pos', t.pos, 'name', p.display_name, 'points', t.points, 'me', coalesce(t.username = u, false))
+                                      order by t.points desc, p.display_name)
+                     from (select * from k order by k.points desc limit 50) t join public.players p using (username)), '[]'::jsonb)) into r;
+  return r;
+end $$;
+
+-- The shared ocean: who is fishing right now, in groups of up to 6. Rows vanish 75 seconds after a phone goes quiet.
+create table if not exists public.wtf_sea (
+  id    text primary key,           -- a random id for this visit, not the username
+  shoal int not null,
+  seen  timestamptz not null default now()
+);
+create index if not exists wtf_sea_shoal on public.wtf_sea (shoal);
+alter table public.wtf_sea enable row level security;
+revoke all on public.wtf_sea from public, anon, authenticated;
+
+-- Called on arrival and then every 25 seconds. New arrivals join the fullest group with room;
+-- someone left alone is moved to a group that has people in it.
+create or replace function public.wtf_swim(p_id text, p_leave boolean default false)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare cur int; mates int := 0; best int;
+begin
+  if p_id is null or p_id !~ '^[0-9a-f]{16}$' then return jsonb_build_object('ok', false); end if;
+  perform pg_advisory_xact_lock(727016);
+  delete from public.wtf_sea where seen < now() - interval '75 seconds' or (p_leave and id = p_id);
+  if p_leave then return jsonb_build_object('ok', true); end if;
+  select shoal into cur from public.wtf_sea where id = p_id;
+  if cur is not null then select count(*) into mates from public.wtf_sea where shoal = cur and id <> p_id; end if;
+  if cur is null and (select count(*) from public.wtf_sea) >= 5000 then return jsonb_build_object('ok', false, 'why', 'busy'); end if;
+  if mates = 0 then
+    select shoal into best from public.wtf_sea where id <> p_id group by shoal
+    having count(*) < 6 and (cur is null or count(*) >= 2 or shoal < cur)
+    order by count(*) desc, shoal limit 1;
+    cur := coalesce(best, cur, (select min(n) from generate_series(1, 5001) n
+                                where not exists (select 1 from public.wtf_sea where shoal = n)));
+  end if;
+  insert into public.wtf_sea (id, shoal, seen) values (p_id, cur, now())
+  on conflict (id) do update set shoal = excluded.shoal, seen = now();
+  return jsonb_build_object('ok', true, 'shoal', cur, 'online', (select count(*) from public.wtf_sea));
+end $$;
+
+revoke all on function public.wtf_board(boolean,text,text), public.wtf_swim(text,boolean) from public, anon, authenticated;
+grant execute on function public.wtf_board(boolean,text,text), public.wtf_swim(text,boolean) to anon;
 
 revoke all on function public.wtf_view(text), public.wtf_me(text,text,int),
   public.wtf_log(text,text,text,text,jsonb,jsonb), public.wtf_top(boolean) from public, anon, authenticated;

@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261225212324">
+<meta name="wtf-build" content="20261225213028">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond or in the Indian Ocean. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 #apav{width:100%;margin-bottom:12px}#am{color:var(--red);font-weight:700;min-height:1.4em}.fine{font-size:14px;margin:12px 0 0}
 #srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #06384f1c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#06384faa}.sp .unk b{color:inherit}
 .made{font-size:15px;text-align:center;margin:14px 0 0}.made a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
-#upd{z-index:8}
+#upd{z-index:8}#ver{justify-self:center;min-height:44px;margin:-8px 0 0;padding:4px 14px;background:none;box-shadow:none;color:#fff;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .lab{font-weight:700;margin:0 0 6px}.or{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font-weight:700}.or::before,.or::after{content:"";flex:1;height:2px;background:#06384f33}
 .codein{display:flex;gap:10px}.codein input{flex:1;margin:0;text-align:center;letter-spacing:.3em;text-indent:.3em;font-size:24px;font-weight:800;text-transform:uppercase}.codein input::placeholder{color:#06384f55}.codein button{flex:none;min-width:96px}
 #lnote{margin:12px 0;font-weight:700;min-height:1.4em}#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;user-select:text;-webkit-user-select:text}#tiles b{background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:42px;line-height:1.45;font-weight:800}
@@ -129,6 +129,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 </div>
 <div class="more"><button id="share" class="sm">Share</button><button id="inst" class="sm" hidden>Install app</button></div>
 <p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p>
+<button id="ver" hidden></button>
 </div></div>
 
 <div class="over" id="lob" hidden><div class="card"><div class="bar"><button id="lback" class="sm">Back</button><h1>Fish together</h1></div>
@@ -536,6 +537,7 @@ addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMo
 let perms=null;if(window.claude&&claude.use)claude.use('permissions').then(p=>perms=p).catch(()=>{});
 const NOMO='Motion is not available in this view. On a phone, open this link in Chrome or Safari, not inside another app such as WhatsApp. Swipes work here.';
 async function enableMotion(btn){
+ if(seen){audio();motion=true;ref=null;peak=0;return ''} // already allowed on this page, so never ask again
  audio();const txt=btn.textContent;btn.disabled=true;btn.textContent='Checking motion…';let ok=true,why=NOMO;
  const ask=async()=>{for(const E of[window.DeviceMotionEvent,window.DeviceOrientationEvent])if(E&&E.requestPermission&&await E.requestPermission()!='granted')throw 0};
  const wait=async n=>{for(let i=0;i<n&&!seen;i++)await new Promise(r=>setTimeout(r,100));return seen};
@@ -873,13 +875,19 @@ if(U)rpc('wtf_me',{p_username:U.u,p_hash:U.h}).then(r=>{if(r&&r.ok&&U)apply(r);e
  BUILD goes up with every release, so an older copy from a slow server never looks like an update. */
 let updOn=false,updLater=0,updHash='',updTag='';
 const buildOf=t=>+((t.match(/name="wtf-build" content="(\d+)"/)||[])[1]||0),BUILD=buildOf(document.head.innerHTML);
+let updBusy=false,updLast=0;
 async function updCheck(){
- if(!ONLINE||updOn||navigator.onLine===false||!/^http/.test(location.protocol))return;
+ if(!ONLINE||updOn||updBusy||navigator.onLine===false||!/^http/.test(location.protocol))return;updBusy=true;updLast=Date.now();
+ try{await updLook()}finally{updBusy=false}}
+async function updLook(){
  const url=()=>location.pathname+'?off=1&u='+Date.now();
  try{const h=await fetch(url(),{method:'HEAD',cache:'no-store'}),tag=h.ok?(h.headers.get('etag')||h.headers.get('last-modified')||'').replace(/^W\//,''):'';if(!tag||tag==updTag)return;
   const r=await fetch(url(),{cache:'no-store'});if(!r.ok)return;const t=(await r.text()).replace(/^\uFEFF/,''),b=buildOf(t);if(!b||b<BUILD)return;
   const sum=await scramble('',t);updTag=tag;if(b==BUILD&&(!updHash||sum==updHash)){updHash=sum;return}
   updOn=true;updShow()}catch{}}
+// the version line at the foot of the menu: shows which release is running, and checks when tapped
+if(ONLINE&&BUILD){const b=String(BUILD),d=new Date(+b.slice(0,4),b.slice(4,6)-1,+b.slice(6,8));$('ver').hidden=false;const say=t=>{$('ver').textContent=t},rel='Version '+d.getDate()+' '+d.toLocaleString('en',{month:'short'})+', '+b.slice(8,10)+':'+b.slice(10,12);say(rel);
+ $('ver').onclick=async()=>{if(navigator.onLine===false){say('You’re offline');setTimeout(say,2500,rel);return}say('Checking…');updLater=0;updTag='';await updCheck();say(updOn?rel:'You have the latest version');setTimeout(say,2500,rel);updShow()}}
 const updShow=()=>{$('upd').hidden=!(updOn&&Date.now()>updLater&&(mode=='menu'||mode=='over')&&$('acc').hidden)};
 $('updno').onclick=()=>{updLater=Date.now()+600000;updShow()};
 $('updgo').onclick=async()=>{const b=$('updgo');b.disabled=true;b.textContent='Updating…';
@@ -887,7 +895,7 @@ $('updgo').onclick=async()=>{const b=$('updgo');b.disabled=true;b.textContent='U
  try{for(const k of await caches.keys())if(k.startsWith('wtf-'))await caches.delete(k)}catch{}
  try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(f=>setTimeout(f,3000))])}catch{}
  location.reload()};
-if(ONLINE){setTimeout(updCheck,4000);setInterval(updCheck,180000);setInterval(updShow,1000);addEventListener('online',updCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()})}
+if(ONLINE){setTimeout(updCheck,4000);setInterval(()=>{const rest=mode=='menu'||mode=='over';if(!document.hidden&&Date.now()-updLast>(rest?30000:120000))updCheck();updShow()},1000);addEventListener('pageshow',()=>updCheck());addEventListener('focus',()=>{if(Date.now()-updLast>5000)updCheck()});addEventListener('online',updCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()})}
 const goParty=()=>{if(party||!/^#([a-z]{4}|[a-z0-9]{6,20})$/i.test(location.hash))return;$('stats').hidden=$('end').hidden=true;if(mode!='menu')return;if(ONLINE&&!U)openAcc('Log in to join your friend’s pond party.',friends);else friends()};
 addEventListener('hashchange',goParty);goParty(); // opened from an invite link, or back after an update
 

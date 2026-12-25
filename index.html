@@ -27,8 +27,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261225210713">
-<meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond or in the Indian Ocean. Up to sixteen people can fish the same pond live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
+<meta name="wtf-build" content="20261225212324">
+<meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond or in the Indian Ocean. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -46,6 +46,10 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 #srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #06384f1c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#06384faa}.sp .unk b{color:inherit}
 .made{font-size:15px;text-align:center;margin:14px 0 0}.made a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
 #upd{z-index:8}
+.lab{font-weight:700;margin:0 0 6px}.or{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font-weight:700}.or::before,.or::after{content:"";flex:1;height:2px;background:#06384f33}
+.codein{display:flex;gap:10px}.codein input{flex:1;margin:0;text-align:center;letter-spacing:.3em;text-indent:.3em;font-size:24px;font-weight:800;text-transform:uppercase}.codein input::placeholder{color:#06384f55}.codein button{flex:none;min-width:96px}
+#lnote{margin:12px 0;font-weight:700;min-height:1.4em}#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;user-select:text;-webkit-user-select:text}#tiles b{background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:42px;line-height:1.45;font-weight:800}
+#cnt{margin-top:14px}
 #gate{background:var(--deep);z-index:9;text-align:center}#gic{width:150px;display:block;margin:0 auto 8px}
 button.sea2{background:#08779c;color:#fff}button:disabled{opacity:.5}
 input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:16px;padding:8px 14px;font:700 18px "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text;margin:4px 0 12px}
@@ -127,10 +131,18 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p>
 </div></div>
 
-<div class="over" id="lob" hidden><div class="card"><div class="bar"><button id="lback" class="sm">Back</button><h1>Fish together</h1></div><p id="lnote" role="status"></p>
+<div class="over" id="lob" hidden><div class="card"><div class="bar"><button id="lback" class="sm">Back</button><h1>Fish together</h1></div>
 <div id="joinbox"><label for="nick" id="nickl">Your name</label><input id="nick" maxlength="10" autocomplete="off" placeholder="Up to 10 letters">
-<div class="row"><button id="jM">Join with phone motion</button><button id="jT" class="alt">Join with swipes</button></div></div>
-<div id="waitbox" hidden><ul class="ppl" id="who"></ul><div class="row"><button id="inv" class="sea2">Invite friends</button><button id="lgo">Start game</button><button id="lquit" class="alt">Leave</button></div></div></div></div>
+<p class="lab">How do you want to fish?</p>
+<div class="seg" role="group" aria-label="How to fish"><button id="byM" aria-pressed="true">Phone motion</button><button id="byT" aria-pressed="false">Swipes</button></div>
+<div class="row"><button id="hostP">Host a pond party</button></div>
+<p class="or"><span>or join a friend’s party</span></p>
+<label for="code">Party code</label>
+<div class="codein"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD" aria-describedby="lnote"><button id="joinP" class="sea2">Join</button></div></div>
+<div id="waitbox" hidden><p class="lab">Party code</p><div id="tiles" aria-live="polite"></div>
+<div class="row"><button id="inv" class="sea2">Invite friends</button></div><p class="lab" id="cnt"></p><ul class="ppl" id="who"></ul></div>
+<p id="lnote" role="status"></p>
+<div class="row" id="waitrow" hidden><button id="lgo">Start game</button><button id="lquit" class="alt">Leave party</button></div></div></div>
 
 <div class="over" id="acc" hidden><form class="card" id="af"><div class="bar"><button type="button" id="aback" class="sm">Back</button><h1 id="ah">Log in</h1></div><p id="awhy"></p>
 <button type="button" id="apav" class="sea2" hidden></button>
@@ -168,10 +180,11 @@ if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('l
  const TE=new TextEncoder(),TD=new TextDecoder(),str=s=>{const b=TE.encode(s);return[b.length>>8,b.length&255,...b]};
  const pack=(type,body)=>{const n=[];let l=body.length;do{let b=l%128;l=Math.floor(l/128);n.push(l?b|128:b)}while(l);return new Uint8Array([type,...n,...body])};
  function relay(url,sub,onUp,onMsg){
-  const me={up:false,send(t,s){if(me.up)out(pack(0x30,[...str(t),...TE.encode(s)]))}};let ws=null,buf=new Uint8Array(0),heard=0,timer=0;
+  let dead=false;const me={up:false,close(){dead=true;me.up=false;clearTimeout(timer);clearInterval(beat);try{ws&&ws.close()}catch{}},send(t,s){if(me.up)out(pack(0x30,[...str(t),...TE.encode(s)]))}};let ws=null,buf=new Uint8Array(0),heard=0,timer=0;
   const out=b=>{try{if(ws&&ws.readyState==1)ws.send(b)}catch{}};
-  const again=w=>{if(w&&w!==ws)return;me.up=false;ws=null;clearTimeout(timer);timer=setTimeout(open,2500);if(w)try{w.close()}catch{}};
+  const again=w=>{if(dead||w&&w!==ws)return;me.up=false;ws=null;clearTimeout(timer);timer=setTimeout(open,2500);if(w)try{w.close()}catch{}};
   function open(){
+   if(dead)return;
    let w;try{w=new WebSocket(url,'mqtt')}catch{return again(null)}
    ws=w;w.binaryType='arraybuffer';buf=new Uint8Array(0);heard=Date.now();
    w.onopen=()=>out(pack(0x10,[...str('MQTT'),4,2,0,45,...str('pond_'+Math.random().toString(36).slice(2,14))]));
@@ -183,28 +196,27 @@ if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('l
      else if(type==9){me.up=true;onUp()}
      else if(type==3){const n=p[0]*256+p[1];onMsg(TD.decode(p.subarray(2,2+n)),TD.decode(p.subarray(2+n)))}}};
   }
-  setInterval(()=>{if(!ws)return;const q=Date.now()-heard;if(q>(me.up?50000:10000))again(ws);else if(me.up)out(new Uint8Array([0xC0,0]))},10000);
+  const beat=setInterval(()=>{if(!ws)return;const q=Date.now()-heard;if(q>(me.up?50000:10000))again(ws);else if(me.up)out(new Uint8Array([0xC0,0]))},10000);
   open();return me;
  }
- let code=(location.hash.match(/^#([a-z0-9]{6,20})$/)||[])[1];
- if(!code){const a=crypto.getRandomValues(new Uint8Array(10));code=[...a].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');try{history.replaceState(null,'','#'+code)}catch{}}
- addEventListener('hashchange',()=>{const m=location.hash.match(/^#([a-z0-9]{6,20})$/);if(m&&m[1]!=code)location.reload()});
- const id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join(''),base='wtf-pond-2/'+code+'/',seen=new Map();
- let mine={},seq=0,ok;const ready=new Promise(r=>ok=r);
- const links=(window.POND_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']).map(url=>relay(url,base+'+',()=>{ok(room);send()},(t,s)=>{
-  const p=t.slice(base.length);if(p==id||!/^[0-9a-f]{16}$/.test(p)||s.length>5000||!seen.has(p)&&seen.size>30)return;
-  let m;try{m=JSON.parse(s)}catch{return}const o=seen.get(p);if(!m||typeof m.q!='number'||!m.d||typeof m.d!='object'||o&&m.q<=o.q)return;
-  seen.set(p,{q:m.q,at:performance.now(),peer:{peer:p,kind:'viewer',sameTab:false,isMe:false,presence:m.d}})}));
+ const id=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ let mine={},seq=0,links=[],seen=new Map(),base='',turn=0;
  // each update goes through one relay, taking turns, so big groups use half the data
- const send=all=>{const s=JSON.stringify({q:++seq,d:mine});const up=links.filter(c=>c.up);if(all)up.forEach(c=>c.send(base+id,s));else if(up.length)up[seq%up.length].send(base+id,s)};
+ const send=all=>{const up=links.filter(c=>c.up);if(!up.length)return;const s=JSON.stringify({q:++seq,d:mine});if(all)up.forEach(c=>c.send(base+id,s));else up[seq%up.length].send(base+id,s)};
  setInterval(()=>{if(mine.in)send(1)},1000);
- addEventListener('pagehide',()=>{if(mine.in){mine={};send(1)}});
- const room={peers(){const n=performance.now();return[{peer:id,kind:'viewer',sameTab:true,isMe:true,presence:mine},...[...seen.values()].filter(o=>n-o.at<6000).map(o=>o.peer)]},
-  async presence(p){const was=mine.in;mine={...mine,...p};for(const k in mine)if(mine[k]===null)delete mine[k];if(was||mine.in)send()},onPeers:()=>()=>{}};
- setTimeout(()=>{if(!links.some(c=>c.up)){window.pondNote='Can’t reach the pond server. Check your internet, or open this page in Chrome or Safari instead of a preview. Still trying…';dispatchEvent(new Event('pondnote'))}},12000);
- window.claude={use:async n=>n=='room'?ready:null};
- addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('inv');b.onclick=async()=>{const url=location.href.split('#')[0]+'#'+code;
-  try{if(navigator.share)await navigator.share({title:'What the Fish',text:'Come fish with me in What the Fish',url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent=url}}});
+ addEventListener('pagehide',()=>{if(mine.in){const was=mine;mine={};send(1);mine=was}});
+ const room={
+  // open the pond with this code; resolves once connected, rejects if no relay answers
+  enter(code){room.leave();const my=++turn;base='wtf-pond-3/'+code+'/';const b=base;seen=new Map();const at=seen;
+   return new Promise((ok,no)=>{const t=setTimeout(()=>{if(my==turn){room.leave();no(new Error('relay'))}},12000);
+    links=(window.POND_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt']).map(url=>relay(url,b+'+',()=>{clearTimeout(t);ok();if(my==turn&&mine.in)send(1)},(tp,s)=>{
+     const p=tp.slice(b.length);if(p==id||!/^[0-9a-f]{16}$/.test(p)||s.length>5000||!at.has(p)&&at.size>40)return;
+     let m;try{m=JSON.parse(s)}catch{return}const o=at.get(p);if(!m||typeof m.q!='number'||!m.d||typeof m.d!='object'||o&&m.q<=o.q)return;
+     at.set(p,{q:m.q,at:performance.now(),peer:{peer:p,kind:'viewer',sameTab:false,isMe:false,presence:m.d}})}))})},
+  leave(){turn++;const old=links;links=[];mine={};seen=new Map();setTimeout(()=>old.forEach(c=>c.close()),400)},
+  peers(){const n=performance.now();return[{peer:id,kind:'viewer',sameTab:true,isMe:true,presence:mine},...[...seen.values()].filter(o=>n-o.at<6000).map(o=>o.peer)]},
+  async presence(p){const was=mine.in;mine={...mine,...p};for(const k in mine)if(mine[k]===null)delete mine[k];if(was||mine.in)send(!mine.in)},onPeers:()=>()=>{}};
+ window.claude={use:async n=>n=='room'?room:null};
 })();
 </script>
 <script>
@@ -373,7 +385,7 @@ function paint(x){
 const GAME=300; // seconds in one game
 const clock=()=>{const s=Math.max(0,Math.ceil(left)),t=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if($('time').textContent!=t){$('time').textContent=t;$('clock').className=s<=10?'low':'';if(s<=5&&s&&mode!='menu')tone([880],.05)}};
 let mode='menu',left=GAME,score=0,fish=[],rings=[],drops=[],bub=[],bag=[],msgs=[],T=0,motion=false,muted=false,tMode=0;
-let paused=false,cd=0,R=null,skip={id:0,t:0},fid=Math.floor(Math.random()*1e6)*1000;
+let paused=false,hold=false,myEnd=null,cd=0,R=null,skip={id:0,t:0},fid=Math.floor(Math.random()*1e6)*1000;
 const L={x:0,z:0,sx:0,vx:0}; let slow=0,dragging=false,outK=null,outT=0,hp=0,ha=0;const FT=()=>dragging?1.6:.65,RT=()=>dragging?1.35:.55;
 let cast=null,bite=null,caught=null,bend=0,ready0=0;
 let best=0;try{best=+localStorage.getItem('pond-best')||0}catch{}
@@ -386,7 +398,7 @@ function set(m){mode=m;tMode=0;tip(TIP[m]?TIP[m]():'',m=='bite')}
 function begin(){unpause();score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=null;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
  $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready')}
 function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':'Change controls';
- if(party){$('endh').textContent=up?'Time’s up!':who?who+' ended the game.':'';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);const fs=score,id=rid;setTimeout(()=>{const o=[...views.values()].filter(v=>v.r===id);endGame({score:fs,party:o.length>0,won:o.length>0&&o.every(v=>v.s<fs)})},700);return}
+ if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
  if(bag.length)endGame({score,party:false});
  $('endh').textContent=up?'Time’s up!':'';$('rank').replaceChildren();$('rank').dataset.k='';const nb=score>best;if(nb){best=score;try{localStorage.setItem('pond-best',best)}catch{}}
  $('big').textContent=String(score).replace('-','\u2212');
@@ -411,8 +423,8 @@ function land(){
   s.p>99?tone([523,659,784,1047,784,1047,1319],.12):s.p>0?tone([523,659,784,...(s.p>25?[1047]:[])],.09):tone(s.k?[196,185,175,98]:[220,165],.2,'sawtooth');buzz(s.p>0?80:[200,80,200]);if(!party)setTimeout(()=>fish.push(spawn()),900)}
  else set('ready');
 }
-function step(dt){
- T+=dt;tMode+=dt;const play=mode!='menu'&&mode!='over';
+function step(dt,still){ // still: this player is paused while the shared pond moves on
+ T+=dt;if(!still)tMode+=dt;const play=mode!='menu'&&mode!='over';
  if(play&&world=='pond'){left-=dt;clock();if(left<=0){if(R){pz={k:pz.k+1,v:2,n:''};sendAge=9}return finish('',true)}}
  if(party&&decks()!=shown)resize();
  skip.t-=dt;const own=!party||R||!play;if(party&&R&&play)while(fish.length<shoal())fish.push(spawn());
@@ -424,6 +436,7 @@ function step(dt){
   if(own&&f.x*f.d>1.4)Object.assign(f,spawn())}
   if((f.nb-=dt)<0){f.nb=rnd(.5,1.3);bub.push({x:f.x+rnd(-.04,.04),z:f.z,t:0,r:rnd(2.5,5)})}}
  if(mode=='menu'||mode=='over'){while(fish.length<9)fish.push(spawn(1))}
+ if(!still){
  if(mode=='fly'){L.z=cast.z*Math.min(1,tMode/FT());if(tMode>=FT()){L.z=cast.z;set('water');splash(L.x,L.z,10);tone([300,180],.06,'sine')}}
  if(mode=='water'){
   L.sx=clamp(L.sx+tilt*1.9*dt,-1,1);const o=L.x;L.x=lerp(L.x,L.sx,1-Math.exp(-9*dt));L.vx=(L.x-o)/dt;
@@ -436,6 +449,7 @@ function step(dt){
  if(mode=='reel'&&tMode>RT())land();
  if(mode=='show'&&tMode>(caught&&caught.sp.p>99?3:1.7)){const s=caught&&caught.sp;caught=null;if(s&&s.out){outK=s;outT=s.out;set('out');noise(.5,300);buzz([300,100,300])}else set('ready')}
  if(mode=='out'){outT-=dt;const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':(outK.k=='shark'?'Eaten by a shark! ':'Eaten by a crocodile! ')+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);if(outT<=0){outK=null;set('ready');tone([392,523],.1)}}
+ }
  const bt=mode=='bite'?1:mode=='reel'?.7:mode=='fly'&&tMode<.2?-.6:0;bend=lerp(bend,bt,1-Math.exp(-12*dt));
  for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<1.2);for(const b of bub)b.t+=dt;bub=bub.filter(b=>b.t<1.3);for(const m of msgs)m.t+=dt;msgs=msgs.filter(m=>m.t<1.2);
  for(const d of drops){d.t+=dt;d.vy+=620*d.s*dt;d.x+=d.vx*dt;d.y+=d.vy*dt}drops=drops.filter(d=>d.t<.75);
@@ -536,12 +550,14 @@ $('goM').onclick=async()=>{const why=await enableMotion($('goM'));if(why)$('note
 $('again').onclick=()=>{audio();party?startRound():begin()};$('menu').onclick=()=>{if(party)return leaveParty();$('end').hidden=true;$('start').hidden=false;motion=false;tilt=0;mode='menu'};
 
 /* ---------- pause: freezes the round, then counts 3-2-1 so the tap itself can't cast ---------- */
-function unpause(){clearTimeout(cd);paused=false;$('pz').hidden=$('count').hidden=true}
-function pause(ask){if(mode=='menu'||mode=='over'||world=='ocean')return;if(party)pz={k:pz.k+1,v:1,n:nick};freeze('',ask===true)}
-function freeze(who,ask){clearTimeout(cd);$('pzh').textContent=ask?'End the game?':'Paused';$('resume').textContent=ask?'Keep fishing':'Resume';$('fin').textContent=party?'End game for everyone':'End game';$('pzt').textContent=!party?'You get a short countdown before play starts again.':(who?who+' paused the game':'You paused the game')+' for everyone. Any player can resume or end it.';$('quit').textContent=party?'Leave':'Change controls';paused=true;d0=null;$('count').hidden=true;$('pz').hidden=false;$('resume').focus({preventScroll:true})}
-function resume(){if(!paused||$('pz').hidden)return;audio();if(party)pz={k:pz.k+1,v:0,n:nick};countdown()}
+function unpause(){clearTimeout(cd);paused=hold=false;$('pz').hidden=$('count').hidden=true}
+/* In a party, pausing or ending is personal: your line stops, while the pond and the clock carry on for the others. */
+function pause(ask){if(mode=='menu'||mode=='over'||world=='ocean'||hold)return;clearTimeout(cd);$('pzh').textContent=ask?'End your game?':'Paused';$('resume').textContent=ask?'Keep fishing':'Resume';$('fin').textContent=party?'End my game':'End game';
+ $('pzt').textContent=!party?'You get a short countdown before play starts again.':ask?'Your score stays in the ranking. Everyone else keeps fishing.':'Only you are paused. The clock keeps running and everyone else keeps fishing.';
+ $('quit').textContent=party?'Leave party':'Change controls';paused=true;d0=null;$('count').hidden=true;$('pz').hidden=false;$('resume').focus({preventScroll:true})}
+function resume(){if(!paused||$('pz').hidden)return;audio();countdown()}
 function countdown(){$('pz').hidden=true;let n=3;const tick=()=>{if(!n){unpause();ref=null;peak=0;return}$('count').textContent=n--;$('count').hidden=false;cd=setTimeout(tick,650)};clearTimeout(cd);tick()}
-$('exit').onclick=()=>{bite=caught=outK=null;$('hud').hidden=true;tip('');mode='menu';tally();flush();$('start').hidden=false;motion=false;tilt=0};$('pause').onclick=()=>pause();$('stop').onclick=()=>pause(true);$('fin').onclick=()=>{audio();if(party)pz={k:pz.k+1,v:2,n:nick};sendAge=9;finish('')};$('resume').onclick=resume;$('restart').onclick=()=>{audio();begin()};
+$('exit').onclick=()=>{bite=caught=outK=null;$('hud').hidden=true;tip('');mode='menu';tally();flush();$('start').hidden=false;motion=false;tilt=0};$('pause').onclick=()=>pause();$('stop').onclick=()=>pause(true);$('fin').onclick=()=>{audio();finish('')};$('resume').onclick=resume;$('restart').onclick=()=>{audio();begin()};
 $('quit').onclick=()=>{if(party)return leaveParty();unpause();$('hud').hidden=true;tip('');$('menu').click()};
 document.addEventListener('visibilitychange',()=>{if(!party){if(document.hidden)pause()}else if(room)room.presence({aw:document.hidden?1:0}).catch(()=>{})});
 
@@ -566,29 +582,66 @@ let room=null,roomKnown=false,nick='',seat=0,rid=0,gen=0,got=[],nc=0,li=0,hostF=
 const views=new Map(),shoal=()=>Math.min(24,12+Math.max(0,crowd()-4));
 try{nick=localStorage.getItem('pond-name')||''}catch{}
 $('nick').value=nick;
-if(window.claude&&claude.use)claude.use('room').then(r=>{room=r;roomKnown=true;if(r)r.onPeers(()=>{},()=>{room=null;if(party)leaveParty();lobby()});lobby()}).catch(()=>{roomKnown=true;lobby()});else roomKnown=true;
-const NOROOM='Playing together is not available here. Each player has to be signed in to Claude and invited to this game by its owner.';
+if(window.claude&&claude.use)claude.use('room').then(r=>{room=r&&r.enter?r:null;roomKnown=true;lobby()}).catch(()=>{roomKnown=true;lobby()});else roomKnown=true;
+/* Private parties: the host opens a pond and gets a 4-letter code, and friends type it in. An invite link only fills in the code. */
+const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ',newCode=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(b=>LETTERS[b%24]).join(''),rest=ms=>new Promise(r=>setTimeout(r,ms));
+let code='',ho=0,hoMax=0,hostName='',iHost=false,hostGone=0,finding=false,byMotion=true,saved={};
+try{byMotion=localStorage.getItem('wtf-by')!='swipe';saved=JSON.parse(localStorage.getItem('wtf-last'))||{}}catch{}
+const keep=()=>{try{localStorage.setItem('wtf-last',JSON.stringify(saved))}catch{}},note=t=>{$('lnote').textContent=t};
+function steer(how){byMotion=how!='swipe';$('byM').setAttribute('aria-pressed',byMotion);$('byT').setAttribute('aria-pressed',!byMotion);try{localStorage.setItem('wtf-by',how)}catch{}}
 function lobby(){
- $('lnote').textContent=!room?(window.pondNote||'Connecting to the pond…'):party?(views.size?'Everyone here starts together. Anyone can press Start.':'Waiting for friends. Send them the invite link, then they tap Play with friends.'):'Pick how you want to fish. Up to 16 can play.';
- $('jM').disabled=$('jT').disabled=!room;$('joinbox').hidden=$('lback').hidden=party;$('waitbox').hidden=!party;
- if(!party)return;const a=[...views.values()].map(v=>[v.seat,v.name]);a.push([seat,nick+' (you)']);
+ $('joinbox').hidden=$('lback').hidden=party;$('waitbox').hidden=$('waitrow').hidden=!party;$('hostP').disabled=$('joinP').disabled=finding||!room;
+ if(!party){if(roomKnown&&!room)note('Pond parties are not available here.');return}
+ if($('tiles').textContent!=code)$('tiles').replaceChildren(...[...code].map(c=>{const b=document.createElement('b');b.textContent=c;return b}));
+ const n=crowd();$('cnt').textContent=n==1?'1 player here':n+' of '+MAX+' players here';$('lgo').hidden=!iHost;
+ note(iHost?(n>1?'Everyone here starts together when you tap Start game.':'Share the code. Friends tap Play with friends and type it in.'):hostName?'Waiting for '+hostName+' to start the game.':'Waiting for the host…');
+ const a=[...views.values()].map(v=>[v.seat,v.name+(v.host?' (host)':'')]);a.push([seat,nick+(iHost?' (host, you)':' (you)')]);
  rows($('who'),a.sort((x,y)=>x[0]-y[0]).map(([s,n])=>[s,n,'']));
 }
 function rows(el,list){const key=JSON.stringify(list);if(el.dataset.k==key)return;el.dataset.k=key;el.classList.toggle('many',list.length>5);
  el.replaceChildren(...list.map(([s,n,p])=>{const l=document.createElement('li'),i=document.createElement('i'),b=document.createElement('b'),u=document.createElement('span');i.style.background=COL[s];u.textContent=n;b.textContent=p;l.append(i,u,b);return l}))}
 function others(){const a=[];if(room)for(const p of room.peers()){const d=p.presence;if(!p.sameTab&&p.kind=='viewer'&&d&&d.in===1)a.push([String(p.peer),d])}return a}
 const myPeer=()=>{const p=room&&room.peers().find(p=>p.sameTab);return p?String(p.peer):'~'};
-function joinParty(){setWorld('pond');
- const used=others().map(o=>o[1].st);if(used.length>=MAX){$('lnote').textContent='The pond is full. Sixteen people are already fishing.';return}
- nick=$('nick').value.trim().slice(0,10)||'Friend';try{localStorage.setItem('pond-name',nick)}catch{}
- seat=freeSeats(used)[0];sendAge=1;party=true;fish=[];resize();R=null;rid=0;got=[];score=0;mode='menu';document.body.classList.add('party');net(0);lobby();
+async function ready4(btn){ // sound and motion need the tap itself, so this comes first
+ if(finding||!room)return false;audio();if(byMotion&&!motion){const why=await enableMotion(btn);if(why){note(why.replace(' Swipes work here.','')+' To play right now, choose Swipes above.');return false}}if(!byMotion){motion=false;tilt=0}
+ setWorld('pond');finding=true;lobby();return true}
+async function hostParty(again){
+ if(!await ready4($('hostP')))return;note('Opening your pond…');
+ try{for(let i=0;i<4;i++){const c=again||newCode();await room.enter(c);await rest(1400);if(!others().length||again){sit(c,true);return}}note('Couldn’t open a pond. Try again.')} // a code already in use gets swapped
+ catch{note('Couldn’t reach the pond server. Check your internet and try again.')}finally{finding=false;lobby()}}
+async function joinCode(c){
+ c=String(c).trim().toUpperCase();$('code').value=c;if(!/^[A-Z]{4}$/.test(c)){note('Enter the 4-letter party code.');return}
+ if(!await ready4($('joinP')))return;note('Looking for party '+c+'…');
+ try{await room.enter(c);let n=0;while(!others().length&&n++<18)await rest(250);
+  if(!others().length){if(saved.code==c&&saved.host&&Date.now()-saved.t<1800000){sit(c,true);return}room.leave();note('No party found with code '+c+'. Check the letters, or ask the host for a new code.');return}
+  await rest(1300);if(others().length>=MAX){room.leave();note('That party is full. Sixteen people are already fishing.');return}sit(c,false)}
+ catch{note('Couldn’t reach the pond server. Check your internet and try again.')}finally{finding=false;lobby()}}
+function sit(c,host){
+ code=c;const used=others().map(o=>o[1].st);nick=$('nick').value.trim().slice(0,10)||'Friend';try{localStorage.setItem('pond-name',nick)}catch{}
+ hoMax=0;for(const o of others())hoMax=Math.max(hoMax,num(o[1].ho,0,1e9));ho=host?hoMax+1:0;iHost=host;hostName='';hostGone=0;
+ seat=freeSeats(used)[0];sendAge=1;party=true;fish=[];resize();R=null;rid=0;gen=0;pz={k:0,v:0,n:''};got=[];score=0;mode='menu';document.body.classList.add('party');
+ saved={...(saved.code==c?saved:{}),code:c,host,t:Date.now()};keep();try{history.replaceState(null,'','#'+c)}catch{}
+ net(0);lobby();
 }
 function leaveParty(){
- if(room)room.presence({in:null,R:null,F:null,h:null,g:null,z:null}).catch(()=>{});
- party=false;R=null;views.clear();fish=[];resize();unpause();document.body.classList.remove('party');$('hud').hidden=true;tip('');$('end').hidden=true;$('lob').hidden=true;$('start').hidden=false;mode='menu';motion=false;tilt=0;
+ if(!myEnd&&rid&&mode!='menu'&&mode!='over'&&bag.length)myEnd={score,id:rid};logEnd();
+ if(room){room.presence({in:null,R:null,F:null,h:null,g:null,z:null}).catch(()=>{});room.leave()}
+ saved={};keep();code='';$('code').value='';ho=0;iHost=false;try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ party=false;R=null;views.clear();fish=[];resize();unpause();document.body.classList.remove('party');$('hud').hidden=true;tip('');$('end').hidden=true;$('lob').hidden=true;$('start').hidden=false;mode='menu';motion=false;tilt=0;hostUI();lobby();
 }
-function startRound(){gen++;R={g:gen,id:1+Math.floor(Math.random()*1e9),left:GAME,t:0};pz={k:pz.k+1,v:0,n:''};enterRound(R.id)}
-function enterRound(id,l=GAME){rid=id;got=[];$('lob').hidden=true;begin();left=l;clock();if(!R)fish=[];hostF=null;paused=true;countdown()}
+/* one player hosts: they start each game. If they leave, or lock the phone for a while, the next player takes over */
+function pickHost(list,me,dt){
+ let best=ho?{k:ho,peer:me,name:nick,aw:false}:null;
+ for(const [peer,d] of list){const k=num(d.ho,0,1e9);hoMax=Math.max(hoMax,k);if(k&&(!best||k>best.k||k==best.k&&peer<best.peer))best={k,peer,name:String(d.n||'Friend').slice(0,10),aw:d.aw===1}}
+ if(best&&best.peer!==me)ho=0;hoMax=Math.max(hoMax,ho);hostGone=!best||best.aw?hostGone+dt:0;
+ if(hostGone>(best?8:2)&&![...views.values()].some(v=>!v.aw&&v.seat<seat)){ho=++hoMax;best={k:ho,peer:me,name:nick};hostGone=0}
+ iHost=!!best&&best.peer===me;hostName=best?best.name:'';for(const v of views.values())v.host=!!best&&best.peer===v.peer;hostUI()}
+const fishing=v=>v.r===rid&&v.mode!='menu'&&v.mode!='over',busyPond=()=>[...views.values()].some(fishing);
+// a party result counts once the last angler is done, so ending early can't steal a win
+function logEnd(){if(!myEnd)return;const m=myEnd,o=[...views.values()].filter(v=>v.r===m.id);myEnd=null;endGame({score:m.score,party:o.length>0,won:o.length>0&&!busyPond()&&o.every(v=>v.s<m.score)})}
+function hostUI(){const b=$('again'),busy=party&&busyPond(),wait=busy||party&&!iHost,t=busy?'Others are still fishing…':wait?'Waiting for '+(hostName||'the host')+'…':'New game';if(b.textContent!=t)b.textContent=t;b.disabled=wait}
+function startRound(){if(party&&(!iHost||busyPond()))return;gen++;R={g:gen,id:1+Math.floor(Math.random()*1e9),left:GAME,t:0};pz={k:pz.k+1,v:0,n:''};enterRound(R.id)}
+function enterRound(id,l=GAME){rid=id;got=[];$('lob').hidden=true;begin();if(saved.rid===id&&saved.s){score=saved.s;$('score').textContent=label(score)}left=l;clock();if(!R)fish=[];hostF=null;logEnd();paused=hold=true;countdown()}
 function net(dt){
  if(!room)return;const me=myPeer(),list=others(),here=new Set();let host=R?{peer:me,R}:null;
  for(const [peer,d] of list){
@@ -596,19 +649,20 @@ function net(dt){
   if(!v){v={peer,x,z,cnt:d.c,pop:null,tm:0};views.set(peer,v)}
   if(v.mode!=m){if(m=='water'&&v.mode=='fly'||m=='reel')splash(x,z,8);v.mode=m;v.tm=0;if(m=='water'){v.x=x;v.z=z}}else v.tm+=dt;
   const ez=1-Math.exp(-(crowd()>10?6:crowd()>5?9:14)*dt);v.x=lerp(v.x,x,ez);v.z=lerp(v.z,z,ez);v.cz=num(d.cz,0,1,.5);
-  v.name=String(d.n||'Friend').slice(0,10);v.seat=st;v.s=Math.round(num(d.s,-9999,9999));v.r=d.r;v.aw=d.aw===1;v.crab=d.k===1;v.ci=SP[d.ci]?d.ci:-1;v.sl=d.sl===1;v.ou=Array.isArray(d.ou)&&SP[d.ou[0]]?[SP[d.ou[0]],Math.round(num(d.ou[1],0,99))]:null;v.h=d.h||0;v.g=Array.isArray(d.g)?d.g:[];
+  v.name=String(d.n||'Friend').slice(0,10);v.seat=st;v.s=Math.round(num(d.s,-9999,9999));v.r=d.r;v.aw=d.aw===1;v.pa=d.pa===1;v.crab=d.k===1;v.ci=SP[d.ci]?d.ci:-1;v.sl=d.sl===1;v.ou=Array.isArray(d.ou)&&SP[d.ou[0]]?[SP[d.ou[0]],Math.round(num(d.ou[1],0,99))]:null;v.h=d.h||0;v.g=Array.isArray(d.g)?d.g:[];
   if(d.c!==v.cnt){v.cnt=d.c;if(SP[d.li])v.pop={t:0,i:d.li}}if(v.pop&&(v.pop.t+=dt)>1.9)v.pop=null;
   if(v.seat==seat&&peer<me){const used=list.map(o=>o[1].st);const free=freeSeats(used);if(free.length){seat=free[Math.floor(Math.random()*Math.min(2,free.length))];resize()}}
-  const q=d.z2;if(q&&typeof q=='object'){const k=num(q.k,0,1e9),w=q.v===2?2:q.v?1:0;if(k*3+w>pz.k*3+pz.v){pz={k,v:w,n:String(q.n||'').slice(0,10)};if(mode!='menu'&&mode!='over'){if(w==2)finish(pz.n,!pz.n);else if(w)freeze(pz.n);else if(paused)countdown()}}}
+  const q=d.z2;if(q&&typeof q=='object'){const k=num(q.k,0,1e9),w=q.v===2?2:q.v?1:0;if(k*3+w>pz.k*3+pz.v){pz={k,v:w,n:String(q.n||'').slice(0,10)};if(mode!='menu'&&mode!='over'){if(w==2)finish('',true)}}}
   const r=d.R;if(r&&typeof r=='object'){const g=num(r.g,0,1e9);gen=Math.max(gen,g);if(!host||g>host.R.g||g==host.R.g&&peer<host.peer)host={peer,R:r,F:d.F,aw:v.aw}}
  }
  for(const k of views.keys())if(!here.has(k))views.delete(k);
+ pickHost(list,me,dt);if(myEnd&&(myEnd.t+=dt)>.7&&!busyPond())logEnd();
  if(host&&host.R!==R){ // someone else is hosting
   R=null;if(host.R.t!==hostT){hostT=host.R.t;hostAge=0}else hostAge+=dt;const l=num(host.R.left,0,GAME,GAME);
   if(host.R.id!==rid&&pz.v!=2&&typeof host.R.id=='number')enterRound(host.R.id,l);
   if(host.R.id===rid&&mode!='menu'&&mode!='over'){if(Math.abs(left-l)>.7)left=l;if(host.F!==hostF&&Array.isArray(host.F)){hostF=host.F;syncFish(hostF)}}
  }else hostAge=0;
- if(!R&&rid&&mode!='menu'&&mode!='over'&&(!host||host.aw||hostAge>2.5)&&![...views.values()].some(v=>!v.aw&&v.peer<me&&v.peer!==(host&&host.peer))){gen++;R={g:gen,id:rid,left,t:0}}
+ if(!R&&rid&&mode!='menu'&&mode!='over'&&(!host||host.aw||hostAge>2.5)&&![...views.values()].some(v=>!v.aw&&fishing(v)&&v.peer<me&&v.peer!==(host&&host.peer))){gen++;R={g:gen,id:rid,left,t:0}}
  // a fish belongs to whoever hooked it first
  const taken=new Set(got);for(const f of fish)f.by=null;
  for(const v of views.values()){if(v.r!==rid)continue;v.g.forEach(i=>taken.add(i));if(v.h){const f=fish.find(f=>f.id===v.h);if(f&&!(bite&&bite.f==f))f.by=v}
@@ -617,7 +671,8 @@ function net(dt){
  // bigger groups send a little less often, to save data
  if((sendAge+=dt)>(mode=='menu'||mode=='over'?.4:.09*Math.max(1,crowd()/4.5))||!dt){sendAge=0;if(R){R={...R,left:r3(left),t:R.t+1}}
   const at=toPond(L.x,L.z),turn=TURN[deckOf(seat)]*Math.PI/2;
-  room.presence({in:1,n:nick,st:seat,m:mode,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,s:score,r:rid,k:bite&&bite.f.sp.crab?1:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,ou:mode=='out'?[SP.indexOf(outK),Math.ceil(outT)]:null,aw:document.hidden?1:0,z2:pz,
+  if(saved.rid!==rid||saved.s!==score||Date.now()-saved.t>60000){saved={code,host:iHost,rid,s:score,t:Date.now()};keep()}
+  room.presence({in:1,ho,n:nick,st:seat,m:mode,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,s:score,r:rid,k:bite&&bite.f.sp.crab?1:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,ou:mode=='out'?[SP.indexOf(outK),Math.ceil(outT)]:null,aw:document.hidden?1:0,pa:paused&&!hold?1:0,z2:pz,
    R:R||null,F:R?fish.map(f=>[f.id,SP.indexOf(f.sp),...toPond(f.x,f.z).map(r3),Math.round((f.a+turn)*100)/100,f.life<1?1:0]):null}).catch(()=>{});
   if(mode=='menu')lobby();if(mode=='over')ranks()}
 }
@@ -627,7 +682,7 @@ function syncFish(F){const old=new Map(fish.map(f=>[f.id,f])),out=[];
 function ranks(){
  const a=[[seat,nick+' (you)',score,1],...[...views.values()].filter(v=>v.r===rid).map(v=>[v.seat,v.name,v.s,0])].sort((x,y)=>y[2]-x[2]);
  rows($('rank'),a.map(x=>[x[0],x[1],label(x[2])]));const tie=a.length>1&&a[0][2]==a[1][2];
- $('verdict').textContent=a.length<2?'points. Nobody else was fishing at the end.':tie?'points. It’s a tie at the top.':a[0][3]?'points. You win!':'points. '+a[0][1]+' wins.';
+ $('verdict').textContent=busyPond()?'points so far in the ranking. Others are still fishing.':a.length<2?'points. Nobody else was fishing at the end.':tie?'points. It’s a tie at the top.':a[0][3]?'points. You win!':'points. '+a[0][1]+' wins.';
 }
 /* ---------- the shared pond has a deck on each side, four anglers to a deck ----------
  Seats 0-3 are the first deck, 4-7 the one opposite, 8-11 and 12-15 the two sides. Positions travel in pond coordinates;
@@ -676,7 +731,7 @@ function anglers(){
  for(const v of all){
   const k0=v.k,inw=k0==1?-1:1,q=q0*(k0==0?(party?.92:1):k0==2?.6:.58),px=k0==0||k0==2?X(v.sx,v.sz):X(v.sx,v.sz)-inw*24*q0,fy=k0==0?H-52:k0==2?Y(1)-9:Y(v.sz)+16,
    key=v.me?'me':v.peer,c=COL[v.seat],m=v.mode,water=m=='water'||m=='bite',lx=X(v.x,v.z),ly=Y(v.z);
-  g.globalAlpha=v.aw?.45:1;
+  const dim=v.aw||v.pa||v.me&&paused&&!hold||rid&&v.r===rid&&v.mode=='over'?.45:1;g.globalAlpha=dim;
   const jit=m=='bite'?(v.crab?Math.sin(T*55)*3:Math.sin(T*13)*8):0,back2=m=='fly'&&v.tm<.2;
   let hx=px+17*q,hy=fy-40*q,tx,ty;
   if(k0==0){tx=px+12*q+(water?(lx-px)*.22:back2?-14*q:0);ty=fy-138*q+(m=='bite'?14*q:0)+jit}
@@ -698,7 +753,7 @@ function anglers(){
   if(m=='fly'){const k=Math.min(1,v.tm/(v.sl?1.6:.65));bx=lerp(tx,ax,k);by=lerp(ty,ay,k)-Math.sin(k*Math.PI)*arc}
   else if(water){bx=lx;by=ly+(m=='bite'?6+jit*.5:Math.sin(T*3+v.seat)*1.5)}
   else if(m=='reel'){const k=Math.min(1,v.tm/(v.sl?1.35:.55));bx=lerp(lx,tx,k);by=lerp(ly,ty+dip,k)-Math.sin(k*Math.PI)*arc*.9}
-  g.strokeStyle='#fff8e6';g.lineWidth=v.me?1.8:1.1;if(!v.me&&busy2)g.globalAlpha*=.7;g.beginPath();g.moveTo(tx,ty);g.quadraticCurveTo((tx+bx)/2,(ty+by)/2+(m=='bite'?0:k0?6:14),bx,by-5*q);g.stroke();g.globalAlpha=v.aw?.45:1;
+  g.strokeStyle='#fff8e6';g.lineWidth=v.me?1.8:1.1;if(!v.me&&busy2)g.globalAlpha*=.7;g.beginPath();g.moveTo(tx,ty);g.quadraticCurveTo((tx+bx)/2,(ty+by)/2+(m=='bite'?0:k0?6:14),bx,by-5*q);g.stroke();g.globalAlpha=dim;
   if((m=='reel'||m=='show'&&!v.me)&&v.ci>=0){g.save();g.translate(bx,by+8);g.rotate(-1.2);sprite(g,SP[v.ci],56*Math.min(2,SP[v.ci].s)*Math.max(q,.62*q0),T);g.restore()}
   else{const s=(water?S(v.z)*(party&&!v.me?.8:1):q)*1.15;g.fillStyle='#fff';g.beginPath();g.ellipse(bx,by,6*s,8*s,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(bx,by,6*s,8*s,0,Math.PI,0);g.fill();
    if(v.me&&water){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(bx,by+5*s,15*s,6*s,0,0,7);g.stroke()}
@@ -728,15 +783,20 @@ function anglers(){
 }
 function setWorld(w){if(w!=world){world=w;fish=[];guide();resize()}document.body.classList.toggle('sea',w=='ocean');tally();$('wP').setAttribute('aria-pressed',w=='pond');$('wO').setAttribute('aria-pressed',w=='ocean')}
 $('wP').onclick=()=>setWorld('pond');$('wO').onclick=()=>setWorld('ocean');
-addEventListener('pondnote',lobby);
-const friends=()=>{$('start').hidden=true;$('lob').hidden=false;lobby()};
+const friends=()=>{$('start').hidden=true;$('lob').hidden=false;note('');
+ const h=(location.hash.match(/^#([a-z]{4})$/i)||[])[1],back=saved.code&&Date.now()-saved.t<1800000;
+ if(!party){if(h)$('code').value=h.toUpperCase();else if(back)$('code').value=saved.code;
+  if(back&&$('code').value==saved.code)note('You were in party '+saved.code+'. Tap Join to go back.');else if(h)note('You’re invited to party '+h.toUpperCase()+'. Tap Join to go in.');else if(/^#[a-z0-9]{6,20}$/.test(location.hash))note('That invite link is from an older version. Ask your friend for a 4-letter code.')}
+ lobby()};
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{inst=null;$('inst').hidden=true});
 $('inst').onclick=async()=>{if(!inst)return;inst.prompt();try{await inst.userChoice}catch{}inst=null;$('inst').hidden=true};
 $('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'What the Fish',text:'Your phone is the fishing rod. Come fish with me!',url});else{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}}catch(e){if(e.name!='AbortError')$('share').textContent='Couldn’t share'}};
 $('goF').onclick=()=>{audio();if(ONLINE&&!U)openAcc('Log in to fish with friends.',friends);else friends()};
 $('lback').onclick=()=>{$('lob').hidden=true;$('start').hidden=false};
-$('jT').onclick=()=>{audio();motion=false;tilt=0;joinParty()};
-$('jM').onclick=async()=>{const why=await enableMotion($('jM'));if(why)$('lnote').textContent=why;else joinParty()};
+$('byM').onclick=()=>steer('motion');$('byT').onclick=()=>steer('swipe');steer(byMotion?'motion':'swipe');
+$('hostP').onclick=()=>hostParty();$('joinP').onclick=()=>joinCode($('code').value);
+$('code').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');if(v!=e.target.value)e.target.value=v};$('code').onkeydown=e=>{if(e.key=='Enter'){e.target.blur();joinCode(e.target.value)}};
+$('inv').onclick=async()=>{const url=location.href.split(/[?#]/)[0]+'#'+code,b=$('inv');try{if(navigator.share)await navigator.share({title:'What the Fish',text:'Come fish with me in What the Fish! Party code: '+code,url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent='Code: '+code}};
 $('lgo').onclick=()=>{audio();startRound()};$('lquit').onclick=leaveParty;
 
 /* ---------- accounts and saved stats ----------
@@ -823,15 +883,16 @@ async function updCheck(){
 const updShow=()=>{$('upd').hidden=!(updOn&&Date.now()>updLater&&(mode=='menu'||mode=='over')&&$('acc').hidden)};
 $('updno').onclick=()=>{updLater=Date.now()+600000;updShow()};
 $('updgo').onclick=async()=>{const b=$('updgo');b.disabled=true;b.textContent='Updating…';
- try{if(party)sessionStorage.setItem('wtf-back','1')}catch{}flush(true);
+ flush(true);
  try{for(const k of await caches.keys())if(k.startsWith('wtf-'))await caches.delete(k)}catch{}
  try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(f=>setTimeout(f,3000))])}catch{}
  location.reload()};
 if(ONLINE){setTimeout(updCheck,4000);setInterval(updCheck,180000);setInterval(updShow,1000);addEventListener('online',updCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()})}
-try{if(sessionStorage.getItem('wtf-back')){sessionStorage.removeItem('wtf-back');if(U)friends()}}catch{} // back to the party after updating
+const goParty=()=>{if(party||!/^#([a-z]{4}|[a-z0-9]{6,20})$/i.test(location.hash))return;$('stats').hidden=$('end').hidden=true;if(mode!='menu')return;if(ONLINE&&!U)openAcc('Log in to join your friend’s pond party.',friends);else friends()};
+addEventListener('hashchange',goParty);goParty(); // opened from an invite link, or back after an update
 
 /* ---------- loop ---------- */
-let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(party)net(dt);if(!paused)step(dt);draw();requestAnimationFrame(loop)}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(party)net(dt);if(!paused||party&&!hold)step(dt,paused);draw();requestAnimationFrame(loop)}
 /* phones only, held upright */
 function gate(){
  const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600,flat=phone&&innerWidth>innerHeight&&innerWidth>560,was=$('gate').hidden;

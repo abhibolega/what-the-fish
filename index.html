@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226001106">
+<meta name="wtf-build" content="20261226002400">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -182,6 +182,21 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <script>/* NET */
 /* Live play without accounts. Everyone with the same #code in the link shares a pond. Small state messages go through two
    free public relays at once (so one can be down), and each page drops the duplicates. */
+/* Updating without reloading. An iPhone forgets the motion permission whenever the page reloads, so "Update now" stops the
+   running game and starts the new one inside the same page. Everything the game attaches to the page is tracked so it can be
+   taken off again. If anything looks wrong, it reloads the ordinary way. */
+if(!window.wtfSwap){
+ let gen=0;const held=[];
+ for(const o of[window,document]){const add=o.addEventListener.bind(o);o.addEventListener=(t,f,x)=>{held.push([o,t,f,x]);add(t,f,x)}}
+ for(const k of['setTimeout','setInterval','requestAnimationFrame']){const run=window[k].bind(window);window[k]=(f,...a)=>{const g=gen;return run(typeof f=='function'?(...z)=>{if(g==gen)f(...z)}:f,...a)}}
+ window.wtfSwap=html=>{
+  const d=new DOMParser().parseFromString(html,'text/html'),js=[...d.querySelectorAll('script')].filter(s=>!s.type);
+  if(!d.getElementById('start')||js.length<2||js.some(s=>s.src))throw new Error('unexpected page');
+  try{window.wtfStop&&window.wtfStop()}catch{}
+  gen++;for(const [o,t,f,x] of held.splice(0))o.removeEventListener(t,f,x);window.wtfUp=0;js.forEach(s=>s.remove());
+  document.head.replaceChildren(...[...d.head.childNodes].map(n=>document.importNode(n,true)));document.body.replaceWith(document.importNode(d.body,true));
+  for(const s of js){const n=document.createElement('script');n.textContent=s.textContent;document.body.append(n)}
+  if(!window.wtfUp)location.reload()}}
 window.WTF_ONLINE=true;
 if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (()=>{
@@ -938,7 +953,10 @@ $('updgo').onclick=async()=>{const b=$('updgo');b.disabled=true;b.textContent='U
  flush(true);
  try{for(const k of await caches.keys())if(k.startsWith('wtf-'))await caches.delete(k)}catch{}
  try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(f=>setTimeout(f,3000))])}catch{}
- location.reload()};
+ try{const r=await fetch(location.pathname+'?off=1&u='+Date.now(),{cache:'no-store'}),t=(await r.text()).replace(/^\uFEFF/,'');if(!r.ok||buildOf(t)<BUILD)throw 0;
+  try{await (await caches.open('wtf-v1')).put(new URL('./',location.href).href,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}))}catch{}
+  window.wtfSwap(t)}catch{location.reload()}};
+window.wtfStop=()=>{seaLeave();if(room)room.leave();if(ac)ac.close()};
 if(ONLINE){setTimeout(updCheck,4000);setInterval(()=>{const rest=mode=='menu'||mode=='over';if(!document.hidden&&Date.now()-updLast>(rest?30000:120000))updCheck();updShow()},1000);addEventListener('pageshow',()=>updCheck());addEventListener('focus',()=>{if(Date.now()-updLast>5000)updCheck()});addEventListener('online',updCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()})}
 const goParty=()=>{if(party||!/^#([a-z]{4}|[a-z0-9]{6,20})$/i.test(location.hash))return;$('stats').hidden=$('end').hidden=true;if(mode!='menu')return;if(ONLINE&&!U)openAcc('Log in to join your friend’s pond party.',friends);else friends()};
 addEventListener('hashchange',goParty);goParty(); // opened from an invite link, or back after an update
@@ -951,6 +969,6 @@ function gate(){
  $('gate').hidden=phone&&!flat;$('gh').textContent=phone?'Turn your phone upright':'Made for phones';$('gp').textContent=phone?'The game is played in portrait.':'Your phone is the fishing rod, so this game only runs on a phone. Open the same link there.';
  if(was&&!$('gate').hidden&&!party&&!paused)pause();
 }
-addEventListener('resize',()=>{resize();gate()});resize();gate();requestAnimationFrame(loop);
+addEventListener('resize',()=>{resize();gate()});resize();gate();requestAnimationFrame(loop);window.wtfUp=1;
 }
 </script></body></html>

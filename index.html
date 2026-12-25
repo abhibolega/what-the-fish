@@ -27,6 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="wtf-build" content="20261225210713">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond or in the Indian Ocean. Up to sixteen people can fish the same pond live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -44,6 +45,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 #apav{width:100%;margin-bottom:12px}#am{color:var(--red);font-weight:700;min-height:1.4em}.fine{font-size:14px;margin:12px 0 0}
 #srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #06384f1c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#06384faa}.sp .unk b{color:inherit}
 .made{font-size:15px;text-align:center;margin:14px 0 0}.made a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
+#upd{z-index:8}
 #gate{background:var(--deep);z-index:9;text-align:center}#gic{width:150px;display:block;margin:0 auto 8px}
 button.sea2{background:#08779c;color:#fff}button:disabled{opacity:.5}
 input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:16px;padding:8px 14px;font:700 18px "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text;margin:4px 0 12px}
@@ -128,7 +130,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <div class="over" id="lob" hidden><div class="card"><div class="bar"><button id="lback" class="sm">Back</button><h1>Fish together</h1></div><p id="lnote" role="status"></p>
 <div id="joinbox"><label for="nick" id="nickl">Your name</label><input id="nick" maxlength="10" autocomplete="off" placeholder="Up to 10 letters">
 <div class="row"><button id="jM">Join with phone motion</button><button id="jT" class="alt">Join with swipes</button></div></div>
-<div id="waitbox" hidden><ul class="ppl" id="who"></ul><div class="row"><button id="inv" class="pink">Invite friends</button><button id="lgo">Start game</button><button id="lquit" class="alt">Leave</button></div></div></div></div>
+<div id="waitbox" hidden><ul class="ppl" id="who"></ul><div class="row"><button id="inv" class="sea2">Invite friends</button><button id="lgo">Start game</button><button id="lquit" class="alt">Leave</button></div></div></div></div>
 
 <div class="over" id="acc" hidden><form class="card" id="af"><div class="bar"><button type="button" id="aback" class="sm">Back</button><h1 id="ah">Log in</h1></div><p id="awhy"></p>
 <button type="button" id="apav" class="sea2" hidden></button>
@@ -150,6 +152,9 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <ul class="ppl" id="rank"></ul><ul class="sp" id="bag"></ul>
 <div class="row"><button id="again">New game</button><button id="menu" class="alt">Change controls</button></div>
 </div></div>
+
+<div class="over" id="upd" hidden><div class="card"><h1>New version ready!</h1><p>What the Fish has been updated. Update now to get the latest version. Your points and stats are safe.</p>
+<div class="row"><button id="updgo">Update now</button><button id="updno" class="alt">Later</button></div></div></div>
 
 <div class="over" id="gate" hidden><div class="card"><svg id="gic" viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#06384f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="42" y="8" width="36" height="66" rx="7" fill="#ffab1f"/><path d="M55 65h10M22 26Q10 44 22 62M22 62l-10-2M22 62l3-10M98 62Q110 44 98 26M98 26l10 2M98 26l-3 10"/></g></svg><h1 id="gh"></h1><p id="gp"></p><p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p></div></div>
 
@@ -801,6 +806,29 @@ $('me').onclick=()=>U?openStats():openAcc();$('sback').onclick=()=>{$('stats').h
 setInterval(flush,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true)});
 if(U&&U.st)ocean=U.st.ocean+unsent();who();
 if(U)rpc('wtf_me',{p_username:U.u,p_hash:U.h}).then(r=>{if(r&&r.ok&&U)apply(r);else if(r&&r.why=='login')logout()}).catch(()=>{});
+
+/* ---------- update prompt ----------
+ Same idea as Straight to the Pavilion: look at the live file now and then, and offer the update between games.
+ The server's tag can change for an unchanged file, so a new tag only triggers a download; what counts is the content.
+ BUILD goes up with every release, so an older copy from a slow server never looks like an update. */
+let updOn=false,updLater=0,updHash='',updTag='';
+const buildOf=t=>+((t.match(/name="wtf-build" content="(\d+)"/)||[])[1]||0),BUILD=buildOf(document.head.innerHTML);
+async function updCheck(){
+ if(!ONLINE||updOn||navigator.onLine===false||!/^http/.test(location.protocol))return;
+ const url=()=>location.pathname+'?off=1&u='+Date.now();
+ try{const h=await fetch(url(),{method:'HEAD',cache:'no-store'}),tag=h.ok?(h.headers.get('etag')||h.headers.get('last-modified')||'').replace(/^W\//,''):'';if(!tag||tag==updTag)return;
+  const r=await fetch(url(),{cache:'no-store'});if(!r.ok)return;const t=(await r.text()).replace(/^\uFEFF/,''),b=buildOf(t);if(!b||b<BUILD)return;
+  const sum=await scramble('',t);updTag=tag;if(b==BUILD&&(!updHash||sum==updHash)){updHash=sum;return}
+  updOn=true;updShow()}catch{}}
+const updShow=()=>{$('upd').hidden=!(updOn&&Date.now()>updLater&&(mode=='menu'||mode=='over')&&$('acc').hidden)};
+$('updno').onclick=()=>{updLater=Date.now()+600000;updShow()};
+$('updgo').onclick=async()=>{const b=$('updgo');b.disabled=true;b.textContent='Updating…';
+ try{if(party)sessionStorage.setItem('wtf-back','1')}catch{}flush(true);
+ try{for(const k of await caches.keys())if(k.startsWith('wtf-'))await caches.delete(k)}catch{}
+ try{const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise(f=>setTimeout(f,3000))])}catch{}
+ location.reload()};
+if(ONLINE){setTimeout(updCheck,4000);setInterval(updCheck,180000);setInterval(updShow,1000);addEventListener('online',updCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()})}
+try{if(sessionStorage.getItem('wtf-back')){sessionStorage.removeItem('wtf-back');if(U)friends()}}catch{} // back to the party after updating
 
 /* ---------- loop ---------- */
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(party)net(dt);if(!paused)step(dt);draw();requestAnimationFrame(loop)}

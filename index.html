@@ -5,20 +5,20 @@
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://abhibolega.github.io/what-the-fish/">
 <meta name="author" content="Abhinav Mishra (abhibolega)">
-<meta property="og:title" content="What the Fish - Your phone is the fishing rod">
+<meta property="og:title" content="What the Fish!">
 <meta property="og:description" content="A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="What the Fish">
+<meta property="og:site_name" content="What the Fish!">
 <meta property="og:url" content="https://abhibolega.github.io/what-the-fish/">
 <meta property="og:image" content="https://abhibolega.github.io/what-the-fish/icons/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@abhibolega">
-<meta name="twitter:title" content="What the Fish - Your phone is the fishing rod">
+<meta name="twitter:title" content="What the Fish!">
 <meta name="twitter:description" content="A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.">
 <meta name="twitter:image" content="https://abhibolega.github.io/what-the-fish/icons/share.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"What the Fish","description":"A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.","url":"https://abhibolega.github.io/what-the-fish/","image":"https://abhibolega.github.io/what-the-fish/icons/share.png","author":{"@type":"Person","name":"Abhinav Mishra","alternateName":"abhibolega","url":"https://abhibolega.github.io"},"genre":["Fishing","Casual"],"gamePlatform":"Mobile web browser","applicationCategory":"Game","operatingSystem":"Android, iOS","inLanguage":"en","isAccessibleForFree":true,"playMode":["SinglePlayer","MultiPlayer"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"What the Fish!","description":"A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.","url":"https://abhibolega.github.io/what-the-fish/","image":"https://abhibolega.github.io/what-the-fish/icons/share.png","author":{"@type":"Person","name":"Abhinav Mishra","alternateName":"abhibolega","url":"https://abhibolega.github.io"},"genre":["Fishing","Casual"],"gamePlatform":"Mobile web browser","applicationCategory":"Game","operatingSystem":"Android, iOS","inLanguage":"en","isAccessibleForFree":true,"playMode":["SinglePlayer","MultiPlayer"]}</script>
 <meta name="theme-color" content="#0b5c7d">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226011038">
+<meta name="wtf-build" content="20261226011837">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -949,13 +949,13 @@ const friends=()=>{$('start').hidden=true;$('lob').hidden=false;note('');
  lobby()};
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{inst=null;$('inst').hidden=true});
 $('inst').onclick=async()=>{if(!inst)return;inst.prompt();try{await inst.userChoice}catch{}inst=null;$('inst').hidden=true};
-$('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'What the Fish',text:'Your phone is the fishing rod. Come fish with me!',url});else{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}}catch(e){if(e.name!='AbortError')$('share').textContent='Couldn’t share'}};
+$('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'What the Fish!',text:'Your phone is the fishing rod. Come fish with me!',url});else{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}}catch(e){if(e.name!='AbortError')$('share').textContent='Couldn’t share'}};
 $('goF').onclick=()=>{audio();if(ONLINE&&!U)openAcc('Log in to fish with friends.',friends);else friends()};
 $('lback').onclick=()=>{$('lob').hidden=true;$('start').hidden=false};
 $('byM').onclick=()=>steer('motion');$('byT').onclick=()=>steer('swipe');steer(byMotion?'motion':'swipe');
 $('hostP').onclick=()=>hostParty();$('joinP').onclick=()=>joinCode($('code').value);
 $('code').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');if(v!=e.target.value)e.target.value=v};$('code').onkeydown=e=>{if(e.key=='Enter'){e.target.blur();joinCode(e.target.value)}};
-$('inv').onclick=async()=>{const url=location.href.split(/[?#]/)[0]+'#'+code,b=$('inv');try{if(navigator.share)await navigator.share({title:'What the Fish',text:'Come fish with me in What the Fish! Party code: '+code,url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent='Code: '+code}};
+$('inv').onclick=async()=>{const url=location.href.split(/[?#]/)[0]+'#'+code,b=$('inv');try{if(navigator.share)await navigator.share({title:'What the Fish!',text:'Come fish with me in What the Fish! Party code: '+code,url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent='Code: '+code}};
 $('lgo').onclick=()=>{audio();startRound()};$('lquit').onclick=leaveParty;
 
 /* ---------- accounts and saved stats ----------

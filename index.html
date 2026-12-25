@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226011837">
+<meta name="wtf-build" content="20261226012927">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -171,7 +171,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <div class="over" id="end" hidden><div class="card">
 <p id="endh"></p><div id="big">0</div><p id="verdict"></p>
 <ul class="ppl" id="rank"></ul><ul class="sp" id="bag"></ul>
-<div class="row"><button id="again">New game</button><button id="menu" class="alt">Change controls</button></div>
+<div class="row"><button id="again">New game</button><button id="menu" class="alt">Change controls</button><button id="home" class="alt">Main menu</button></div>
 </div></div>
 
 <div class="over" id="upd" hidden><div class="card"><h1>New version ready!</h1><p>What the Fish has been updated. Update now to get the latest version. Your points and stats are safe.</p>
@@ -553,7 +553,7 @@ function tip(s,hot){$('tipt').textContent=s;$('tip').className=hot?'hot':'';$('t
 function set(m){mode=m;tMode=0;tip(TIP[m]?TIP[m]():'',m=='bite')}
 function begin(){unpause();score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=null;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
  $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready')}
-function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':'Change controls';
+function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to phone motion';$('home').hidden=party;
  if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
  if(bag.length)endGame({score,party:false});
  $('endh').textContent=up?'Time’s up!':'';$('rank').replaceChildren();$('rank').dataset.k='';const nb=score>best;if(nb){best=score;try{localStorage.setItem('pond-best',best)}catch{}}
@@ -561,7 +561,8 @@ function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=nul
  $('verdict').textContent=(score==1?'point. ':'points. ')+(nb?'That is your new best.':bag.length?'Your best is '+best+'.':'Nothing landed this time. Wait for the tug, then pull.');
  tiles($('bag'),SP.map(s=>[s,bag.filter(b=>b==s).length]).filter(a=>a[1]));$('end').hidden=false;tone([523,392,330],.16)}
 
-function doCast(p){if(paused||mode!='ready'||tMode<.35)return;p=clamp(p,0,1);dragging=slow>0;if(slow)slow--;cast={p,z:lerp(.25,1,p)};L.x=L.sx=shared()?seatX(seat):0;L.vx=0;ref=null;set('fly');noise(.25,1800);buzz(25)}
+function doCast(p,aim=0){if(paused||mode!='ready'||tMode<.35)return;p=clamp(p,0,1);dragging=slow>0;if(slow)slow--;const z=lerp(.25,1,p),x0=shared()?seatX(seat):0,far=(party?H-52:H*.93)-120*Math.min(W,520)/390-Y(z);
+ cast={p,z,x:clamp(x0+Math.tan(clamp(aim,-50,50)*D)*Math.max(40,far)/(span()*lerp(1,party?.94:.86,z)),-1,1)};L.x=L.sx=cast.x;L.vx=0;ref=null;set('fly');noise(.25,1800);buzz(25)}
 function heave(p){ // a whale only gives way to several hard pulls
  if(T-(bite.h??-9)<.35)return false;
  if(p<.42){if(T-(bite.w??-9)>.8){bite.w=T;msgs.push({s:'Pull harder!',t:0,x:L.x,z:L.z})}bite.pw=(bite.pw||0)+.03;return false}
@@ -664,6 +665,8 @@ addEventListener('pointerup',()=>{if(!muted&&!ac)audio()}); // browsers only all
 /* ---------- phone motion ----------
  The gravity direction gives pitch (cast and pull) and tilt (steer). It behaves the same on Android and iPhone,
  unlike raw rotationRate axes. A straight shove or tug without rotation is picked up from acceleration. */
+let lean=0,lean0=0,swingH=null,nowH=null; // lean of the phone, its resting direction and its direction now
+const past=(a,n)=>Math.abs(a)<n?0:(Math.abs(a)-n)*Math.sign(a),aimed=()=>{const l=past(Math.abs(lean)>Math.abs(lean0)?lean:lean0,6)*1.3,w=swingH==null||nowH==null?0:past(wrap(nowH-swingH),9)*1.1;return l*w>0?(Math.abs(l)>Math.abs(w)?l:w):l+w};
 let tilt=0,ref=null,seen=0,pt=0,pp=0,rate=0,peak=0;
 const D=Math.PI/180,wrap=a=>((a+540)%360+360)%360-180;
 function onOri(e){
@@ -673,21 +676,22 @@ function onOri(e){
  const pitch=Math.atan2(uy,uz)/D;
  if(dt<.2&&Math.hypot(uy,uz)>.3){rate=lerp(rate,wrap(pitch-pp)/dt,.6);gesture()}else rate=0;
  pt=now;pp=pitch;
- const r=Math.asin(clamp(-ux,-1,1))/D,s=Math.abs(r)<4?0:(Math.abs(r)-4)*Math.sign(r);tilt=lerp(tilt,clamp(s/26,-1,1),.35);
+ const r=Math.asin(clamp(-ux,-1,1))/D,s=past(r,4);lean=lerp(lean,r,.35);if(rate>-60)lean0=lean; // the lean as the flick begins
+tilt=lerp(tilt,clamp(s/26,-1,1),.35);
  // compass direction the rod points in, so swinging the phone sideways steers too
  const fx=-Math.sin(a)*Math.cos(b)-(Math.cos(a)*Math.sin(c)+Math.sin(a)*Math.sin(b)*Math.cos(c)),fy=Math.cos(a)*Math.cos(b)-(Math.sin(a)*Math.sin(c)-Math.cos(a)*Math.sin(b)*Math.cos(c));
- if(Math.hypot(fx,fy)>.4){const h=Math.atan2(fx,fy)/D;if(!paused&&mode=='water'&&ref!=null){const m=wrap(h-ref);if(Math.abs(m)<25)L.sx=clamp(L.sx+m/38,-1,1)}ref=h}
+ if(Math.hypot(fx,fy)>.4){const h=Math.atan2(fx,fy)/D;nowH=h;if(swingH==null||mode!='ready')swingH=h;else if(Math.abs(rate)<60)swingH=wrap(swingH+wrap(h-swingH)*.08);if(!paused&&mode=='water'&&ref!=null){const m=wrap(h-ref);if(Math.abs(m)<25)L.sx=clamp(L.sx+m/38,-1,1)}ref=h}
 }
 function gesture(){
  if(paused){peak=0;return}
- if(mode=='ready'&&tMode>.35){if(rate<-150)peak=Math.min(peak,rate);if(peak&&rate>peak*.6){const p=(-peak-150)/450;peak=0;doCast(p)}}
+ if(mode=='ready'&&tMode>.35){if(rate<-150)peak=Math.min(peak,rate);if(peak&&rate>peak*.6){const p=(-peak-150)/450;peak=0;doCast(p,aimed())}}
  else{peak=0;if(mode=='bite'&&bite.f.sp.k=='whale'){if(rate>95)hp=Math.max(hp,rate);if(hp&&rate<hp*.6){const p=(hp-95)/400;hp=0;doPull(p)}return}hp=0;if(mode=='bite'&&tMode>.12&&rate>95||mode=='water'&&tMode>.8&&rate>200)doPull()}
 }
 function onMot(e){
  const a=e.acceleration;if(!motion||!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);
  if(mode=='bite'&&bite.f.sp.k=='whale'){if(m>13)ha=Math.max(ha,m);if(ha&&m<ha*.6){const p=(ha-8)/22;ha=0;doPull(p)}}
  else if(mode=='bite'&&tMode>.25&&m>13)doPull();
- else if(mode=='ready'&&tMode>.6&&m>17&&Math.abs(rate)<50&&!peak)doCast((m-14)/22);
+ else if(mode=='ready'&&tMode>.6&&m>17&&Math.abs(rate)<50&&!peak)doCast((m-14)/22,aimed());
 }
 addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMot);
 let perms=null;if(window.claude&&claude.use)claude.use('permissions').then(p=>perms=p).catch(()=>{});
@@ -705,7 +709,8 @@ async function enableMotion(btn){
  if(ok||seen){motion=true;ref=null;peak=0;return ''}return why;
 }
 $('goM').onclick=async()=>{const why=await enableMotion($('goM'));if(why)$('note').textContent=why;else{begin();seaGo()}};$('goT').onclick=()=>{audio();motion=false;tilt=0;begin();seaGo()};
-$('again').onclick=()=>{audio();party?startRound():begin()};$('menu').onclick=()=>{if(party)return leaveParty();$('end').hidden=true;$('start').hidden=false;motion=false;tilt=0;mode='menu'};
+$('again').onclick=()=>{audio();party?startRound():begin()};$('menu').onclick=async()=>{if(party)return leaveParty();if(motion){audio();motion=false;tilt=0;begin();return}const why=await enableMotion($('menu'));if(why)$('verdict').textContent=why;else begin()};
+$('home').onclick=()=>{$('end').hidden=true;$('start').hidden=false;motion=false;tilt=0;mode='menu'};
 
 /* ---------- pause: freezes the round, then counts 3-2-1 so the tap itself can't cast ---------- */
 function unpause(){clearTimeout(cd);paused=hold=false;$('pz').hidden=$('count').hidden=true}
@@ -716,7 +721,7 @@ function pause(ask){if(mode=='menu'||mode=='over'||world=='ocean'||hold)return;c
 function resume(){if(!paused||$('pz').hidden)return;audio();countdown()}
 function countdown(){$('pz').hidden=true;let n=3;const tick=()=>{if(!n){unpause();ref=null;peak=0;return}$('count').textContent=n--;$('count').hidden=false;cd=setTimeout(tick,650)};clearTimeout(cd);tick()}
 $('exit').onclick=()=>{seaLeave();bite=caught=outK=null;$('hud').hidden=true;tip('');mode='menu';tally();flush();$('start').hidden=false;motion=false;tilt=0};$('pause').onclick=()=>pause();$('stop').onclick=()=>pause(true);$('fin').onclick=()=>{audio();finish('')};$('resume').onclick=resume;$('restart').onclick=()=>{audio();begin()};
-$('quit').onclick=()=>{if(party)return leaveParty();unpause();$('hud').hidden=true;tip('');$('menu').click()};
+$('quit').onclick=()=>{if(party)return leaveParty();unpause();$('hud').hidden=true;tip('');$('home').click()};
 document.addEventListener('visibilitychange',()=>{if(!shared()){if(document.hidden)pause()}else if(room)room.presence({aw:document.hidden?1:0}).catch(()=>{})});
 
 /* ---------- swipes (always on) ---------- */
@@ -724,10 +729,10 @@ let d0=null;
 cv.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY,t:performance.now(),lx:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}});
 cv.addEventListener('pointermove',e=>{if(!d0||paused)return;
  if(mode=='water')L.sx=clamp(L.sx+(e.clientX-d0.lx)/span()*1.25,-1,1);d0.lx=e.clientX;
- const dy=e.clientY-d0.y,dt=performance.now()-d0.t;if(dt>260){d0.t=performance.now();d0.y=e.clientY}
+ const dy=e.clientY-d0.y,dt=performance.now()-d0.t;if(dt>260){d0.t=performance.now();d0.y=e.clientY;d0.x=e.clientX}
  if(mode=='bite'&&bite.f.sp.k=='whale'){if(dy>100){d0=null;doPull((dy/Math.max(16,dt)-.2)/1.8)}}
  else if(dy>55&&(mode=='bite'||mode=='water'&&dy>90)){d0=null;doPull()}});
-cv.addEventListener('pointerup',e=>{if(!d0)return;const dy=d0.y-e.clientY,dt=Math.max(30,performance.now()-d0.t);d0=null;if(dy>30)doCast((dy/dt-.25)/1.9)});
+cv.addEventListener('pointerup',e=>{if(!d0)return;const dy=d0.y-e.clientY,dx=e.clientX-d0.x,dt=Math.max(30,performance.now()-d0.t);d0=null;if(dy>30)doCast((Math.hypot(dx,dy)/dt-.25)/1.9,past(Math.atan2(dx,dy)/D,4)*1.08)});
 cv.addEventListener('pointercancel',()=>d0=null);
 /* ---------- playing together ----------
  Everyone's page shares one small state object (name, seat, line, score). One player's page is the host: it moves the
@@ -806,7 +811,7 @@ function net(dt){
   here.add(peer);let v=views.get(peer);const m=MODES.includes(d.m)?d.m:'menu',st=Math.round(num(d.st,0,MAX-1)),[x,z]=fromPond(num(d.x,-1,1),num(d.z,-1,1));
   if(!v){v={peer,x,z,cnt:d.c,pop:null,tm:0};views.set(peer,v)}
   if(v.mode!=m){if(m=='water'&&v.mode=='fly'||m=='reel')splash(x,z,8);v.mode=m;v.tm=0;if(m=='water'){v.x=x;v.z=z}}else v.tm+=dt;
-  const ez=1-Math.exp(-(crowd()>10?6:crowd()>5?9:14)*dt);v.x=lerp(v.x,x,ez);v.z=lerp(v.z,z,ez);v.cz=num(d.cz,0,1,.5);
+  const ez=1-Math.exp(-(crowd()>10?6:crowd()>5?9:14)*dt);v.x=lerp(v.x,x,ez);v.z=lerp(v.z,z,ez);v.cz=num(d.cz,0,1,.5);v.cx=typeof d.cx=='number'?num(d.cx,-1,1):null;
   v.name=String(d.n||'Friend').slice(0,10);v.seat=st;v.s=Math.round(num(d.s,-1e9,1e9));v.r=d.r;v.aw=d.aw===1;v.pa=d.pa===1;v.crab=d.k===1;v.ci=SP[d.ci]?d.ci:-1;v.sl=d.sl===1;v.ou=Array.isArray(d.ou)&&SP[d.ou[0]]?[SP[d.ou[0]],Math.round(num(d.ou[1],0,99))]:null;v.h=d.h||0;v.g=Array.isArray(d.g)?d.g:[];
   if(d.c!==v.cnt){v.cnt=d.c;if(SP[d.li])v.pop={t:0,i:d.li}}if(v.pop&&(v.pop.t+=dt)>1.9)v.pop=null;
   if(v.seat==seat&&peer<me){const used=list.map(o=>o[1].st);const free=freeSeats(used);if(free.length){seat=free[Math.floor(Math.random()*Math.min(2,free.length))];resize()}}
@@ -831,7 +836,7 @@ function net(dt){
  if((sendAge+=dt)>(mode=='menu'||mode=='over'?.4:sea?(mode=='water'||mode=='bite'?.2:.5):.09*Math.max(1,crowd()/4.5))||mode!=sentMode||!dt){sendAge=0;sentMode=mode;if(R){R={...R,left:r3(left),t:R.t+1}}
   const at=toPond(L.x,L.z),turn=TURN[deckOf(seat)]*Math.PI/2;
   if(party&&(saved.rid!==rid||saved.s!==score||Date.now()-saved.t>60000)){saved={code,host:iHost,rid,s:score,t:Date.now()};keep()}
-  room.presence({in:1,ho,n:nick,st:seat,m:mode,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,s:score,r:rid,k:bite&&bite.f.sp.crab?1:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,ou:mode=='out'?[SP.indexOf(outK),Math.ceil(outT)]:null,aw:document.hidden?1:0,pa:paused&&!hold?1:0,z2:pz,
+  room.presence({in:1,ho,n:nick,st:seat,m:mode,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,cx:cast?r3(cast.x):null,s:score,r:rid,k:bite&&bite.f.sp.crab?1:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,ou:mode=='out'?[SP.indexOf(outK),Math.ceil(outT)]:null,aw:document.hidden?1:0,pa:paused&&!hold?1:0,z2:pz,
    R:R||null,F:R?fish.map(f=>[f.id,SP.indexOf(f.sp),...(sea?[f.x,f.z*2-1]:toPond(f.x,f.z)).map(r3),sea?f.d:Math.round((f.a+turn)*100)/100,f.life<1?1:0]):null}).catch(()=>{});
   if(mode=='menu')lobby();if(mode=='over')ranks()}
 }
@@ -884,7 +889,7 @@ function swim(f,dt,own){
  f.x=clamp(f.x+Math.cos(f.a)*go,-.94,.94);f.z=clamp(f.z+Math.sin(f.a)*go/2,.04,.96)}
 const spot=new Map();
 function anglers(){
- const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,ci:caught?SP.indexOf(caught.sp):-1,crab:bite&&bite.f.sp.crab,sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null});
+ const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,cx:cast?cast.x:null,ci:caught?SP.indexOf(caught.sp):-1,crab:bite&&bite.f.sp.crab,sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null});
  for(const v of all){v.k=side(v.seat);const [sx,sz]=asSeen(v.seat,shared()?seatX(v.seat):0,0);v.sx=sx;v.sz=sz}
  const rank=v=>v.k==2?0:v.k?1+(1-v.sz):v.me?9:8;all.sort((a,b)=>rank(a)-rank(b));
  for(const v of all){
@@ -892,8 +897,9 @@ function anglers(){
    key=v.me?'me':v.peer,c=COL[v.seat],m=v.mode,water=m=='water'||m=='bite',lx=X(v.x,v.z),ly=Y(v.z);
   const dim=v.aw||v.pa||v.me&&paused&&!hold||rid&&v.r===rid&&v.mode=='over'?.45:1;g.globalAlpha=dim;
   const jit=m=='bite'?(v.crab?Math.sin(T*55)*3:Math.sin(T*13)*8):0,back2=m=='fly'&&v.tm<.2;
+  const [cx,cz]=asSeen(v.seat,v.cx??(shared()?seatX(v.seat):0),v.cz),ax=X(cx,cz),ay=Y(cz),out2=m=='fly'&&!back2;
   let hx=px+17*q,hy=fy-40*q,tx,ty;
-  if(k0==0){tx=px+12*q+(water?(lx-px)*.22:back2?-14*q:0);ty=fy-138*q+(m=='bite'?14*q:0)+jit}
+  if(k0==0){tx=px+12*q+(water?(lx-px)*.22:out2?(ax-px)*.22:back2?-14*q-(ax-px)*.08:0);ty=fy-138*q+(m=='bite'?14*q:0)+jit}
   else if(k0==2){tx=px+16*q+(water?(lx-px)*.12:0);ty=fy+(back2?-70:34)*q+jit*.5}
   else{hx=px+inw*15*q;hy=fy-38*q;tx=px+inw*(back2?10:64)*q;ty=fy-(back2?110:70)*q+jit*.5}
   const eat=m=='out'&&v.ou&&v.ou[0].k!='octo',gone=eat&&v.tm>.5;
@@ -908,7 +914,7 @@ function anglers(){
   g.fillStyle='#ecc474';g.beginPath();g.ellipse(px,fy-(k0?65:63)*q,19*q,6*q,0,0,7);g.fill();g.beginPath();g.moveTo(px-11*q,fy-64*q);g.quadraticCurveTo(px,fy-86*q,px+11*q,fy-64*q);g.fill();g.fillStyle=c;g.fillRect(px-11*q,fy-(k0?70:67)*q,22*q,3.5*q);
   g.strokeStyle='#5d3216';g.lineWidth=3.6*q;g.beginPath();g.moveTo(hx,hy+(k0==2?-8:8)*q);if(k0==0)g.quadraticCurveTo(hx+2*q,(hy+ty)/2-(m=='bite'?16*q:0),tx,ty);else g.quadraticCurveTo((hx+tx)/2,(hy+ty)/2-(k0==2?4:12)*q,tx,ty);g.stroke();
   // line and float
-  const dip=(k0==0?26:18)*q,[cx,cz]=asSeen(v.seat,shared()?seatX(v.seat):0,v.cz),ax=X(cx,cz),ay=Y(cz),arc=H*(k0?.08:.16);let bx=tx,by=ty+dip;
+  const dip=(k0==0?26:18)*q,arc=H*(k0?.08:.16);let bx=tx,by=ty+dip;
   if(m=='fly'){const k=Math.min(1,v.tm/(v.sl?1.6:.65));bx=lerp(tx,ax,k);by=lerp(ty,ay,k)-Math.sin(k*Math.PI)*arc}
   else if(water){bx=lx;by=ly+(m=='bite'?6+jit*.5:Math.sin(T*3+v.seat)*1.5)}
   else if(m=='reel'){const k=Math.min(1,v.tm/(v.sl?1.35:.55));bx=lerp(lx,tx,k);by=lerp(ly,ty+dip,k)-Math.sin(k*Math.PI)*arc*.9}

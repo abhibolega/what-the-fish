@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Pond fishing game</title>
+<title>What the Fish</title>
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond or in the Indian Ocean. Up to ten people can fish the same pond live from their own phones, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -53,7 +53,7 @@ ul{list-style:none;margin:0 0 14px;padding:0}
 <div id="tip" role="status" hidden><span id="tipt"></span></div>
 
 <div class="over" id="start"><div class="card">
-<h1>Pond fishing</h1>
+<h1>What the Fish</h1>
 <p>Your phone is the rod. 5 minutes in the pond, no time limit in the ocean. Crabs cost you points, and some catches bite back.</p>
 <ul class="how">
 <li><svg viewBox="0 0 90 64"><g fill="none" stroke="#0b3338" stroke-width="4" stroke-linecap="round"><rect x="30" y="12" width="24" height="42" rx="5" fill="#ffab1f" transform="rotate(24 42 33)"/><path d="M22 14Q38-2 66 8M66 8l-9-5M66 8l-8 6"/></g></svg><b>Flick</b>forward to cast</li>
@@ -128,7 +128,7 @@ ul{list-style:none;margin:0 0 14px;padding:0}
  setTimeout(()=>{if(!links.some(c=>c.up)){window.pondNote='Can’t reach the pond server. Check your internet, or open this page in Chrome or Safari instead of a preview. Still trying…';dispatchEvent(new Event('pondnote'))}},12000);
  window.claude={use:async n=>n=='room'?ready:null};
  addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('inv');b.onclick=async()=>{const url=location.href.split('#')[0]+'#'+code;
-  try{if(navigator.share)await navigator.share({title:'Pond fishing',text:'Come fish with me',url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent=url}}});
+  try{if(navigator.share)await navigator.share({title:'What the Fish',text:'Come fish with me in What the Fish',url});else{await navigator.clipboard.writeText(url);b.textContent='Link copied'}}catch(e){if(e.name!='AbortError')b.textContent=url}}});
 })();
 </script>
 <script>

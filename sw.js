@@ -10,6 +10,7 @@ self.addEventListener("activate", e => e.waitUntil(
 ));
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
+  if (u.searchParams.has("off")) return;   // the update check must see the live file, and is never stored
   if (r.method !== "GET" || (u.origin !== location.origin && !FONTS.test(r.url))) return;
   const page = r.mode === "navigate", key = page ? new URL("./", self.registration.scope).href : r.url;
   const live = FONTS.test(r.url) ? fetch(r) : fetch(r.url, { cache: "no-cache", credentials: "same-origin" });

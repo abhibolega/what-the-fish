@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>What the Fish - Your phone is the fishing rod</title>
+<title>What the Fish!</title>
 <meta name="description" content="A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://abhibolega.github.io/what-the-fish/">
@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226002400">
+<meta name="wtf-build" content="20261226011038">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -380,12 +380,143 @@ function hill(x,base,amp,col,seed){
 }
 function paintSea(x,h){
  x.fillStyle='#e9a08a';x.beginPath();x.moveTo(0,h);x.quadraticCurveTo(W*.12,h*.72,W*.24,h*.86);x.quadraticCurveTo(W*.33,h*.92,W*.4,h);x.fill();
- x.fillStyle='#fff8e6';x.fillRect(W*.13,h*.52,W*.028,h*.3);x.fillStyle='#d9402b';x.fillRect(W*.13,h*.6,W*.028,h*.06);x.fillRect(W*.124,h*.47,W*.04,h*.05);
+ x.fillStyle='#fff8e6';x.fillRect(W*.13,h*.64,W*.02,h*.19);x.fillStyle='#d9402b';x.fillRect(W*.13,h*.7,W*.02,h*.04);x.fillRect(W*.126,h*.61,W*.028,h*.034);
  let G=x.createLinearGradient(0,h,0,H);G.addColorStop(0,'#ffd0a0');G.addColorStop(.07,'#5fb0c4');G.addColorStop(.4,'#1c6f9c');G.addColorStop(1,'#0c3b66');x.fillStyle=G;x.fillRect(0,h,W,H-h);
  x.fillStyle='#fff3c4';for(let i=0;i<9;i++){const y=h+6+i*i*2.4,w=(60-i*4)*(1+.3*Math.sin(i*5));x.globalAlpha=.55-i*.055;x.fillRect(W*.7-w/2,y,w,2.5)}
- const u=Math.min(W,520)*.11,bx=W*.5,by=h+4;x.globalAlpha=1;x.fillStyle='#fff3d9';x.beginPath();x.moveTo(bx,by-u*1.7);x.quadraticCurveTo(bx+u*1.2,by-u*.9,bx+u*.9,by-u*.35);x.lineTo(bx-u*.25,by-u*.35);x.fill();x.fillStyle='#7b3f24';x.beginPath();x.moveTo(bx-u,by-u*.35);x.lineTo(bx+u*1.15,by-u*.45);x.quadraticCurveTo(bx+u*.8,by+u*.12,bx-u*.55,by+u*.1);x.fill();
- x.strokeStyle='#d8f3f7';x.lineCap='round';for(let i=0;i<26;i++){const z=((i*.5698)%1)**.8,y=lerp(h+H*.05,H*.86,z),px=(i*.7549%1)*W,r=lerp(5,17,z);x.globalAlpha=.16+.14*z;x.lineWidth=lerp(1,2.6,z);x.beginPath();x.moveTo(px-r*2,y);x.quadraticCurveTo(px-r,y-r*.6,px,y);x.quadraticCurveTo(px+r,y-r*.6,px+r*2,y);x.stroke()}x.globalAlpha=1;
+ x.globalAlpha=1;x.strokeStyle='#d8f3f7';x.lineCap='round';for(let i=0;i<26;i++){const z=((i*.5698)%1)**.8,y=lerp(h+H*.05,H*.86,z),px=(i*.7549%1)*W,r=lerp(5,17,z);x.globalAlpha=.16+.14*z;x.lineWidth=lerp(1,2.6,z);x.beginPath();x.moveTo(px-r*2,y);x.quadraticCurveTo(px-r,y-r*.6,px,y);x.quadraticCurveTo(px+r,y-r*.6,px+r*2,y);x.stroke()}x.globalAlpha=1;
 }
+/* ---------- the ocean's sky ----------
+ Follows the real sun where the player is. The place comes from the phone's own clock and time zone, never from a location
+ request, so sunrise and sunset are right to within half an hour or so. */
+const PLACE=(()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch{}
+ const y=new Date().getFullYear(),std=-Math.max(new Date(y,0,1).getTimezoneOffset(),new Date(y,6,1).getTimezoneOffset())/60;
+ const la=/Kolkata|Calcutta/.test(z)?20:/^(Australia|Antarctica)|Auckland|Johannesburg|Sao_Paulo|Buenos|Santiago|Harare|Maputo/.test(z)?-31:/Singapore|Jakarta|Kuala|Nairobi|Lagos|Bogota|Lima|Colombo|Manila/.test(z)?5:/^Europe/.test(z)?49:/^America/.test(z)?38:/^Africa/.test(z)?15:/Dubai|Karachi|Dhaka|Riyadh|Kathmandu|Bangkok|Hong_Kong/.test(z)?24:33;
+ return{la:la*Math.PI/180,lo:/Kolkata|Calcutta/.test(z)?77:std*15}})();
+function sunAt(d){ // height of the sun in degrees, and its hour angle
+ const n=(d-Date.UTC(d.getUTCFullYear(),0,0))/864e5,b=2*Math.PI*(n-81)/365,eq=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b),dec=.4093*Math.sin(b);
+ let ha=((d.getUTCHours()+d.getUTCMinutes()/60+(PLACE.lo*4+eq)/60)*15-180)%360;if(ha>180)ha-=360;if(ha<-180)ha+=360;
+ return{a:Math.asin(Math.sin(PLACE.la)*Math.sin(dec)+Math.cos(PLACE.la)*Math.cos(dec)*Math.cos(ha*Math.PI/180))*180/Math.PI,ha}}
+const SKY=[ // sun height, sky top, sky low, haze on the horizon, far water, near water, low and high reflections, glitter + strength, hill, cloud
+ [-13,'#07173a','#27487a','#2c4d7c','#2f6594','#123a66','#4672a2','#244a7c','#dce8ff',.62,'#152a4c','#38527f'],
+ [-6,'#2b2f6b','#d77f7a','#bd8590','#3f719c','#15426f','#b98a98','#4a5f98','#ffc4a8',.4,'#54406a','#8f6590'],
+ [1,'#ff9e6d','#ffdf9e','#ffd19e','#217f9e','#08406e','#ffcc99','#61add6','#ffcc80',1.1,'#e9a08a','#ffd3ac'],
+ [8,'#7fb6dc','#ffe6bd','#fbe6c8','#259ab4','#095486','#f3e4cc','#74bfe6','#ffe6b4',.95,'#a9a58d','#fff3e2'],
+ [16,'#3f9fe2','#c6ecf8','#d3f0f6','#2aa8c0','#0a639b','#d4f1f9','#7ccaf0','#fff6dc',.75,'#6da68c','#ffffff']];
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),css=c=>'rgb('+c.map(Math.round)+')';
+let pal=null,skyPic=null,skyKey='';
+function palette(){
+ const s=window.SKY_TEST||sunAt(new Date()),a=s.a;let i=0;while(i<SKY.length-2&&a>SKY[i+1][0])i++;const A=SKY[i],B=SKY[i+1],k=clamp((a-A[0])/(B[0]-A[0]),0,1),m=n=>{const p=rgb(A[n]),q=rgb(B[n]);return p.map((v,j)=>lerp(v,q[j],k))};
+ const age=((Date.now()/864e5-10962.76)%29.53059)/29.53059,lit=(1-Math.cos(age*2*Math.PI))/2;
+ const moon=a<-5,dark=clamp((-a-1)/10,0,1),lamp=clamp((1.8-a)/3,0,1); // lamps come on as the sun touches the sea
+ pal={a,ha:s.ha,top:m(1),low:m(2),haze:m(3),far:m(4),near:m(5),rl:m(6),rh:m(7),gl:m(8),gs:lerp(A[9],B[9],k),hill:m(10),cloud:m(11),dark,lamp,moon,age,lit,x:moon?.7:.5+.27*clamp(s.ha/75,-1,1)};
+ if(moon)pal.gs*=.45+.55*lit;else if(a<0)pal.gs*=clamp(1+a/5,.12,1)}
+function drawSky(h){
+ const key=Math.floor(Date.now()/3e4)+'|'+W+'|'+H+'|'+(window.SKY_TEST?SKY_TEST.a+'/'+SKY_TEST.ha:'');
+ if(key!=skyKey){skyKey=key;palette();shipArt=null;const d=cv.width/W;skyPic=document.createElement('canvas');skyPic.width=W*d;skyPic.height=(h+3)*d;const x=skyPic.getContext('2d'),P=pal;x.scale(d,d);
+  let G=x.createLinearGradient(0,0,0,h);G.addColorStop(0,css(P.top));G.addColorStop(1,css(P.low));x.fillStyle=G;x.fillRect(0,0,W,h+3);
+  if(P.dark>.25){x.fillStyle='#fff';for(let i=0;i<90;i++){x.globalAlpha=(P.dark-.25)*(.25+.9*dice(i,2))*(1-.75*dice(i,3)*dice(i,3));x.beginPath();x.arc(dice(i,1)*W,Math.pow(dice(i,3),1.2)*h*.93,.5+dice(i,4)*.9,0,7);x.fill()}x.globalAlpha=1}
+  const top=SAT+76,m=Math.min(W,500),sx=W*P.x;
+  if(P.moon){const r=m*.062,y=Math.max(h*.5,top+r),q=clamp((-P.a-5)/4,0,1);G=x.createRadialGradient(sx,y,r*.6,sx,y,r*3.4);G.addColorStop(0,'#cfe0ff'+Math.round(30+50*P.lit).toString(16).padStart(2,'0'));G.addColorStop(1,'#cfe0ff00');x.globalAlpha=q;x.fillStyle=G;x.fillRect(sx-r*4,y-r*4,r*8,r*8);
+   x.fillStyle='#4a648f55';x.beginPath();x.arc(sx,y,r,0,7);x.fill();const w=P.age<.5; // the lit part, for tonight's real phase
+   x.save();x.translate(sx,y);if(!w)x.scale(-1,1);x.fillStyle='#f4f1dc';x.beginPath();x.arc(0,0,r,-Math.PI/2,Math.PI/2);const e=Math.cos(P.age*2*Math.PI)*r;x.ellipse(0,0,Math.abs(e),r,0,Math.PI/2,-Math.PI/2,e>0);x.fill();x.clip();x.fillStyle='#cfccb8';for(const [u,v,z] of[[.2,-.3,.2],[-.35,.1,.26],[.35,.35,.15],[-.1,.55,.13]]){x.beginPath();x.arc(u*r,v*r,z*r,0,7);x.fill()}x.restore();x.globalAlpha=1}
+  else{const up=clamp(P.a/38,0,1),r=m*lerp(.1,.068,clamp(P.a/14,0,1)),y=Math.max(h*(1-.06)-h*.62*Math.sqrt(Math.max(0,up)),top+r)+(P.a<4?(4-P.a)*h*.045:0);
+   G=x.createRadialGradient(sx,y,r*.7,sx,y,r*3.2);G.addColorStop(0,'#fff6d2a0');G.addColorStop(1,'#fff6d200');x.fillStyle=G;x.fillRect(sx-r*4,y-r*4,r*8,r*8);x.fillStyle=P.a>9?'#fffbe6':'#fff3c4';x.beginPath();x.arc(sx,y,r,0,7);x.fill()}
+  const M=x;M.fillStyle=css(P.hill);M.beginPath();M.moveTo(0,h);M.quadraticCurveTo(W*.12,h*.72,W*.24,h*.86);M.quadraticCurveTo(W*.33,h*.92,W*.4,h);M.lineTo(W*.4,h+3);M.lineTo(0,h+3);M.fill();
+  const n=(c)=>css(rgb(c).map((v,j)=>lerp(v,[24,40,74][j],P.dark*.72)));
+  M.fillStyle=n('#fff8e6');M.fillRect(W*.13,h*.64,W*.02,h*.19);M.fillStyle=n('#d9402b');M.fillRect(W*.13,h*.7,W*.02,h*.04);M.fillRect(W*.126,h*.61,W*.028,h*.034);
+  if(P.lamp){M.globalAlpha=P.lamp;M.fillStyle='#ffe9a8';M.fillRect(W*.132,h*.618,W*.016,h*.018);M.globalAlpha=1}}
+ g.drawImage(skyPic,0,0,W,h+3);const P=pal,t=calm?0:T;
+ // clouds
+ g.fillStyle=css(P.cloud);for(let i=0;i<4;i++){const s=(.7+.5*dice(i,9))*Math.min(W,520)/390,px=((dice(i,7)+t*(.0012+.0005*i))%1)*(W+160)-80,y=Math.max(SAT+82,h*(.36+.13*i));g.globalAlpha=lerp(.62,.3,P.dark);for(const [a,b,c,d] of[[0,0,30,6],[-14,-5,14,7],[4,-9,17,10],[20,-4,13,6]]){g.beginPath();g.ellipse(px+a*s,y+b*s,c*s,d*s,0,0,7);g.fill()}}
+ // lighthouse beam after dark
+ if(P.lamp){const a=t*.6,c=Math.cos(a),lx=W*.14,ly=h*.627,L=W*.62*c,w=h*.09*Math.abs(c)+3,G=g.createLinearGradient(lx,0,lx+L,0);G.addColorStop(0,'#fff0b8');G.addColorStop(1,'#fff0b800');g.globalAlpha=P.lamp*lerp(.75,.45,P.dark)*(.35+.65*Math.abs(c));g.fillStyle=G;g.beginPath();g.moveTo(lx,ly-1.5);g.lineTo(lx+L,ly-w);g.lineTo(lx+L,ly+w*.6);g.lineTo(lx,ly+1.5);g.fill();
+  g.globalAlpha=P.lamp*(.45+.5*Math.max(0,Math.sin(a)));g.fillStyle='#fff3c0';g.beginPath();g.arc(lx,ly,5,0,7);g.fill()}
+ g.globalAlpha=1}
+/* ---------- the ocean itself ----------
+ Moving water drawn by the phone's graphics chip on a small hidden canvas: swells that roll in, finer ripples on top, and
+ the low sun glittering on them. If a phone can't do that, the painted sea underneath simply stays. */
+let wgl,wglTry=0;
+const WATER=`precision highp float;uniform vec2 r;uniform float t,sun,gs;uniform vec3 hz,fa,ne,rl,rh,gc;
+float wave(vec2 p,int n){float it=0.,f=1.,s=1.1,w=1.,a=0.,b=0.;for(int i=0;i<13;i++){if(i>=n)break;vec2 d=vec2(sin(it),cos(it));float x=dot(d,p)*f+t*s,e=exp(sin(x)-1.),g=-e*cos(x);p+=d*g*w*.32;a+=e*w;b+=w;w*=.8;f*=1.2;s*=1.06;it+=1232.399963;}return a/b;}
+void main(){float y=1.-gl_FragCoord.y/r.y,x=(gl_FragCoord.x/r.x-.5);
+ float z=1./(y+.05);vec2 p=vec2(x*z*9.,-z*11.5);
+ float e=.014+.005*z,h=wave(p,13);
+ vec3 n=normalize(vec3((h-wave(p+vec2(e,0.),13))/e,1.3,(h-wave(p+vec2(0.,e),13))/e));
+ n=normalize(mix(n,vec3(0.,1.,0.),clamp(.10+z*.042,0.,.93)));
+ vec3 v=normalize(vec3(x*.9,-(y*.55+.05),1.));vec3 q=reflect(v,n);q.y=abs(q.y);
+ float fr=.03+.97*pow(1.-clamp(dot(-v,n),0.,1.),5.);
+ vec3 sky=mix(mix(rl,rh*1.12,smoothstep(.04,.38,y)),rh,smoothstep(0.,.5,q.y));
+ vec3 deep=mix(fa,ne,smoothstep(0.,.85,y));
+ vec3 c=deep*(.80+.42*h)+fa*vec3(.4,.6,.5)*pow(h,2.2)*(.9-.45*y);
+ c=mix(c,sky,clamp(fr*.55,0.,.62));
+ float sx=(x-sun);float path=exp(-sx*sx*(26.+60.*(1.-y)));
+ float gl=pow(clamp(dot(q,normalize(vec3(sun*.9,.16,1.))),0.,1.),90.);
+ c+=gc*gl*path*gs*(1.-smoothstep(.12,.72,y)*.93);
+ float cr=smoothstep(.60,.80,h)*smoothstep(.02,.3,y);c=mix(c,mix(rl,vec3(.9,.97,1.),.5),cr*.30);
+ c=mix(hz,c,smoothstep(0.,.055,y));
+ gl_FragColor=vec4(c,1.);}`;
+function waterOn(){
+ if(wgl!==undefined)return wgl;wgl=null;
+ try{const c=document.createElement('canvas'),x=c.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'low-power'});if(!x)return null;
+  const sh=(k,s)=>{const o=x.createShader(k);x.shaderSource(o,s);x.compileShader(o);if(!x.getShaderParameter(o,x.COMPILE_STATUS))throw new Error(x.getShaderInfoLog(o));return o},p=x.createProgram();
+  x.attachShader(p,sh(x.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));x.attachShader(p,sh(x.FRAGMENT_SHADER,WATER));x.linkProgram(p);if(!x.getProgramParameter(p,x.LINK_STATUS))throw 0;x.useProgram(p);
+  x.bindBuffer(x.ARRAY_BUFFER,x.createBuffer());x.bufferData(x.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),x.STATIC_DRAW);x.enableVertexAttribArray(0);x.bindAttribLocation(p,0,'a');const at=x.getAttribLocation(p,'a');x.enableVertexAttribArray(at);x.vertexAttribPointer(at,2,x.FLOAT,false,0,0);
+  c.addEventListener('webglcontextlost',()=>{wgl=wglTry++<8?undefined:null});wgl={c,x,r:x.getUniformLocation(p,'r'),t:x.getUniformLocation(p,'t'),s:x.getUniformLocation(p,'sun'),g:x.getUniformLocation(p,'gs'),u:['hz','fa','ne','rl','rh','gc'].map(n=>x.getUniformLocation(p,n)),at:-1}}catch{wgl=null}
+ return wgl}
+let seaQ=1.5,seaMs=16,seaAt=0; // how finely the water is drawn; drops by itself on a phone that struggles
+function drawSea(){
+ const h=hz(),e=H*.875-5,o=waterOn(),n=performance.now();drawSky(h);ship(h);
+ if(n-seaAt<250){seaMs+=(n-seaAt-seaMs)*.03;if(seaMs>30&&seaQ>.6){seaQ*=.7;seaMs=16}}seaAt=n;
+ if(o){const w=Math.round(Math.min(W,560)*seaQ),k=Math.round((e-h)*w/W),c=o.c,t=calm?3:T;
+  if(c.width!=w||c.height!=k){c.width=w;c.height=k;o.at=-1}
+  if(o.at<0||t-o.at>.03||t<o.at){o.at=t;o.x.viewport(0,0,w,k);o.x.uniform2f(o.r,w,k);o.x.uniform1f(o.t,t);o.x.uniform1f(o.s,pal.x-.5);o.x.uniform1f(o.g,pal.gs);[pal.haze,pal.far,pal.near,pal.rl,pal.rh,pal.gl].forEach((q,i)=>o.x.uniform3f(o.u[i],q[0]/255,q[1]/255,q[2]/255));o.x.drawArrays(o.x.TRIANGLES,0,3)}
+  g.drawImage(c,0,h,W,e-h)}
+ else{const G=g.createLinearGradient(0,h,0,e);G.addColorStop(0,css(pal.haze));G.addColorStop(.08,css(pal.far));G.addColorStop(1,css(pal.near));g.fillStyle=G;g.fillRect(0,h,W,e-h);
+  g.strokeStyle=css(pal.rl);g.lineCap='round';for(let i=0;i<26;i++){const z=((i*.5698)%1)**.8,y=lerp(h+H*.05,H*.86,z)+(calm?0:Math.sin(T*.8+i)*2),px=(i*.7549%1)*W,r=lerp(5,17,z);g.globalAlpha=.2+.14*z;g.lineWidth=lerp(1,2.6,z);g.beginPath();g.moveTo(px-r*2,y);g.quadraticCurveTo(px-r,y-r*.6,px,y);g.quadraticCurveTo(px+r,y-r*.6,px+r*2,y);g.stroke()}g.globalAlpha=1}
+ if(pal.dark){g.globalAlpha=pal.dark*.5;g.fillStyle='#0b1f42';g.fillRect(0,H*.875-6,W,H*.125+6);g.globalAlpha=1}
+ floaters()}
+/* a container ship on the horizon, crossing very slowly */
+let shipArt=null;
+function shipPic(){
+ const c=document.createElement('canvas');c.width=640;c.height=240;const x=c.getContext('2d'),b=(q,X,Y,w,h)=>{x.fillStyle=q;x.fillRect(X,Y,w,h)};
+ // hull
+ let G=x.createLinearGradient(0,150,0,214);G.addColorStop(0,'#3a4f66');G.addColorStop(1,'#27384c');x.fillStyle=G;x.beginPath();x.moveTo(26,150);x.lineTo(520,154);x.quadraticCurveTo(566,150,618,132);x.quadraticCurveTo(600,176,580,214);x.lineTo(46,214);x.quadraticCurveTo(30,190,26,150);x.fill();
+ x.fillStyle='#a5483c';x.beginPath();x.moveTo(37,196);x.lineTo(589,196);x.lineTo(580,216);x.lineTo(46,216);x.fill();
+ x.strokeStyle='#e9dccb';x.lineWidth=3;x.beginPath();x.moveTo(26,151);x.lineTo(520,155);x.quadraticCurveTo(566,151,616,134);x.stroke();
+ x.fillStyle='#ffffff26';x.beginPath();x.moveTo(520,156);x.quadraticCurveTo(566,152,616,135);x.quadraticCurveTo(600,170,588,196);x.lineTo(540,196);x.fill();
+ // containers, in stacks of different heights
+ const C=['#b5523f','#3f7f93','#d09a4a','#5d7f5c','#c9c2b4','#8a4a52','#38607f'],n=[4,5,5,4,5,5,4,5,4,3];let k=0;
+ n.forEach((m,i)=>{for(let j=0;j<m;j++){const X=150+i*39,Y=133-j*18;b(C[(k++*5+i*3+j)%7],X,Y,37,17);b('#00000022',X,Y+13,37,4);for(let q=4;q<36;q+=6)b('#00000016',X+q,Y+2,2,12)}});
+ // bridge, windows, funnel, masts, crane posts
+ b('#ece4d6',66,58,58,94);b('#d3c8b7',108,58,16,94);b('#f6f0e4',56,46,78,16);b('#33475a',60,50,70,7);for(let j=0;j<4;j++)for(let i=0;i<4;i++)b('#5b7183',72+i*9,72+j*18,5,6);
+ b('#c4553f',36,84,24,68);b('#f0e6d6',36,96,24,9);b('#2b3a49',34,78,28,8);b('#5a6a78',92,18,3,30);b('#5a6a78',80,28,27,3);b('#5a6a78',566,98,3,46);b('#5a6a78',344,38,3,104);
+ // evening haze, stronger low down
+ x.globalCompositeOperation='source-atop';x.fillStyle=css(pal.haze);x.globalAlpha=lerp(.26,.12,pal.dark);x.fillRect(0,0,640,240);x.globalAlpha=pal.dark*.66;x.fillStyle='#0c1c3c';x.fillRect(0,0,640,240);x.globalCompositeOperation='source-over';
+ if(pal.lamp){x.globalAlpha=pal.lamp;for(let j=0;j<4;j++)for(let i=0;i<4;i++)if((i*7+j*5)%4)b('#ffdf8c',71+i*9,71+j*18,7,8);b('#ffe9ae',60,50,70,7);const lamp=(q,X,Y,r)=>{const G=x.createRadialGradient(X,Y,1,X,Y,r);G.addColorStop(0,q);G.addColorStop(1,q+'00');x.fillStyle=G;x.fillRect(X-r,Y-r,2*r,2*r)};lamp('#ffffff',93,18,16);lamp('#ffffff',568,98,16);lamp('#5dff9a',604,142,14);lamp('#ffd98a',345,40,14)}
+ x.globalAlpha=1;return c}
+function ship(h){
+ shipArt=shipArt||shipPic();const w=Math.min(W,520)*.4,k=w/640,t=calm?0:T,way=W+w*1.3,px=((W*.47+w*.65+t*W/75)%way)-w*.65,y=h+3-216*k+Math.sin(t*.55)*.7;
+ g.fillStyle=pal.dark>.5?'#3a4a68':'#6b5a5a';for(let i=0;i<7;i++){const a=(i+(t*.22)%1)/7;g.globalAlpha=.17*(1-a);g.beginPath();g.ellipse(px-w/2+48*k-a*w*.34,y+76*k-a*h*.13-Math.sin(a*5+t*.3)*2,(5+a*26)*k*2.1,(4+a*16)*k*1.8,0,0,7);g.fill()}g.globalAlpha=1;
+ g.save();g.translate(px,y+216*k);g.rotate(Math.sin(t*.42)*.006);g.drawImage(shipArt,-w/2,-216*k,w,240*k);g.restore();
+ g.strokeStyle='#ffffff';g.lineCap='round';g.lineWidth=1.3;g.globalAlpha=.6;g.beginPath();g.moveTo(px-w*.47,h+1.5);g.lineTo(px+w*.42,h+1.5);g.stroke();g.globalAlpha=.3;g.beginPath();g.moveTo(px-w*.85,h+2);g.lineTo(px-w*.5,h+2);g.stroke();g.globalAlpha=1}
+/* Now and then something drifts by. It is only scenery: it can't be caught. Worked out from the clock, so everyone in the
+ ocean sees the same bottle at about the same time. */
+const DRIFT=['letter','coconut','log','weed'],SLOT=80,CROSS=55; // clean water: at most one thing, and often nothing at all
+const dice=(n,k)=>{const v=Math.sin(n*127.1+k*311.7)*43758.5453;return v-Math.floor(v)};
+function floaters(){
+ const now=(window.DRIFT_T??Date.now()/1000),a=Math.floor(now/SLOT);
+ const L=[];for(let n=a-Math.ceil(CROSS/SLOT);n<=a;n++){const age=now-n*SLOT-dice(n,1)*20;if(age<0||age>CROSS||dice(n,2)<.5)continue;const d=dice(n,3)<.5?-1:1;L.push({n,k:DRIFT[Math.floor(dice(n,4)*DRIFT.length)],z:.3+.62*dice(n,5),x:d*(age/CROSS*2.9-1.45),d})}
+ for(const f of L.sort((a,b)=>b.z-a.z)){const s=S(f.z)*1.05,t=calm?0:now%6283,b=Math.sin(t*1.5+f.n)*2.2*s,x=X(f.x,f.z)+Math.sin(t*.4+f.n)*5,y=Y(f.z)+b;
+  g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='#052f4a';g.globalAlpha=.28;g.beginPath();g.ellipse(2,7,27,5,0,0,7);g.fill();g.globalAlpha=1;
+  g.save();g.beginPath();g.rect(-60,-60,120,64+Math.sin(t*1.5+f.n)*1.5);g.clip();g.rotate(Math.sin(t*1.1+f.n*2)*.13+(dice(f.n,6)-.5)*.3);if(f.d<0)g.scale(-1,1);thing(g,f.k);g.restore();
+  g.strokeStyle='#e8fbfc';g.lineCap='round';g.lineWidth=2;g.globalAlpha=.75;g.beginPath();g.ellipse(0,4,25+Math.sin(t*2+f.n)*1.5,4.6,0,.15,2.9);g.stroke();g.globalAlpha=.35;g.lineWidth=1.5;g.beginPath();g.ellipse(0,6,33+Math.sin(t*2+f.n)*3,7,0,.4,2.7);g.stroke();g.restore()}}
+function thing(x,k){
+ x.lineJoin=x.lineCap='round';const F=(c,p)=>{x.fillStyle=c;x.fill(new Path2D(p))},O=(c,w,p)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke(new Path2D(p))};
+ if(k=='letter'){const B='M-22 -7Q-22 -10 -18 -10H4Q9 -10 12 -5L22 -4V3L12 4Q9 9 4 9H-18Q-22 9 -22 6Z';F('#7fcf9fcc',B);F('#f3e2b4','M-16 -5H2V4H-16Z');O('#b98d4e',1.2,'M-13 -2H-1M-13 1H-4');F('#d9402b','M-8 -6h3v11h-3z');F('#b07a45','M20 -5h7v9h-7z');O('#e9fff2',2,'M-17 -7H2');O('#2c6b52',1.6,B)}
+ else if(k=='log'){F('#8a5a35','M-32 -5Q-20 -10 0 -7Q18 -9 30 -6Q34 0 30 6H-30Q-36 0 -32 -5Z');F('#6d4326','M-32 1Q0 5 32 1L30 7H-30Z');O('#a97a4d',1.8,'M-24 -4Q-8 -7 6 -4M10 -3Q18 -5 25 -3');F('#7a4d2c','M4 -6L13 -19L17 -17L13 -6Z');x.fillStyle='#d8b07c';x.beginPath();x.ellipse(-31,0,4,6.5,0,0,7);x.fill();O('#a97a4d',1.2,'M-31 -3a2 3 0 1 0 .1 0')}
+ else if(k=='coconut'){x.fillStyle='#6b4127';x.beginPath();x.ellipse(0,-1,15,13,0,0,7);x.fill();O('#8d5d3b',2,'M-10 -6Q-3 -12 6 -9M-12 0Q-4 -5 9 -3');F('#3f2413','M4 -7a2 2 0 1 0 .1 0M9 -5a1.700 1.700 0 1 0 .1 0M6 -2a1.700 1.700 0 1 0 .1 0');O('#5f9a4a',4,'M-9 -10Q-18 -20 -26 -17M-8 -11Q-9 -22 -3 -26')}
+ else{x.globalAlpha=.95;O('#3f6b2e',5,'M-26 0Q-14 -8 -4 -1T18 -2T30 1');O('#5f8f3a',4,'M-18 2Q-10 -10 2 -5T22 4M-8 2Q0 -12 10 -8');F('#8fb04a','M-14 -5a3 3 0 1 0 .1 0M4 -8a3 3 0 1 0 .1 0M16 -3a3 3 0 1 0 .1 0');x.globalAlpha=1}}
+
 function paint(x){
  const h=hz();let G=x.createLinearGradient(0,0,0,h);G.addColorStop(0,'#ff9e6d');G.addColorStop(1,'#ffdf9e');x.fillStyle=G;x.fillRect(0,0,W,h+2);
  x.fillStyle='#fff3c4';x.beginPath();x.arc(W*.7,h*.66,Math.min(W,500)*.1,0,7);x.fill();
@@ -481,11 +612,11 @@ function step(dt,still){ // still: this player is paused while the shared pond m
  for(const d of drops){d.t+=dt;d.vy+=620*d.s*dt;d.x+=d.vx*dt;d.y+=d.vy*dt}drops=drops.filter(d=>d.t<.75);
 }
 function draw(){
- if(!back)return;g.drawImage(back,0,0,W,H);
+ if(!back)return;g.drawImage(back,0,0,W,H);const live=world=='ocean'&&!party;if(live)drawSea();
  g.strokeStyle='#ffffff';g.lineCap='round';g.lineWidth=2; // glints
- for(let i=0;i<16;i++){const z=(i*.61803)%1,x=((i*.377+(calm?0:T*.006*(1+i%3)))%1)*(party?1.7:2.2)-(party?.85:1.1);g.globalAlpha=.1+.12*Math.max(0,Math.sin(T*.9+i*2));const w=26*S(z);g.beginPath();g.moveTo(X(x,z)-w,Y(z));g.lineTo(X(x,z)+w,Y(z));g.stroke()}
+ if(!live||!wgl)for(let i=0;i<16;i++){const z=(i*.61803)%1,x=((i*.377+(calm?0:T*.006*(1+i%3)))%1)*(party?1.7:2.2)-(party?.85:1.1);g.globalAlpha=.1+.12*Math.max(0,Math.sin(T*.9+i*2));const w=26*S(z);g.beginPath();g.moveTo(X(x,z)-w,Y(z));g.lineTo(X(x,z)+w,Y(z));g.stroke()}
  g.globalAlpha=1;
- for(const f of [...fish].sort((a,b)=>b.z-a.z)){const s=S(f.z),b=bite&&bite.f==f||f.by;g.save();g.translate(X(f.x,f.z)+0,Y(f.z)+(party?3:8)*s);if(party)g.rotate(Math.atan2(-Math.sin(f.a)*(Y(0)-Y(1))/2,Math.cos(f.a)*span()));g.fillStyle='#04353c';g.globalAlpha=(b?.75:.5)*(shared()&&!b?Math.min(1,f.age||0,f.life??9):1);shade(g,s);g.restore()}
+ for(const f of [...fish].sort((a,b)=>b.z-a.z)){const s=S(f.z),b=bite&&bite.f==f||f.by;g.save();g.translate(X(f.x,f.z)+0,Y(f.z)+(party?3:8)*s);if(party)g.rotate(Math.atan2(-Math.sin(f.a)*(Y(0)-Y(1))/2,Math.cos(f.a)*span()));g.fillStyle=live?'#01121f':'#04353c';g.globalAlpha=(b?.8:live?lerp(.58,.72,pal.dark):.5)*(shared()&&!b?Math.min(1,f.age||0,f.life??9):1);shade(g,s);g.restore()}
  g.globalAlpha=1;
  g.strokeStyle='#eafff6';
  for(const r of rings){const k=r.t/1.2,s=S(r.z);g.globalAlpha=(1-k)*.8;g.lineWidth=2.2;g.beginPath();g.ellipse(X(r.x,r.z),Y(r.z),(6+46*k)*s,(2.4+18*k)*s,0,0,7);g.stroke()}
@@ -956,7 +1087,7 @@ $('updgo').onclick=async()=>{const b=$('updgo');b.disabled=true;b.textContent='U
  try{const r=await fetch(location.pathname+'?off=1&u='+Date.now(),{cache:'no-store'}),t=(await r.text()).replace(/^\uFEFF/,'');if(!r.ok||buildOf(t)<BUILD)throw 0;
   try{await (await caches.open('wtf-v1')).put(new URL('./',location.href).href,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}))}catch{}
   window.wtfSwap(t)}catch{location.reload()}};
-window.wtfStop=()=>{seaLeave();if(room)room.leave();if(ac)ac.close()};
+window.wtfStop=()=>{seaLeave();if(room)room.leave();if(ac)ac.close();if(wgl){wglTry=99;const e=wgl.x.getExtension('WEBGL_lose_context');if(e)e.loseContext()}};
 if(ONLINE){setTimeout(updCheck,4000);setInterval(()=>{const rest=mode=='menu'||mode=='over';if(!document.hidden&&Date.now()-updLast>(rest?30000:120000))updCheck();updShow()},1000);addEventListener('pageshow',()=>updCheck());addEventListener('focus',()=>{if(Date.now()-updLast>5000)updCheck()});addEventListener('online',updCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()})}
 const goParty=()=>{if(party||!/^#([a-z]{4}|[a-z0-9]{6,20})$/i.test(location.hash))return;$('stats').hidden=$('end').hidden=true;if(mode!='menu')return;if(ONLINE&&!U)openAcc('Log in to join your friend’s pond party.',friends);else friends()};
 addEventListener('hashchange',goParty);goParty(); // opened from an invite link, or back after an update

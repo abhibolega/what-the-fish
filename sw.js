@@ -1,0 +1,20 @@
+// What the Fish: network-first service worker.
+// Always asks the live site first, so new uploads reach every phone straight away.
+// With no internet it opens the copy saved on the last visit, for solo play.
+const C = "wtf-v1";
+const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
+self.addEventListener("install", () => self.skipWaiting());
+// Only touch this game's own caches: other games on the same site keep theirs.
+self.addEventListener("activate", e => e.waitUntil(
+  caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("wtf-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())
+));
+self.addEventListener("fetch", e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || (u.origin !== location.origin && !FONTS.test(r.url))) return;
+  const page = r.mode === "navigate", key = page ? new URL("./", self.registration.scope).href : r.url;
+  const live = FONTS.test(r.url) ? fetch(r) : fetch(r.url, { cache: "no-cache", credentials: "same-origin" });
+  e.respondWith(live.then(res => {
+    if (res.ok || res.type === "opaque") { const copy = res.clone(); e.waitUntil(caches.open(C).then(c => c.put(key, copy)).catch(() => {})); }
+    return res;
+  }).catch(async () => (await (await caches.open(C)).match(key)) || Response.error()));
+});

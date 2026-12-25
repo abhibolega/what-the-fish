@@ -1,30 +1,56 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>What the Fish</title>
+<title>What the Fish - Your phone is the fishing rod</title>
+<meta name="description" content="A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://abhibolega.github.io/what-the-fish/">
+<meta name="author" content="Abhinav Mishra (abhibolega)">
+<meta property="og:title" content="What the Fish - Your phone is the fishing rod">
+<meta property="og:description" content="A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="What the Fish">
+<meta property="og:url" content="https://abhibolega.github.io/what-the-fish/">
+<meta property="og:image" content="https://abhibolega.github.io/what-the-fish/icons/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@abhibolega">
+<meta name="twitter:title" content="What the Fish - Your phone is the fishing rod">
+<meta name="twitter:description" content="A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.">
+<meta name="twitter:image" content="https://abhibolega.github.io/what-the-fish/icons/share.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"What the Fish","description":"A fishing game where your phone is the rod. Flick to cast, tilt to steer and pull back when it bites. Fish a pond with friends or build your tally in the Indian Ocean.","url":"https://abhibolega.github.io/what-the-fish/","image":"https://abhibolega.github.io/what-the-fish/icons/share.png","author":{"@type":"Person","name":"Abhinav Mishra","alternateName":"abhibolega","url":"https://abhibolega.github.io"},"genre":["Fishing","Casual"],"gamePlatform":"Mobile web browser","applicationCategory":"Game","operatingSystem":"Android, iOS","inLanguage":"en","isAccessibleForFree":true,"playMode":["SinglePlayer","MultiPlayer"]}</script>
+<meta name="theme-color" content="#0b5c7d">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="What the Fish">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond or in the Indian Ocean. Up to ten people can fish the same pond live from their own phones, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ink:#0b3338;--paper:#fff3d9;--deep:#0d5a60;--mari:#ffab1f;--red:#d9402b}
+:root{color-scheme:light;--ink:#06384f;--paper:#e9f9fa;--deep:#0b5c7d;--mari:#ffab1f;--red:#d9402b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--deep);color:var(--ink);font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block}#c{position:fixed;inset:0;width:100%;height:100%}
 button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border:0;border-radius:16px;min-height:52px;padding:10px 20px;cursor:pointer;color:var(--ink);background:var(--mari)}
-.seg{display:flex;gap:4px;background:#0b33381c;border-radius:18px;padding:4px;margin-bottom:10px}.seg button{flex:1;min-height:46px;background:none;padding:8px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}h2{font-size:21px;line-height:1.1;margin:16px 0 8px}.sp .neg b{font-size:15px}
+.seg{display:flex;gap:4px;background:#06384f1c;border-radius:18px;padding:4px;margin-bottom:10px}.seg button{flex:1;min-height:46px;background:none;padding:8px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}h2{font-size:21px;line-height:1.1;margin:16px 0 8px}.sp .neg b{font-size:15px}
 #exit{display:none;pointer-events:auto;min-height:48px;padding:8px 14px;background:var(--paper)}.sea #exit{display:block}.sea #clock,.sea #pause,.sea #stop{display:none}
 #tally{text-align:center;font-weight:700;font-size:18px;margin:0 0 10px}
 #acct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-weight:700}#acct span{overflow-wrap:anywhere}#acct button{flex:none;min-height:44px;font-size:16px;padding:8px 16px}
 #apav{width:100%;margin-bottom:12px}#am{color:var(--red);font-weight:700;min-height:1.4em}.fine{font-size:14px;margin:12px 0 0}
-#srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #0b33381c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#0b3338aa}.sp .unk b{color:inherit}
+#srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #06384f1c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#06384faa}.sp .unk b{color:inherit}
 .made{font-size:15px;text-align:center;margin:14px 0 0}.made a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
 #gate{background:var(--deep);z-index:9;text-align:center}#gic{width:150px;display:block;margin:0 auto 8px}
-button.pink{background:#ff9bb3}button:disabled{opacity:.5}
+button.sea2{background:#08779c;color:#fff}button:disabled{opacity:.5}
 input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:16px;padding:8px 14px;font:700 18px "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text;margin:4px 0 12px}
 .ppl li{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;padding:5px 0}.ppl i{width:22px;height:22px;border-radius:50%;flex:none}.ppl b{margin-left:auto;font-size:24px;font-weight:800}
 .many li{padding:2px 0;font-size:16px;line-height:1.25}.many b{font-size:19px}#who.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}#who.many li{align-items:center;overflow-wrap:anywhere}
 .party #restart,.party #bag{display:none}
-button.alt{background:#0b33381c}
+button.alt{background:#06384f1c}
 button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 [hidden]{display:none!important}
 #hud{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;pointer-events:none}
@@ -40,7 +66,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #tip span{display:inline-block;background:var(--ink);color:#fff;border-radius:16px;padding:9px 18px;font-size:18px;font-weight:700;line-height:1.25}
 #tip.hot span{background:var(--red);font-size:24px}
 #tip.win span{background:var(--mari);color:var(--ink);font-size:28px;font-weight:800}
-.over{position:fixed;inset:0;display:grid;place-items:safe center center;padding:14px;overflow:auto;background:#0b333866;touch-action:pan-y}
+.over{position:fixed;inset:0;display:grid;place-items:safe center center;padding:14px;overflow:auto;background:#06384f66;touch-action:pan-y}
 .card{background:var(--paper);border-radius:26px;padding:20px;width:100%;max-width:430px}
 h1{font-size:38px;line-height:1.02;margin:0 0 6px;font-weight:800}
 p{margin:0 0 12px}
@@ -52,48 +78,71 @@ ul{list-style:none;margin:0 0 14px;padding:0}
 .row{display:grid;gap:8px}
 #note{font-size:14px;margin:10px 0 0;line-height:1.3}
 #big{font-size:76px;font-weight:800;line-height:.95}
+/* water theme */
+html,body{background:#a56233}
+#c{height:calc(100% - env(safe-area-inset-bottom,0px)*.6)}
+button{border-radius:999px;box-shadow:inset 0 3px 0 #ffffff80,inset 0 -5px 0 #06384f2e;transition:transform .12s}button:active{transform:translateY(2px)}
+button.alt{background:#c3ebee}button.sm{min-height:44px;padding:6px 16px;font-size:16px;background:#c3ebee;flex:none}
+.seg{background:#c3ebee;border-radius:999px}.seg button{box-shadow:none}.seg button[aria-pressed=true]{box-shadow:inset 0 3px 0 #ffffff40}
+.over{background:linear-gradient(#0b5c7d59,#063a52cc);padding:calc(64px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.card{position:relative;border-radius:0 0 28px 28px;padding-top:12px;margin-top:14px;background:linear-gradient(#f3fcfc,#d3f1f3)}
+.card::before{content:"";position:absolute;inset:-13px 0 auto;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14'%3E%3Cpath d='M0 14V8Q12-6 24 6T48 8V14Z' fill='%23f3fcfc'/%3E%3C/svg%3E") 0 0/48px 14px round}
+.card.slim{padding:12px 18px;border-radius:999px;margin:0}.card.slim::before{display:none}
+.menu{width:100%;max-width:430px;display:grid;gap:12px;margin-top:-52px}.ttl{margin:0 56px 0 0}.logo{display:block;width:100%;height:auto}
+#acct{margin:0;background:linear-gradient(#f3fcfc,#d3f1f3)}#acct .sm{background:var(--mari)}
+.more{display:flex;gap:10px;justify-content:center}.more .sm{flex:1;background:#e9f9fa}
+.made{color:#fff;margin:2px 0 0}#gate .made{color:inherit}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 10px}.bar h1{flex:1;margin:0;font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.bar h1{line-height:1.3}#acc .bar h1,#lob .bar h1{text-align:start}.bar .sm{padding:6px 14px;font-size:15px}
+#hud{top:env(safe-area-inset-top,0px)}#hud span,#ctl button,#stop,#exit{background:linear-gradient(#f6fdfd,#c3ebee);box-shadow:inset 0 0 0 2px #ffffffb3}#clock.low{background:var(--red)}
+#tip{top:calc(88px + env(safe-area-inset-top,0px))}
+.snd svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.snd .mut,.quiet .snd .wav{display:none}.quiet .snd .mut{display:block}
+#snd2{display:none;position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top,0px));right:14px;width:48px;min-height:48px;padding:11px;background:#e9f9fa}
+body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) :is(#hud,#tip){visibility:hidden}#tip span{border-radius:999px}
 </style></head><body>
 <canvas id="c" aria-label="Pond with fish shadows"></canvas>
-<div id="hud" hidden><span><b id="score">0</b>points</span><span id="clock"><b id="time">5:00</b>left</span><div id="ctl"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.5"/></svg></button><button id="snd" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path id="wav" d="M15.5 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path id="mut" d="M16 9.5l5 5M21 9.5l-5 5" hidden/></svg></button></div><button id="stop">End</button><button id="exit">Leave</button></div>
+<div id="hud" hidden><span><b id="score">0</b>points</span><span id="clock"><b id="time">5:00</b>left</span><div id="ctl"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.5"/></svg></button><button id="snd" class="snd"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="wav" d="M15.5 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="mut" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div><button id="stop">End</button><button id="exit">Leave</button></div>
+<button id="snd2" class="snd"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="wav" d="M15.5 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="mut" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <div id="tip" role="status" hidden><span id="tipt"></span></div>
 
-<div class="over" id="start"><div class="card">
-<h1>What the Fish</h1>
-<div id="acct" hidden><span id="hi"></span><button id="me" class="alt"></button></div>
+<div class="over" id="start"><div class="menu">
+<h1 class="ttl"><svg class="logo" viewBox="-6 0 684 296" role="img" aria-label="What the Fish" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lA" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="114"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e2fafb"/><stop offset=".5" stop-color="#6fe0e6"/><stop offset="1" stop-color="#22a9c6"/></linearGradient><linearGradient id="lB" gradientUnits="userSpaceOnUse" x1="0" y1="124" x2="0" y2="286"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#e2fafb"/><stop offset=".48" stop-color="#6fe0e6"/><stop offset="1" stop-color="#1b9dbd"/></linearGradient><g id="l1" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M26 28Q30 102 48 100Q64 98 69 56Q74 98 90 100Q108 102 112 28M144 28V100M200 28V100M144 66q14-7 28 0t28 0M228 100L263 28L298 100M243 76q10-11 20 0t20 0M456 28H512M484 28V100M540 28V100M592 28V100M540 66q13-7 26 0t26 0M652 28H620V100H652M620 65H646"/></g><g id="l2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M216 146H148V266M148 206H202M462 146V266M534 146V266M462 208q18-9 36 0t36 0"/></g><path id="ls" d="M408 164C388 128 326 138 328 174C330 208 408 196 408 234C408 272 350 276 330 250" fill="none" stroke-linecap="round"/><path id="lp" d="M254 268C274 254 278 222 272 196C269 182 263 172 256 166" fill="none" stroke-linecap="round"/></defs><g stroke="#06384f"><use href="#l1" stroke-width="38"/><use href="#l2" stroke-width="54"/><use href="#ls" stroke-width="52"/><use href="#lp" stroke-width="50"/><path d="M330 30H392M360 28V104" stroke-width="30" stroke-linecap="round"/><path d="M334 250l-26 -14 4 40z" fill="#06384f" stroke-width="18" stroke-linejoin="round"/><path d="M250 266l-22 -8 4 26 22 -4z" fill="#06384f" stroke-width="18" stroke-linejoin="round"/><path d="M392 30V70" stroke-width="16" stroke-linecap="round"/></g><use href="#l1" stroke="url(#lA)" stroke-width="20"/><use href="#l2" stroke="url(#lB)" stroke-width="35"/><g fill="none" stroke-linecap="round"><path d="M360 30V72" stroke="#c97b3c" stroke-width="13"/><path d="M360 74V104" stroke="#ffab1f" stroke-width="17"/><path d="M330 30Q362 22 392 30" stroke="#c97b3c" stroke-width="11"/><path d="M392 32V62q0 12-9 12t-8-9" stroke="#fff" stroke-width="5"/><circle cx="373" cy="80" r="10" fill="#fff" stroke="#06384f" stroke-width="6"/></g><g><path d="M250 266l-22-8 4 26 22-4z" fill="#e4573c" stroke="#e4573c" stroke-width="5" stroke-linejoin="round"/><use href="#lp" stroke="#ff8a63" stroke-width="33"/><path d="M262 246l18 18M272 228l24 6M274 208l24-8M266 190l16-18" stroke="#e4573c" stroke-width="6" stroke-linecap="round"/><path d="M247 176l-14 5M256 206l-16 6M258 226l-16 1" stroke="#e4573c" stroke-width="6" stroke-linecap="round"/><path d="M252 154q-2-26-24-26M260 154q8-28 34-26" fill="none" stroke="#06384f" stroke-width="13" stroke-linecap="round"/><path d="M252 154q-2-26-24-26M260 154q8-28 34-26" fill="none" stroke="#ff8a63" stroke-width="5" stroke-linecap="round"/><circle cx="252" cy="169" r="8" fill="#fff"/><circle cx="250" cy="169" r="4.5" fill="#06384f"/></g><g><path d="M334 250l-26-14 4 40z" fill="#ff9d2e" stroke="#ff9d2e" stroke-width="5" stroke-linejoin="round"/><use href="#ls" stroke="#ffab1f" stroke-width="35"/><path d="M366 146l4 16M338 160l14 8M340 188l12-10M370 190l4 14M396 210l-10 12M394 246l-12-8M362 262l2-14" stroke="#e4783a" stroke-width="6" stroke-linecap="round"/><circle cx="405" cy="158" r="10.5" fill="#fff"/><circle cx="408" cy="159" r="5.5" fill="#06384f"/><path d="M417 176q-8 4-14 0" fill="none" stroke="#06384f" stroke-width="5" stroke-linecap="round"/></g><g fill="none" stroke="#fff" stroke-width="5"><circle cx="582" cy="172" r="11"/><circle cx="606" cy="146" r="7"/><circle cx="104" cy="250" r="9"/><circle cx="84" cy="222" r="6"/></g></svg></h1>
+<div class="card slim" id="acct" hidden><span id="hi"></span><button id="me" class="sm"></button></div>
+<div class="card">
 <p>Your phone is the rod. 5 minutes in the pond, no time limit in the ocean. Crabs cost you points, and some catches bite back.</p>
 <ul class="how">
-<li><svg viewBox="0 0 90 64"><g fill="none" stroke="#0b3338" stroke-width="4" stroke-linecap="round"><rect x="30" y="12" width="24" height="42" rx="5" fill="#ffab1f" transform="rotate(24 42 33)"/><path d="M22 14Q38-2 66 8M66 8l-9-5M66 8l-8 6"/></g></svg><b>Flick</b>forward to cast</li>
-<li><svg viewBox="0 0 90 64"><g fill="none" stroke="#0b3338" stroke-width="4" stroke-linecap="round"><rect x="33" y="10" width="24" height="42" rx="5" fill="#ffab1f"/><path d="M22 32H6M6 32l7-6M6 32l7 6M68 32h16M84 32l-7-6M84 32l-7 6"/></g></svg><b>Tilt</b>left or right to steer</li>
-<li><svg viewBox="0 0 90 64"><g fill="none" stroke="#0b3338" stroke-width="4" stroke-linecap="round"><rect x="38" y="12" width="24" height="42" rx="5" fill="#ffab1f" transform="rotate(-20 50 33)"/><path d="M68 10Q46-4 24 14M24 14l2-10M24 14l10-1"/></g></svg><b>Pull back</b>when it bites</li>
+<li><svg viewBox="0 0 90 64"><g fill="none" stroke="#06384f" stroke-width="4" stroke-linecap="round"><rect x="30" y="12" width="24" height="42" rx="5" fill="#ffab1f" transform="rotate(24 42 33)"/><path d="M22 14Q38-2 66 8M66 8l-9-5M66 8l-8 6"/></g></svg><b>Flick</b>forward to cast</li>
+<li><svg viewBox="0 0 90 64"><g fill="none" stroke="#06384f" stroke-width="4" stroke-linecap="round"><rect x="33" y="10" width="24" height="42" rx="5" fill="#ffab1f"/><path d="M22 32H6M6 32l7-6M6 32l7 6M68 32h16M84 32l-7-6M84 32l-7 6"/></g></svg><b>Tilt</b>left or right to steer</li>
+<li><svg viewBox="0 0 90 64"><g fill="none" stroke="#06384f" stroke-width="4" stroke-linecap="round"><rect x="38" y="12" width="24" height="42" rx="5" fill="#ffab1f" transform="rotate(-20 50 33)"/><path d="M68 10Q46-4 24 14M24 14l2-10M24 14l10-1"/></g></svg><b>Pull back</b>when it bites</li>
 </ul>
 <div class="seg" role="group" aria-label="Where to fish"><button id="wP" aria-pressed="true">Pond</button><button id="wO" aria-pressed="false">Indian Ocean</button></div>
 <p id="tally" hidden></p>
-<div class="row"><button id="goM">Play with phone motion</button><button id="goF" class="pink">Play with friends</button><button id="goT" class="alt">Play with swipes</button></div>
+<div class="row"><button id="goM">Play with phone motion</button><button id="goF" class="sea2">Play with friends</button><button id="goT" class="alt">Play with swipes</button></div>
 <p id="note">Look for bubbles and a shadow, then move your line there. You won’t know what it is until it’s out of the water. If the line twitches fast it’s a crab: don’t pull and it lets go. Hold the phone firmly.</p>
 <h2>What’s in the water</h2>
 <ul class="sp" id="guide"></ul>
+</div>
+<div class="more"><button id="share" class="sm">Share</button><button id="inst" class="sm" hidden>Install app</button></div>
 <p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p>
 </div></div>
 
-<div class="over" id="lob" hidden><div class="card"><h1>Fish together</h1><p id="lnote" role="status"></p>
+<div class="over" id="lob" hidden><div class="card"><div class="bar"><button id="lback" class="sm">Back</button><h1>Fish together</h1></div><p id="lnote" role="status"></p>
 <div id="joinbox"><label for="nick" id="nickl">Your name</label><input id="nick" maxlength="10" autocomplete="off" placeholder="Up to 10 letters">
-<div class="row"><button id="jM">Join with phone motion</button><button id="jT" class="alt">Join with swipes</button><button id="lback" class="alt">Back</button></div></div>
+<div class="row"><button id="jM">Join with phone motion</button><button id="jT" class="alt">Join with swipes</button></div></div>
 <div id="waitbox" hidden><ul class="ppl" id="who"></ul><div class="row"><button id="inv" class="pink">Invite friends</button><button id="lgo">Start game</button><button id="lquit" class="alt">Leave</button></div></div></div></div>
 
-<div class="over" id="acc" hidden><form class="card" id="af"><h1 id="ah">Log in</h1><p id="awhy"></p>
-<button type="button" id="apav" class="pink" hidden></button>
+<div class="over" id="acc" hidden><form class="card" id="af"><div class="bar"><button type="button" id="aback" class="sm">Back</button><h1 id="ah">Log in</h1></div><p id="awhy"></p>
+<button type="button" id="apav" class="sea2" hidden></button>
 <label for="au">Username</label><input id="au" name="username" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
 <label for="ap">Password</label><input id="ap" name="password" type="password" maxlength="40" autocomplete="current-password">
 <p id="awarn" hidden>Use a password you don’t use anywhere else, and remember it: there is no reset.</p>
 <p id="am" role="status"></p>
-<div class="row"><button type="submit" id="ago">Log in</button><button type="button" id="asw" class="alt"></button><button type="button" id="aback" class="alt">Back</button></div>
+<div class="row"><button type="submit" id="ago">Log in</button><button type="button" id="asw" class="alt"></button></div>
 <p class="fine">Play Straight to the Pavilion? The same username and password work here.</p></form></div>
 
-<div class="over" id="stats" hidden><div class="card"><h1 id="sh"></h1><ul id="srows"></ul><h2 id="sdex"></h2><ul class="sp" id="dex"></ul>
-<div class="row"><button id="sback">Back</button><button id="sout" class="alt">Log out</button></div></div></div>
+<div class="over" id="stats" hidden><div class="card"><div class="bar"><button id="sback" class="sm">Back</button><h1 id="sh"></h1><button id="sout" class="sm">Log out</button></div><ul id="srows"></ul><h2 id="sdex"></h2><ul class="sp" id="dex"></ul></div></div>
 
 <div class="over" id="pz" hidden><div class="card"><h1 id="pzh">Paused</h1><p id="pzt"></p>
-<div class="row"><button id="resume">Resume</button><button id="fin" class="pink">End game</button><button id="restart" class="alt">Start over</button><button id="quit" class="alt">Change controls</button></div></div></div>
+<div class="row"><button id="resume">Resume</button><button id="fin" class="sea2">End game</button><button id="restart" class="alt">Start over</button><button id="quit" class="alt">Change controls</button></div></div></div>
 <div id="count" hidden></div>
 
 <div class="over" id="end" hidden><div class="card">
@@ -102,12 +151,13 @@ ul{list-style:none;margin:0 0 14px;padding:0}
 <div class="row"><button id="again">New game</button><button id="menu" class="alt">Change controls</button></div>
 </div></div>
 
-<div class="over" id="gate" hidden><div class="card"><svg id="gic" viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#0b3338" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="42" y="8" width="36" height="66" rx="7" fill="#ffab1f"/><path d="M55 65h10M22 26Q10 44 22 62M22 62l-10-2M22 62l3-10M98 62Q110 44 98 26M98 26l10 2M98 26l-3 10"/></g></svg><h1 id="gh"></h1><p id="gp"></p><p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p></div></div>
+<div class="over" id="gate" hidden><div class="card"><svg id="gic" viewBox="0 0 120 90" aria-hidden="true"><g fill="none" stroke="#06384f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="42" y="8" width="36" height="66" rx="7" fill="#ffab1f"/><path d="M55 65h10M22 26Q10 44 22 62M22 62l-10-2M22 62l3-10M98 62Q110 44 98 26M98 26l10 2M98 26l-3 10"/></g></svg><h1 id="gh"></h1><p id="gp"></p><p class="made">made with curiosity by <a href="https://abhibolega.github.io" target="_blank" rel="noopener">abhibolega</a></p></div></div>
 
 <script>/* NET */
 /* Live play without accounts. Everyone with the same #code in the link shares a pond. Small state messages go through two
    free public relays at once (so one can be down), and each page drops the duplicates. */
 window.WTF_ONLINE=true;
+if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (()=>{
  /* A minimal MQTT 3.1.1 client: connect, subscribe, send, keep alive, reconnect. Any failure is only ever "not connected". */
  const TE=new TextEncoder(),TD=new TextDecoder(),str=s=>{const b=TE.encode(s);return[b.length>>8,b.length&255,...b]};
@@ -190,7 +240,7 @@ const sign=p=>(p>0?'+':'\u2212')+Math.abs(p);
 
 /* ---------- creatures that are not ordinary fish, drawn centred, facing right ---------- */
 function beast(x,sp,L,t){
- const c=sp.c,f=sp.f,b=sp.b,ink='#0b3338',el=(X,Y,a,B,r=0)=>{x.beginPath();x.ellipse(X*L,Y*L,a*L,B*L,r,0,7);x.fill()},eye=(X,Y,r)=>{x.fillStyle='#fff';el(X,Y,r,r);x.fillStyle=ink;el(X+r*.25,Y,r*.55,r*.55)},
+ const c=sp.c,f=sp.f,b=sp.b,ink='#06384f',el=(X,Y,a,B,r=0)=>{x.beginPath();x.ellipse(X*L,Y*L,a*L,B*L,r,0,7);x.fill()},eye=(X,Y,r)=>{x.fillStyle='#fff';el(X,Y,r,r);x.fillStyle=ink;el(X+r*.25,Y,r*.55,r*.55)},
  path=(p,col)=>{x.beginPath();x.moveTo(p[0]*L,p[1]*L);for(let i=2;i<p.length;i+=4)x.quadraticCurveTo(p[i]*L,p[i+1]*L,p[i+2]*L,p[i+3]*L);x.closePath();x.fillStyle=col;x.fill()},w=Math.sin(t*6)*.03;
  if(sp.k=='whale'){
   path([-.34,.02,-.44,-.04,-.52,-.2+w,-.44,-.18,-.4,-.1+w,-.38,-.2,-.3,-.24+w,-.32,-.08,-.24,.02],f);
@@ -239,11 +289,11 @@ function sprite(x,sp,L,t=0){
    x.save();x.translate(s*r*1.25,-r*1.05);x.rotate(s*(.35+Math.sin(t*10)*.15));x.fillStyle=sp.c;
    x.beginPath();x.moveTo(0,r*.42);x.bezierCurveTo(-r*.55,r*.25,-r*.5,-r*.5,-r*.08,-r*.6);x.lineTo(0,-r*.1);x.lineTo(r*.14,-r*.6);x.bezierCurveTo(r*.55,-r*.45,r*.5,r*.25,0,r*.42);x.fill();x.restore();
    x.beginPath();x.moveTo(s*r*.3,-r*.5);x.lineTo(s*r*.34,-r*.88);x.stroke();
-   x.fillStyle='#fff';x.beginPath();x.arc(s*r*.34,-r*.95,r*.17,0,7);x.fill();x.fillStyle='#0b3338';x.beginPath();x.arc(s*r*.34,-r*.93,r*.09,0,7);x.fill()}
+   x.fillStyle='#fff';x.beginPath();x.arc(s*r*.34,-r*.95,r*.17,0,7);x.fill();x.fillStyle='#06384f';x.beginPath();x.arc(s*r*.34,-r*.93,r*.09,0,7);x.fill()}
   const shell=()=>{x.beginPath();x.moveTo(-r*1.08,-r*.1);x.bezierCurveTo(-r*.8,-r*.85,r*.8,-r*.85,r*1.08,-r*.1);x.bezierCurveTo(r*.85,r*.85,-r*.85,r*.85,-r*1.08,-r*.1);x.closePath()};
   shell();x.fillStyle=sp.c;x.fill();x.save();shell();x.clip();
   x.fillStyle=sp.f;x.globalAlpha=.45;x.fillRect(-r*2,r*.2,r*4,r);x.globalAlpha=.35;x.fillStyle='#fff';x.beginPath();x.ellipse(-r*.3,-r*.42,r*.45,r*.13,-.1,0,7);x.fill();x.restore();
-  x.strokeStyle='#0b3338';x.lineWidth=r*.07;x.beginPath();x.arc(0,r*.42,r*.22,Math.PI*1.15,Math.PI*1.85);x.stroke();
+  x.strokeStyle='#06384f';x.lineWidth=r*.07;x.beginPath();x.arc(0,r*.42,r*.22,Math.PI*1.15,Math.PI*1.85);x.stroke();
  }else{
   const h=L*sp.d*.5,w=Math.sin(t*12)*h*.35;
   x.fillStyle=sp.f;
@@ -259,7 +309,7 @@ function sprite(x,sp,L,t=0){
   x.strokeStyle=sp.f;x.lineWidth=L*.018;x.beginPath();x.arc(L*.2,0,h*.62,-.9,.9);x.stroke();
   x.fillStyle=sp.f;x.beginPath();x.moveTo(L*.14,h*.15);x.quadraticCurveTo(-L*.04,h*.2,-L*.03,h*.72);x.quadraticCurveTo(L*.1,h*.6,L*.14,h*.15);x.fill();
   if(sp.wh){x.strokeStyle=sp.f;x.lineWidth=L*.011;for(const a of[-1,.3,1]){x.beginPath();x.moveTo(L*.47,h*.15);x.quadraticCurveTo(L*.56,h*(.3+a*.6),L*(.6-.05*a),h*(.4+a*1.1)+w*.5);x.stroke()}}
-  const e=L*.042;x.fillStyle='#fff';x.beginPath();x.arc(L*.37,-h*.2,e,0,7);x.fill();x.fillStyle='#0b3338';x.beginPath();x.arc(L*.38,-h*.2,e*.6,0,7);x.fill();
+  const e=L*.042;x.fillStyle='#fff';x.beginPath();x.arc(L*.37,-h*.2,e,0,7);x.fill();x.fillStyle='#06384f';x.beginPath();x.arc(L*.38,-h*.2,e*.6,0,7);x.fill();
  }
  x.restore();
 }
@@ -275,7 +325,7 @@ const hz=()=>H*.27, near=()=>H*.8;
 const Y=z=>lerp(near(),hz()+H*.035,Math.pow(z,.8)), S=z=>lerp(1.2,.5,z)*Math.min(W,520)/390;
 const span=()=>Math.min(W*.46,430), X=(x,z)=>W/2+x*span()*lerp(1,.86,z);
 function resize(){
- const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;if(!W||!H)return;
+ const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=cv.clientHeight||innerHeight;if(!W||!H)return;
  cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
  back=document.createElement('canvas');back.width=W*d;back.height=H*d;const x=back.getContext('2d');x.scale(d,d);paint(x);
 }
@@ -394,15 +444,15 @@ function draw(){
  if(party||mode!='menu'&&mode!='over')anglers();
  g.textAlign='center';for(const m of msgs){g.globalAlpha=1-m.t/1.2;g.font='800 20px "Baloo 2",sans-serif';g.fillStyle='#fff';g.fillText(m.s,clamp(X(m.x,m.z),70,W-70),Y(m.z)-24-m.t*24)}g.globalAlpha=1;
  if(mode=='show'&&caught){const s=caught.sp,k=Math.min(1,tMode*5),big=Math.min(W*.68,H*.48,340)*lerp(.7,1,Math.min(1,s.s/1.4)),y=H*.45;
-  g.save();g.translate(W/2,y);g.scale(k,k);g.fillStyle=s.p>99?'#ffe14d':!isBad(s)?'#ffab1f':'#5b3a5e';g.beginPath();const R=Math.min(W*.42,H*.3,210);
-  for(let i=0;i<32;i++){const a=i/32*Math.PI*2+(calm?0:T*.25),r=i%2?R*.86:R;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.fill();
+  g.save();g.translate(W/2,y);g.scale(k,k);g.fillStyle=s.p>99?'#ffe14d':!isBad(s)?'#39b9d2':'#5b3a5e';g.beginPath();const R=Math.min(W*.42,H*.3,210);
+  const pt=i=>{const a=i/28*Math.PI*2+(calm?0:T*.12),r=R*(i%2?.84:i%4?.99:1.08);return[Math.cos(a)*r,Math.sin(a)*r]};for(const [c2,m] of[['#f3fcfc',1],[g.fillStyle,.93]]){g.fillStyle=c2;g.beginPath();for(let i=0;i<=28;i++){const a=pt(i),b=pt(i+1);if(!i)g.moveTo((a[0]+b[0])/2*m,(a[1]+b[1])/2*m);else g.quadraticCurveTo(a[0]*m,a[1]*m,(a[0]+b[0])/2*m,(a[1]+b[1])/2*m)}g.fill()}
   g.save();g.rotate(Math.sin(T*9)*.05);sprite(g,s,big,T);g.restore();
-  g.font=`800 ${s.tag?38:58}px "Baloo 2",sans-serif`;g.lineWidth=8;g.lineJoin='round';g.strokeStyle='#0b3338';g.fillStyle='#fff';g.strokeText(val(s),0,R*.82);g.fillText(val(s),0,R*.82);
+  g.font=`800 ${s.tag?38:58}px "Baloo 2",sans-serif`;g.lineWidth=8;g.lineJoin='round';g.strokeStyle='#06384f';g.fillStyle='#fff';g.strokeText(val(s),0,R*.82);g.fillText(val(s),0,R*.82);
   g.font='800 24px "Baloo 2",sans-serif';g.lineWidth=6;g.strokeText(s.n,0,-R*.72);g.fillText(s.n,0,-R*.72);g.restore()}
 }
 /* ---------- sound and vibration ---------- */
-let ac=null;
-function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!amb)ambience()}catch{}}
+let ac=null,sfx=null;
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!sfx){sfx=ac.createGain();sfx.gain.value=.32;sfx.connect(ac.destination)}if(!amb)ambience()}catch{}}
 /* Calm background, made in code so there is no file to load: water lapping, a low drone and slow pentatonic bells. */
 let amb=null,bellAt=0;
 function ambience(){
@@ -420,12 +470,15 @@ function ambience(){
   ring(scale[at],now,.07);if(Math.random()<.35)ring(scale[clamp(at+2,0,7)],now+.45,.045)},300);
  level();
 }
-function level(){if(amb){const t=ac.currentTime;amb.gain.cancelScheduledValues(t);amb.gain.setTargetAtTime(muted?0:.8,t,muted?.08:1.2)}}
+function level(){if(amb){const t=ac.currentTime;amb.gain.cancelScheduledValues(t);amb.gain.setTargetAtTime(muted?0:.2,t,muted?.08:1.2)}}
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
-function tone(a,d,type='triangle'){if(!ac||muted)return;a.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*d;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(type=='triangle'||type=='sine'?.22:.07,t);v.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d*2)})}
-function noise(d,f){if(!ac||muted)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;v.gain.value=.25;s.connect(q).connect(v).connect(ac.destination);s.start()}
+function tone(a,d,type='triangle'){if(!ac||muted)return;a.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*d;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(type=='triangle'||type=='sine'?.22:.07,t);v.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(v).connect(sfx);o.start(t);o.stop(t+d*2)})}
+function noise(d,f){if(!ac||muted)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;v.gain.value=.25;s.connect(q).connect(v).connect(sfx);s.start()}
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch{}}
-$('snd').onclick=()=>{muted=!muted;audio();level();$('wav').toggleAttribute('hidden',muted);$('mut').toggleAttribute('hidden',!muted);$('snd').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};
+const quiet=()=>{document.body.classList.toggle('quiet',muted);document.querySelectorAll('.snd').forEach(b=>b.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off'))};
+try{muted=localStorage.getItem('wtf-mute')=='1'}catch{}quiet();
+document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{muted=!muted;audio();level();quiet();try{localStorage.setItem('wtf-mute',muted?'1':'0')}catch{}});
+addEventListener('pointerup',()=>{if(!muted&&!ac)audio()}); // browsers only allow sound after a tap
 
 /* ---------- phone motion ----------
  The gravity direction gives pitch (cast and pull) and tilt (steer). It behaves the same on Android and iPhone,
@@ -508,7 +561,7 @@ if(window.claude&&claude.use)claude.use('room').then(r=>{room=r;roomKnown=true;i
 const NOROOM='Playing together is not available here. Each player has to be signed in to Claude and invited to this game by its owner.';
 function lobby(){
  $('lnote').textContent=!room?(window.pondNote||'Connecting to the pond…'):party?(views.size?'Everyone here starts together. Anyone can press Start.':'Waiting for friends. Send them the invite link, then they tap Play with friends.'):'Pick how you want to fish. Up to 10 can play.';
- $('jM').disabled=$('jT').disabled=!room;$('joinbox').hidden=party;$('waitbox').hidden=!party;
+ $('jM').disabled=$('jT').disabled=!room;$('joinbox').hidden=$('lback').hidden=party;$('waitbox').hidden=!party;
  if(!party)return;const a=[...views.values()].map(v=>[v.seat,v.name]);a.push([seat,nick+' (you)']);
  rows($('who'),a.sort((x,y)=>x[0]-y[0]).map(([s,n])=>[s,n,'']));
 }
@@ -580,7 +633,7 @@ function anglers(){
   g.fillStyle='#063f4555';g.beginPath();g.ellipse(px,fy,24*q,5*q,0,0,7);g.fill();
   g.lineCap='round';g.strokeStyle='#23404a';g.lineWidth=9*q;for(const s of[-6,6]){g.beginPath();g.moveTo(px+s*q,fy-24*q);g.lineTo(px+s*q,fy-3*q);g.stroke()}
   g.fillStyle=c;g.beginPath();g.moveTo(px-14*q,fy-20*q);g.lineTo(px-13*q,fy-46*q);g.quadraticCurveTo(px,fy-58*q,px+13*q,fy-46*q);g.lineTo(px+14*q,fy-20*q);g.closePath();g.fill();
-  g.fillStyle='#0b333826';g.fillRect(px+4*q,fy-50*q,9*q,30*q);
+  g.fillStyle='#06384f26';g.fillRect(px+4*q,fy-50*q,9*q,30*q);
   g.strokeStyle=c;g.lineWidth=7*q;g.beginPath();g.moveTo(px+11*q,fy-46*q);g.lineTo(hx,hy);g.stroke();g.beginPath();g.moveTo(px-11*q,fy-46*q);g.lineTo(px-17*q,fy-30*q);g.stroke();
   g.fillStyle='#9a6240';g.beginPath();g.arc(px,fy-60*q,9*q,0,7);g.fill();
   g.fillStyle='#ecc474';g.beginPath();g.ellipse(px,fy-63*q,19*q,6*q,0,0,7);g.fill();g.beginPath();g.moveTo(px-11*q,fy-64*q);g.quadraticCurveTo(px,fy-86*q,px+11*q,fy-64*q);g.fill();g.fillStyle=c;g.fillRect(px-11*q,fy-67*q,22*q,3.5*q);
@@ -594,7 +647,7 @@ function anglers(){
   if((m=='reel'||m=='show'&&!v.me)&&v.ci>=0){g.save();g.translate(bx,by+8);g.rotate(-1.2);sprite(g,SP[v.ci],56*Math.min(2,SP[v.ci].s)*q,T);g.restore()}
   else{const s=(water?S(v.z):q)*1.15;g.fillStyle='#fff';g.beginPath();g.ellipse(bx,by,6*s,8*s,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(bx,by,6*s,8*s,0,Math.PI,0);g.fill();
    if(v.me&&water){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(bx,by+5*s,15*s,6*s,0,0,7);g.stroke()}
-   if(v.me&&bite){g.strokeStyle='#ffab1f';g.lineWidth=6;g.beginPath();g.arc(bx,by,32*q,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(bite.t/bite.f.sp.t,0,1));g.stroke();if(bite.f.sp.k=='whale'){const w=150*q,x0=clamp(bx-w/2,12,W-w-12),y0=by+44*q;g.fillStyle='#0b3338';g.fillRect(x0-4,y0-4,w+8,22);g.fillStyle='#ffe14d';g.fillRect(x0,y0,w*Math.min(1,bite.pw||0),14)}}}
+   if(v.me&&bite){g.strokeStyle='#ffab1f';g.lineWidth=6;g.beginPath();g.arc(bx,by,32*q,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(bite.t/bite.f.sp.t,0,1));g.stroke();if(bite.f.sp.k=='whale'){const w=150*q,x0=clamp(bx-w/2,12,W-w-12),y0=by+44*q;g.fillStyle='#06384f';g.fillRect(x0-4,y0-4,w+8,22);g.fillStyle='#ffe14d';g.fillRect(x0,y0,w*Math.min(1,bite.pw||0),14)}}}
   if(m=='out'&&v.ou&&!eat){g.save();g.translate(px,fy-54*q);beast(g,v.ou[0],52*q,T);g.restore()}
   }
   if(eat&&v.tm<1.5){const t=v.tm,sz=150*q,wy=H*.8,k=t<.5?t/.5:t<.72?1:1+(t-.72)/.78,side=px>W/2?-1:1,
@@ -606,20 +659,23 @@ function anglers(){
    g.restore();
    const st=t<.5?1:t<1.35?2:3,key2=key+'~';if(spot.get(key2)!=st){spot.set(key2,st);if(st!=2)for(let i=0;i<18;i++)drops.push({x:(st==1?px-side*95*q:px-side*120*q)+rnd(-14,14),y:wy,vx:rnd(-110,110),vy:rnd(-330,-120),t:0,s:1.1})}}
   // name and score on the dock
-  const say=(t,y,z,f)=>{g.font=`800 ${z}px "Baloo 2",sans-serif`;const w=g.measureText(t).width,room=gap*(two?2:1)-6;if(w>room&&z>11)z=Math.max(11,z*room/w);g.font=`800 ${z}px "Baloo 2",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#0b3338';g.strokeText(t,px,y);g.fillStyle=f;g.fillText(t,px,y)};
+  const say=(t,y,z,f)=>{g.font=`800 ${z}px "Baloo 2",sans-serif`;const w=g.measureText(t).width,room=gap*(two?2:1)-6;if(w>room&&z>11)z=Math.max(11,z*room/w);g.font=`800 ${z}px "Baloo 2",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#06384f';g.strokeText(t,px,y);g.fillStyle=f;g.fillText(t,px,y)};
   const low=two&&i%2?0:two?31:0;say(v.ou&&m=='out'?v.name+' '+v.ou[1]+'s':v.name,H-(two?20:29)-low,v.me&&!two?16:14,v.me?'#ffd27a':'#fff');say(label(v.s),H-(two?6:9)-low,two?16:20,'#fff');
   if(v.pop)pops.push([v,px,fy,i]);g.globalAlpha=1;
  });
  for(const [v,px,fy,i] of pops){{const s=SP[v.pop.i],t1=s.tag?s.n+'!':s.p<0?'Ouch!':yell(s),t2=s.tag?({turtle:'Slow for 5 throws',octo:'Stuck for 5s'}[s.k]||'Eaten! Back in '+s.out+'s'):sign(s.p)+' '+s.n;g.font=`800 ${two?12:14}px "Baloo 2",sans-serif`;const w=Math.max(g.measureText(t1).width,g.measureText(t2).width)+18,cx=clamp(px,w/2+6,W-w/2-6),h=two?34:42;let y=fy-150*q;
    // move up past any banner already there
    for(let k=0;k<9&&put.some(r=>Math.abs(r[0]-cx)<(r[2]+w)/2+4&&Math.abs(r[1]-y)<h+4);k++)y-=h+5;put.push([cx,y,w]);
-   g.fillStyle=isBad(s)?'#d9402b':'#ffab1f';g.beginPath();g.rect(cx-w/2,y-h+2,w,h);g.fill();g.fillStyle=isBad(s)?'#fff':'#0b3338';g.fillText(t1,cx,y-(two?19:23));g.fillText(t2,cx,y-(two?5:6))}
+   g.fillStyle=isBad(s)?'#d9402b':'#ffab1f';g.beginPath();g.rect(cx-w/2,y-h+2,w,h);g.fill();g.fillStyle=isBad(s)?'#fff':'#06384f';g.fillText(t1,cx,y-(two?19:23));g.fillText(t2,cx,y-(two?5:6))}
  }
 }
 function setWorld(w){if(w!=world){world=w;fish=[];guide();resize()}document.body.classList.toggle('sea',w=='ocean');tally();$('wP').setAttribute('aria-pressed',w=='pond');$('wO').setAttribute('aria-pressed',w=='ocean')}
 $('wP').onclick=()=>setWorld('pond');$('wO').onclick=()=>setWorld('ocean');
 addEventListener('pondnote',lobby);
 const friends=()=>{$('start').hidden=true;$('lob').hidden=false;lobby()};
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{inst=null;$('inst').hidden=true});
+$('inst').onclick=async()=>{if(!inst)return;inst.prompt();try{await inst.userChoice}catch{}inst=null;$('inst').hidden=true};
+$('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'What the Fish',text:'Your phone is the fishing rod. Come fish with me!',url});else{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}}catch(e){if(e.name!='AbortError')$('share').textContent='Couldn’t share'}};
 $('goF').onclick=()=>{audio();if(ONLINE&&!U)openAcc('Log in to fish with friends.',friends);else friends()};
 $('lback').onclick=()=>{$('lob').hidden=true;$('start').hidden=false};
 $('jT').onclick=()=>{audio();motion=false;tilt=0;joinParty()};
@@ -683,7 +739,7 @@ $('af').onsubmit=async e=>{
 function openStats(){
  const s=U.st||{},c={...s.catches};for(const b of[...Q.q.filter(b=>b.u==U.u).map(b=>b.c),Q.p])for(const n in b)c[n]=(c[n]||0)+b[n];
  const fish=SP.filter(x=>!isBad(x)),got=SP.filter(x=>c[x.n]).length,eaten=(c.Shark||0)+(c.Crocodile||0);
- $('sh').textContent=U.name;
+ $('sh').textContent=U.name;$('sh').style.fontSize=(U.name.length<8?26:U.name.length<11?20:16)+'px';
  const rowsX=[['Indian Ocean tally',label(ocean)],['Best pond game',s.best==null?'None yet':label(s.best)],['Pond games',s.games||0],['Parties won',(s.wins||0)+' of '+(s.parties||0)],['Fish landed',fish.reduce((a,x)=>a+(c[x.n]||0),0)],['Times eaten',eaten]];
  $('srows').replaceChildren(...rowsX.map(([a,b])=>{const l=document.createElement('li'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;l.append(x,y);return l}));
  $('sdex').textContent=`Creatures found: ${got} of ${SP.length}`;

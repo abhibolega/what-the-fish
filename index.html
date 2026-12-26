@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226192742">
+<meta name="wtf-build" content="20261226202016">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -642,7 +642,7 @@ const penAt=()=>party?'wtf-pen-party':'wtf-pen';
 function keepPen(o,secs=0){const w=penKey();if(!w)return;let q=null;if(slow||o)q={w,slow,k:o?o.n:'',end:o?Date.now()+secs*1000:0};try{q?localStorage.setItem(penAt(),JSON.stringify(q)):localStorage.removeItem(penAt())}catch{}}
 function takePen(){let q;try{q=JSON.parse(localStorage.getItem(penAt()))}catch{}const w=penKey();if(!q||!w||q.w!==w)return;
  slow=clamp(Math.round(+q.slow)||0,0,5);const o=SP.find(x=>x.out&&x.n==q.k),t=Math.min((q.end-Date.now())/1000,o?o.out:0);if(o&&t>0){outK=o;outT=t;set('out')}}
-function begin(){unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=ink=null;frogT=9;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
+function begin(){unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=ink=null;soot.clear();frogT=9;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
  $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready');takePen()}
 function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to phone motion';$('home').hidden=party;
  if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
@@ -699,7 +699,7 @@ function step(dt,still){ // still: this player is paused while the shared pond m
  if(mode=='reel'&&tMode>RT())land();
  if(mode=='show'&&tMode>(caught?SHOW(caught.sp):1.7)){const s=caught&&caught.sp;caught=null;if(s&&s.k=='squid'){ink={t:0,b:[[.26,.37],[.7,.43],[.42,.55],[.84,.62],[.16,.65]].map(([x,y])=>[x+rnd(-.06,.06),y+rnd(-.03,.03),rnd(.1,.16),rnd(0,6)])};noise(.35,500)}if(s&&s.out){outK=s;outT=s.out;set('out');noise(.5,300);buzz([300,100,300])}else set('ready')}
  if(ink&&(ink.t+=dt)>3.6)ink=null;if(frogT<2){const a=frogT;frogT+=dt;if(a<.3&&frogT>=.3)tone([150,190],.07,'sawtooth')}
- if(mode=='out'){outT-=dt;const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':(outK.k=='shark'?'Eaten by a shark! ':'Eaten by a crocodile! ')+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);if(outT<=0){outK=null;keepPen();set('ready');tone([392,523],.1)}}
+ if(mode=='out'){const t0=outK.out-outT,hit=a=>t0<a&&t0+dt>=a;if(outK.k=='octo'){if(YANK.some(a=>hit(a+.38)))tone([210,150],.05,'sine');if(hit(OCTO.off))tone([260,520],.06);if(hit(OCTO.spit)){noise(.35,600);buzz([60,40,120])}}outT-=dt;const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':(outK.k=='shark'?'Eaten by a shark! ':'Eaten by a crocodile! ')+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);if(outT<=0){outK=null;keepPen();set('ready');tone([392,523],.1)}}
  }
  const bt=mode=='bite'?1:mode=='reel'?.7:mode=='fly'&&tMode<.2?-.6:0;bend=lerp(bend,bt,1-Math.exp(-12*dt));
  for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<1.2);for(const b of bub)b.t+=dt;bub=bub.filter(b=>b.t<1.3);for(const m of msgs)m.t+=dt;msgs=msgs.filter(m=>m.t<1.2);
@@ -1018,7 +1018,51 @@ function swim(f,dt,own){
  f.life=(f.life??rnd(10,25))-dt;if(f.life<0){Object.assign(f,spawn());return}
  f.a+=Math.sin(T*.5+f.ph)*.5*dt;const y=f.z*2-1;if(Math.abs(f.x)>.8||Math.abs(y)>.78){const w=Math.atan2(-y,-f.x)-f.a;f.a+=clamp(Math.atan2(Math.sin(w),Math.cos(w)),-1,1)*2.4*dt}
  f.x=clamp(f.x+Math.cos(f.a)*go,-.94,.94);f.z=clamp(f.z+Math.sin(f.a)*go/2,.04,.96)}
-const spot=new Map();
+const spot=new Map(),soot=new Map(); // soot: when an octopus inked each angler
+const inkMix=(h,k)=>{if(k<=0)return h;const n=parseInt(h.slice(1),16),f=(a,b)=>Math.round(lerp(a,b,k*.93));return`rgb(${f(n>>16,14)},${f(n>>8&255,20)},${f(n&255,46)})`};
+const inked=key=>{const t=soot.has(key)?T-soot.get(key):9;if(t>4.9||t<0){soot.delete(key);return 0}return t<1.4?1:1-(t-1.4)/3.5}; // black at first, clean again 3.5 seconds later
+/* An octopus on the face, five seconds: it leaps on, he turns to the screen and wrestles it, pulls it off, gets a face full of
+ ink, and it dives back in. Drawn in units of the angler's own size, with his feet at 0,0. */
+const YANK=[.75,1.3,1.8,2.35,2.8,3.25],OCTO={off:3.7,spit:4,go:4.12,turn:4.75};
+function octoFace(v,key,px,fy,q,c,t,wy){
+ const sp=v.ou[0],far=v.k==2,sd=v.k==1?1:v.k==3?-1:px>W/2?-1:1,ez=x=>x*x*(3-2*x),seg=(a,b)=>ez(clamp((t-a)/(b-a),0,1)),line=(w,col,...a)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);a.length>4?g.quadraticCurveTo(a[2],a[3],a[4],a[5]):g.lineTo(a[2],a[3]);g.stroke()},dot=(x,y,a,b=a)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+ let pull=0,dir=1;YANK.forEach((a,i)=>{const u=(t-a)/.5;if(u>0&&u<1){pull=u<.62?ez(u/.62):Math.max(0,1-(u-.62)/.16);dir=i%2?-1:1}});
+ const on=seg(.05,.34),stuck=t>=.34&&t<OCTO.off,off=seg(OCTO.off,OCTO.off+.12),gone=clamp((t-OCTO.go)/.42,0,1);
+ if(t>=OCTO.spit+.08&&t<4.95&&!soot.has(key))soot.set(key,T-(t-OCTO.spit-.08));const k=inked(key),K=h=>inkMix(h,k);
+ // facing: he spins round to the screen, and back to the water at the end
+ const spin=far?1:t<1?clamp((t-.12)/.26,0,1):1-clamp((t-OCTO.turn)/.25,0,1),front=spin>.5,wide=far?1:Math.max(.12,Math.abs(Math.cos(spin*Math.PI)));
+ const wob=stuck?Math.sin(t*17)*1.4:0,lean=pull*dir*.16+(stuck?Math.sin(t*6)*.05:0)-off*(1-gone)*.12*sd,hop=stuck?Math.abs(Math.sin(t*10))*2.4:0;
+ // where the octopus is
+ let ox=pull*dir*17+wob,oy=-59-pull*9,oz=66,oa=pull*dir*.3+Math.sin(t*8)*.06,st=1+pull*.32;const yw=(wy-fy)/q;
+ if(t<.34){ox=lerp(sd*70,0,on);oy=lerp(yw+16,-59,on)-Math.sin(on*3.14)*70;oa=(1-on)*3}
+ if(t>=OCTO.off){ox=sd*42*off;oy=-59-6*off;oa=sd*.12;st=1;const puff=t<OCTO.spit?seg(OCTO.off+.12,OCTO.spit):1-seg(OCTO.spit,OCTO.spit+.1);oz=66*(1+.2*puff);
+  if(gone){ox=lerp(sd*42,sd*88,gone);oy=lerp(-65,yw+22,gone)-Math.sin(gone*3.14)*62;oa=sd*gone*5}}
+ g.save();g.translate(px,fy);g.scale(q,q);g.lineCap='round';
+ g.fillStyle='#063f4555';dot(0,0,24,5);line(3.4,'#5d3216',-34*sd,1.5,38*sd,-2.5); // the rod, dropped on the boards
+ g.save();g.translate(0,-hop);g.rotate(lean);g.save();g.scale(wide,1);
+ for(const e of[-1,1]){const up=stuck?Math.max(0,Math.sin(t*10+(e>0?3.14:0)))*7:0;line(9,K('#23404a'),e*6,-24,e*(stuck?8.5:6),-4-up+hop)}
+ g.fillStyle=K(c);g.beginPath();g.moveTo(-14,-20);g.lineTo(-13,-46);g.quadraticCurveTo(0,-58,13,-46);g.lineTo(14,-20);g.closePath();g.fill();g.fillStyle='#06384f26';if(front){g.fillRect(-1,-50,2,30);g.fillRect(-9,-34,6,2);g.fillRect(3,-34,6,2)}else g.fillRect(4,-50,9,30);
+ g.fillStyle=K('#9a6240');dot(0,-60,11);
+ if(front&&!stuck){const shut=k>0&&(t*2.6%1)<.16;g.fillStyle='#fff';for(const e of[-4.4,4.4])if(shut)g.fillRect(e-3,-56.6,6,1.5);else dot(e,-56,3.5,k?4:3.5);if(!shut){g.fillStyle='#06384f';for(const e of[-4.4,4.4])dot(e+(k?0:sd*1.2),-55.8,1.6)}
+  if(!k){g.fillStyle='#5a2a1c';dot(0,-50.6,1.9,2.3)}}
+ if(k>.05){g.fillStyle=`rgba(150,175,235,${.55*k})`;dot(-8,-44,1.6,3.4);dot(-9,-35,1.1,1.8);dot(8,-27,1.2,2)}
+ g.restore();
+ const hat=(x,y,a)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(stuck?1:wide,1);g.fillStyle=K('#ecc474');dot(0,0,19,6);g.beginPath();g.moveTo(-11,1);g.quadraticCurveTo(0,-21,11,1);g.fill();g.fillStyle=K(c);g.fillRect(-11,-5,22,3.5);g.restore()};
+ const octo=()=>{g.save();g.translate(ox,oy);g.rotate(oa);g.scale(1/Math.sqrt(st),st);beast(g,sp,oz,T*(stuck?2.2:1));g.restore()};
+ const arm=(e,x,y)=>{const X=e*11*wide,Y=-46;line(7,K(c),X,Y,(X+x)/2+e*7,(Y+y)/2+7,x,y);g.fillStyle=K('#9a6240');dot(x,y,3.6)};
+ if(stuck){ // its arms stay wrapped round him while the body stretches away
+  octo();for(const [e,y,w] of[[-1,-50,5],[1,-52,5],[-1,-43,4.2],[1,-41,4.2]]){const a=Math.sin(t*9+y)*3;line(w,sp.f,ox*.8+e*9,oy+8,e*(23+a),y-4,e*4,y+5+a*.4);line(w-1.6,sp.c,ox*.8+e*9,oy+8,e*(23+a),y-4,e*4,y+5+a*.4)}
+  hat(ox*1.15+Math.sin(t*13)*1.5,oy-19*st,oa*1.2);arm(-1,ox-16,oy+2-pull*3);arm(1,ox+16,oy+2-pull*3);
+  if(pull>.5)for(let i=0;i<3;i++){const a=-1.57+dir*(.7+i*.35);line(2.2,'#fff',ox+Math.cos(a)*34,oy+Math.sin(a)*34,ox+Math.cos(a)*41,oy+Math.sin(a)*41)}
+ }else{hat(0,-65,t>=OCTO.off&&t<OCTO.go?-sd*.12:0);const hold=t>=OCTO.off&&!gone;if(hold){arm(-sd,-sd*16,-30);arm(sd,ox-sd*12,oy+6)}else{const up=k&&t<OCTO.turn?3*Math.sin(t*5):0;arm(-1,-18*wide,-29+up);arm(1,18*wide,-29+up)}}
+ g.restore();
+ if(!stuck&&gone<1&&t>.05){g.save();if(!far&&(t<.34&&on<.2||gone>.75)){g.beginPath();g.rect(-W,-H*2,W*2,H*2+yw+(v.k?0:10));g.clip()}octo();g.restore()}
+ const j=(t-OCTO.spit)/.3;if(j>0&&j<1.7){g.fillStyle='#0e142e';for(let i=0;i<12;i++){const u=j*1.5-i*.055;if(u>0&&u<1)dot(lerp(sd*30,0,u),-64+Math.sin(i*2.4)*4*u-Math.sin(u*3.1)*4,3.4+i%3)}
+  if(j>.45)for(let i=0;i<13;i++){const u=j-.45,a=i*.51+.2;dot(Math.cos(a)*(8+u*46),-56+Math.sin(a)*(7+u*36)+u*u*34,Math.max(0,3.4-u*2.4)*(i%2?1:.7))}}
+ if(k>0&&t>OCTO.spit)for(let i=0;i<4;i++){const u=(t*1.3+i*.27)%1;g.fillStyle=`rgba(14,20,46,${k*(1-u)})`;dot([-11,-4,6,12][i],-26+u*24,1.9,2.6)}
+ g.restore();
+ const n=t<.34?1:gone>=1?3:2,K2=key+'o';if(spot.get(K2)!=n){spot.set(K2,n);if(n!=2)for(let i=0;i<14;i++)drops.push({x:px+sd*(n==1?70:88)*q+rnd(-12,12)*q,y:wy,vx:rnd(-90,90)*q,vy:rnd(-280,-110)*q,t:0,s:q})}
+}
 function anglers(){
  const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,cx:cast?cast.x:null,ci:caught?SP.indexOf(caught.sp):-1,crab:bite&&twitch(bite.f.sp),sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null});
  for(const v of all){v.k=side(v.seat);const [sx,sz]=asSeen(v.seat,shared()?seatX(v.seat):0,0);v.sx=sx;v.sz=sz}
@@ -1034,16 +1078,18 @@ function anglers(){
   else if(k0==2){tx=px+16*q+(water?(lx-px)*.12:0);ty=fy+(back2?-70:34)*q+jit*.5}
   else{hx=px+inw*15*q;hy=fy-38*q;tx=px+inw*(back2?10:64)*q;ty=fy-(back2?110:70)*q+jit*.5}
   const eat=m=='out'&&v.ou&&v.ou[0].k!='octo',gone=eat&&v.tm>.5;
-  if(!gone){
+  if(m=='out'&&v.ou&&!eat)octoFace(v,key,px,fy,q,c,v.me?v.ou[0].out-outT:v.tm,k0==0?Y(party?.02:.0):k0==2?Y(1)+44*q:fy+4);
+  else if(!gone){const wet=inked(key),K=h=>inkMix(h,wet);if(spot.has(key+'o'))spot.delete(key+'o');
   g.fillStyle='#063f4555';g.beginPath();g.ellipse(px,fy,24*q,5*q,0,0,7);g.fill();
-  g.lineCap='round';g.strokeStyle='#23404a';g.lineWidth=9*q;for(const s of[-6,6]){g.beginPath();g.moveTo(px+s*q,fy-24*q);g.lineTo(px+s*q,fy-3*q);g.stroke()}
-  g.fillStyle=c;g.beginPath();g.moveTo(px-14*q,fy-20*q);g.lineTo(px-13*q,fy-46*q);g.quadraticCurveTo(px,fy-58*q,px+13*q,fy-46*q);g.lineTo(px+14*q,fy-20*q);g.closePath();g.fill();
+  g.lineCap='round';g.strokeStyle=K('#23404a');g.lineWidth=9*q;for(const s of[-6,6]){g.beginPath();g.moveTo(px+s*q,fy-24*q);g.lineTo(px+s*q,fy-3*q);g.stroke()}
+  g.fillStyle=K(c);g.beginPath();g.moveTo(px-14*q,fy-20*q);g.lineTo(px-13*q,fy-46*q);g.quadraticCurveTo(px,fy-58*q,px+13*q,fy-46*q);g.lineTo(px+14*q,fy-20*q);g.closePath();g.fill();
   g.fillStyle='#06384f26';g.fillRect(px+4*q,fy-50*q,9*q,30*q);
-  const h1=k0%2?inw:1;g.strokeStyle=c;g.lineWidth=7*q;g.beginPath();g.moveTo(px+h1*11*q,fy-46*q);g.lineTo(hx,hy);g.stroke();g.beginPath();g.moveTo(px-h1*11*q,fy-46*q);g.lineTo(px-h1*17*q,fy-30*q);g.stroke();
-  g.fillStyle='#9a6240';g.beginPath();g.arc(px,fy-60*q,(k0?11:9)*q,0,7);g.fill();
-  if(k0){g.fillStyle='#06384f';for(const e of k0==2?[-4.2,4.2]:[inw*5]){g.beginPath();g.arc(px+e*q,fy-56*q,1.9*q,0,7);g.fill()}}
-  g.fillStyle='#ecc474';g.beginPath();g.ellipse(px,fy-(k0?65:63)*q,19*q,6*q,0,0,7);g.fill();g.beginPath();g.moveTo(px-11*q,fy-64*q);g.quadraticCurveTo(px,fy-86*q,px+11*q,fy-64*q);g.fill();g.fillStyle=c;g.fillRect(px-11*q,fy-(k0?70:67)*q,22*q,3.5*q);
+  const h1=k0%2?inw:1;g.strokeStyle=K(c);g.lineWidth=7*q;g.beginPath();g.moveTo(px+h1*11*q,fy-46*q);g.lineTo(hx,hy);g.stroke();g.beginPath();g.moveTo(px-h1*11*q,fy-46*q);g.lineTo(px-h1*17*q,fy-30*q);g.stroke();
+  g.fillStyle=K('#9a6240');g.beginPath();g.arc(px,fy-60*q,(k0?11:9)*q,0,7);g.fill();
+  if(k0){g.fillStyle=wet>.4?'#fff':'#06384f';for(const e of k0==2?[-4.2,4.2]:[inw*5]){g.beginPath();g.arc(px+e*q,fy-56*q,1.9*q,0,7);g.fill()}}
+  g.fillStyle=K('#ecc474');g.beginPath();g.ellipse(px,fy-(k0?65:63)*q,19*q,6*q,0,0,7);g.fill();g.beginPath();g.moveTo(px-11*q,fy-64*q);g.quadraticCurveTo(px,fy-86*q,px+11*q,fy-64*q);g.fill();g.fillStyle=K(c);g.fillRect(px-11*q,fy-(k0?70:67)*q,22*q,3.5*q);
   g.strokeStyle='#5d3216';g.lineWidth=3.6*q;g.beginPath();g.moveTo(hx,hy+(k0==2?-8:8)*q);if(k0==0)g.quadraticCurveTo(hx+2*q,(hy+ty)/2-(m=='bite'?16*q:0),tx,ty);else g.quadraticCurveTo((hx+tx)/2,(hy+ty)/2-(k0==2?4:12)*q,tx,ty);g.stroke();
+  if(wet>.15)for(let i=0;i<4;i++){const u=(T*1.1+i*.27)%1;g.fillStyle=`rgba(14,20,46,${wet*(1-u)})`;g.beginPath();g.ellipse(px+[-11,-4,6,12][i]*q,fy+(-26+u*24)*q,1.9*q,2.6*q,0,0,7);g.fill()}
   const fr=v.me?frogT:v.pop&&SP[v.pop.i].k=='frog'?v.pop.t:9; // a frog sits on the hat, then hops back in
   if(fr>=0&&fr<1.9){const j=clamp((fr-1.2)/.7,0,1),sd=px>W/2?-1:1,far2=k0==2?1:k0?0:-1;g.save();g.globalAlpha=dim*(j>.85?(1-j)/.15:1);g.translate(px+sd*j*46*q,fy-90*q+far2*j*70*q-Math.sin(j*3.14)*46*q-(fr<.12?(1-fr/.12)*20*q:0));sprite(g,SP.find(s=>s.k=='frog'),38*q,T);g.restore()}
   // line and float
@@ -1056,7 +1102,6 @@ function anglers(){
   else{const s=(water?S(v.z)*(shared()&&!v.me?.8:1):q)*1.15;g.fillStyle='#fff';g.beginPath();g.ellipse(bx,by,6*s,8*s,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(bx,by,6*s,8*s,0,Math.PI,0);g.fill();
    if(v.me&&water){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(bx,by+5*s,15*s,6*s,0,0,7);g.stroke()}
    if(v.me&&bite){g.strokeStyle='#ffab1f';g.lineWidth=6;g.beginPath();g.arc(bx,by,32*q,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(bite.t/bite.f.sp.t,0,1));g.stroke();if(bite.f.sp.k=='whale'){const w=150*q,x0=clamp(bx-w/2,12,W-w-12),y0=by+44*q;g.fillStyle='#06384f';g.fillRect(x0-4,y0-4,w+8,22);g.fillStyle='#ffe14d';g.fillRect(x0,y0,w*Math.min(1,bite.pw||0),14)}}}
-  if(m=='out'&&v.ou&&!eat){g.save();g.translate(px,fy-54*q);beast(g,v.ou[0],52*q,T);g.restore()}
   }
   if(eat&&v.tm<1.5){const t=v.tm,sz=150*q,wy=k0==0?Y(party?.02:.0):k0==2?Y(1)+44*q:fy+4,k=t<.5?t/.5:t<.72?1:1+(t-.72)/.78,sd=k0==1?1:k0==3?-1:px>W/2?-1:1,
     ax=k<=1?lerp(px-sd*95*q,px-sd*22*q,k):lerp(px-sd*22*q,px-sd*120*q,k-1),

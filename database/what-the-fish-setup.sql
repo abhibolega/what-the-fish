@@ -177,7 +177,8 @@ returns jsonb language sql stable security definer set search_path = public as $
   ) x
 $$;
 
--- The leaderboard with the player's own place in it, all time or this week.
+-- The leaderboard, all time or this week. A player in the top 20 gets the top 20. Anyone lower gets ranks 1 to 19,
+-- then their own rank with three players above and three below ("near"). Equal points share a rank.
 create or replace function public.wtf_board(p_week boolean default false, p_username text default null, p_hash text default null)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare u text; wk date := date_trunc('week', now() at time zone 'utc')::date; r jsonb;
@@ -187,13 +188,20 @@ begin
     select s.username, s.ocean as points from public.wtf_stats s where not coalesce(p_week, false) and s.ocean > 0
     union all
     select w.username, w.points from public.wtf_weeks w where coalesce(p_week, false) and w.week = wk and w.points > 0
-  ), k as (select b.*, rank() over (order by b.points desc) as pos from b)
+  ), k as (
+    select b.*, rank() over (order by b.points desc) as pos, row_number() over (order by b.points desc, b.username) as n from b
+  ), m as (select k.pos, k.points, k.n from k where k.username = u
+  ), x as (
+    select k.n, k.n <= case when m.n > 24 then 19 else 20 end as top,
+           jsonb_build_object('pos', k.pos, 'n', k.n, 'name', p.display_name, 'points', k.points, 'me', coalesce(k.username = u, false)) as line
+    from k left join m on true join public.players p using (username)
+    where k.n <= 20 or (m.n > 20 and k.n between m.n - 3 and m.n + 3)
+  )
   select jsonb_build_object(
     'players', (select count(*) from k),
-    'me', (select jsonb_build_object('pos', k.pos, 'points', k.points) from k where k.username = u),
-    'top', coalesce((select jsonb_agg(jsonb_build_object('pos', t.pos, 'name', p.display_name, 'points', t.points, 'me', coalesce(t.username = u, false))
-                                      order by t.points desc, p.display_name)
-                     from (select * from k order by k.points desc limit 50) t join public.players p using (username)), '[]'::jsonb)) into r;
+    'me', (select jsonb_build_object('pos', m.pos, 'points', m.points) from m),
+    'top', coalesce((select jsonb_agg(x.line order by x.n) from x where x.top), '[]'::jsonb),
+    'near', coalesce((select jsonb_agg(x.line order by x.n) from x where not x.top and (select m.n from m) between x.n - 3 and x.n + 3), '[]'::jsonb)) into r;
   return r;
 end $$;
 

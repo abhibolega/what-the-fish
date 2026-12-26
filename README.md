@@ -1,4 +1,4 @@
-# What the Fish
+# What the Fish!
 
 A fishing game where your phone is the rod. Flick to cast, tilt to steer, and pull back when something bites. You won't know what it is until it's out of the water.
 

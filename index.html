@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226110916">
+<meta name="wtf-build" content="20261226171853">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -75,6 +75,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 #tip span{display:inline-block;background:var(--ink);color:#fff;border-radius:16px;padding:9px 18px;font-size:18px;font-weight:700;line-height:1.25}
 #tip.hot span{background:var(--red);font-size:24px}
 #tip.win span{background:var(--mari);color:var(--ink);font-size:28px;font-weight:800}
+#nmd{font-size:14px;margin-top:14px;opacity:.8}
 #tip.meh span{background:#e9f9fa;color:var(--ink);font-size:22px}
 .over{position:fixed;inset:0;display:grid;place-items:safe center center;padding:14px;overflow:auto;background:#06384f66;touch-action:pan-y}
 .card{background:var(--paper);border-radius:26px;padding:20px;width:100%;max-width:430px}
@@ -175,6 +176,9 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <div class="over" id="pz" hidden><div class="card"><h1 id="pzh">Paused</h1><p id="pzt"></p>
 <div class="row"><button id="resume">Resume</button><button id="fin" class="sea2">End game</button><button id="restart" class="alt">Start over</button><button id="quit" class="alt">Change controls</button></div></div></div>
 <div id="count" hidden></div>
+
+<div class="over" id="nm" hidden><div class="card" role="alertdialog" aria-labelledby="nmh"><h1 id="nmh">Motion isn’t working</h1><p id="nmt"></p>
+<div class="row"><button id="nmc" hidden>Open in Chrome</button><button id="nms" class="sea2">Play with swipes</button><button id="nmr" class="alt">Reload and try again</button><button id="nmb" class="alt">Back</button></div><p id="nmd"></p></div></div>
 
 <div class="over" id="end" hidden><div class="card">
 <p id="endh"></p><div id="big">0</div><p id="verdict"></p>
@@ -757,9 +761,18 @@ let lean=0,lean0=0,swingH=null,nowH=null; // lean of the phone, its resting dire
 const past=(a,n)=>Math.abs(a)<n?0:(Math.abs(a)-n)*Math.sign(a),aimed=()=>{const l=past(Math.abs(lean)>Math.abs(lean0)?lean:lean0,6)*1.3,w=swingH==null||nowH==null?0:past(wrap(nowH-swingH),9)*1.1;return l*w>0?(Math.abs(l)>Math.abs(w)?l:w):l+w};
 let tilt=0,ref=null,seen=0,pt=0,pp=0,rate=0,peak=0;
 const D=Math.PI/180,wrap=a=>((a+540)%360+360)%360-180;
+let oriT=-1e9,motN=0,oriN=0,gv=null;const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
 function onOri(e){
- if(e.beta==null||e.gamma==null)return;seen=1;if(!motion)return;
- const b=e.beta*D,c=e.gamma*D,a=(e.alpha||0)*D,ux=-Math.cos(b)*Math.sin(c),uy=Math.sin(b),uz=Math.cos(b)*Math.cos(c);
+ if(e.beta==null||e.gamma==null)return;seen=1;oriN++;oriT=performance.now();if(!motion)return;
+ const b=e.beta*D,c=e.gamma*D,a=(e.alpha||0)*D;held(-Math.cos(b)*Math.sin(c),Math.sin(b),Math.cos(b)*Math.cos(c),
+  -Math.sin(a)*Math.cos(b)-(Math.cos(a)*Math.sin(c)+Math.sin(a)*Math.sin(b)*Math.cos(c)),Math.cos(a)*Math.cos(b)-(Math.sin(a)*Math.sin(c)-Math.cos(a)*Math.sin(b)*Math.cos(c)));
+}
+function gravity(e){ // the backup: which way is down, from the accelerometer
+ const q=e.accelerationIncludingGravity;if(!q||q.x==null||q.y==null||q.z==null||performance.now()-oriT<700)return;
+ const l=Math.hypot(q.x,q.y,q.z);if(l<2)return;seen=1;if(!motion)return;const k=IOS?-1/l:1/l,v=[q.x*k,q.y*k,q.z*k],w=Math.abs(l-9.8)<4?.5:.15;
+ gv=gv?gv.map((a,i)=>lerp(a,v[i],w)):v;const n=Math.hypot(...gv)||1;held(gv[0]/n,gv[1]/n,gv[2]/n,0,0);
+}
+function held(ux,uy,uz,fx,fy){
  const now=performance.now(),dt=(now-pt)/1000;if(dt<.012)return;
  const pitch=Math.atan2(uy,uz)/D;
  if(dt<.2&&Math.hypot(uy,uz)>.3){rate=lerp(rate,wrap(pitch-pp)/dt,.6);gesture()}else rate=0;
@@ -767,7 +780,6 @@ function onOri(e){
  const r=Math.asin(clamp(-ux,-1,1))/D,s=past(r,4);lean=lerp(lean,r,.35);if(rate>-60)lean0=lean; // the lean as the flick begins
 tilt=lerp(tilt,clamp(s/26,-1,1),.35);
  // compass direction the rod points in, so swinging the phone sideways steers too
- const fx=-Math.sin(a)*Math.cos(b)-(Math.cos(a)*Math.sin(c)+Math.sin(a)*Math.sin(b)*Math.cos(c)),fy=Math.cos(a)*Math.cos(b)-(Math.sin(a)*Math.sin(c)-Math.cos(a)*Math.sin(b)*Math.cos(c));
  if(Math.hypot(fx,fy)>.4){const h=Math.atan2(fx,fy)/D;nowH=h;if(swingH==null||mode!='ready')swingH=h;else if(Math.abs(rate)<60)swingH=wrap(swingH+wrap(h-swingH)*.08);if(!paused&&mode=='water'&&ref!=null){const m=wrap(h-ref);if(Math.abs(m)<25)L.sx=clamp(L.sx+m/38,-1,1)}ref=h}
 }
 function gesture(){
@@ -776,26 +788,39 @@ function gesture(){
  else{peak=0;if(mode=='bite'&&bite.f.sp.k=='whale'){if(rate>95)hp=Math.max(hp,rate);if(hp&&rate<hp*.6){const p=(hp-95)/400;hp=0;doPull(p)}return}hp=0;if(mode=='bite'&&tMode>.12&&rate>95||mode=='water'&&tMode>.8&&rate>200)doPull()}
 }
 function onMot(e){
+ motN++;gravity(e);
  const a=e.acceleration;if(!motion||!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);
  if(mode=='bite'&&bite.f.sp.k=='whale'){if(m>13)ha=Math.max(ha,m);if(ha&&m<ha*.6){const p=(ha-8)/22;ha=0;doPull(p)}}
  else if(mode=='bite'&&tMode>.25&&m>13)doPull();
  else if(mode=='ready'&&tMode>.6&&m>17&&Math.abs(rate)<50&&!peak)doCast((m-14)/22,aimed());
 }
 addEventListener('deviceorientation',onOri);addEventListener('devicemotion',onMot);
-let perms=null;if(window.claude&&claude.use)claude.use('permissions').then(p=>perms=p).catch(()=>{});
-const NOMO='Motion is not available in this view. On a phone, open this link in Chrome or Safari, not inside another app such as WhatsApp. Swipes work here.';
+let perms=null,asked='';if(window.claude&&claude.use)claude.use('permissions').then(p=>perms=p).catch(()=>{});
+/* Browsers differ: some send motion straight away, some only after asking, and some never answer. So ask, listen afresh, wait
+ up to three seconds, and go by whether the phone really sends its position rather than by what the answer was. */
 async function enableMotion(btn){
- if(seen){audio();motion=true;ref=null;peak=0;return ''} // already allowed on this page, so never ask again
- audio();const txt=btn.textContent;btn.disabled=true;btn.textContent='Checking motion…';let ok=true,why=NOMO;
- const ask=async()=>{for(const E of[window.DeviceMotionEvent,window.DeviceOrientationEvent])if(E&&E.requestPermission&&await E.requestPermission()!='granted')throw 0};
- const wait=async n=>{for(let i=0;i<n&&!seen;i++)await new Promise(r=>setTimeout(r,100));return seen};
- try{await ask()}catch{ok=false}
- if(!(ok&&await wait(10))){ // inside a Claude page the viewer allows motion first; allowing reloads the page
-  ok=false;if(perms)try{await Promise.race([perms.request(['motion']),new Promise(r=>setTimeout(r,60000))]);try{await ask()}catch{why='If you allowed motion, tap the button once more.'}ok=!!await wait(12)}catch{}
- }
- btn.disabled=false;btn.textContent=txt;
- if(ok||seen){motion=true;ref=null;peak=0;return ''}return why;
+ audio();if(seen){motion=true;ref=null;peak=0;return true} // already working on this page, so never ask again
+ const txt=btn.textContent,nap=t=>new Promise(r=>setTimeout(r,t));btn.disabled=true;btn.textContent='Checking motion…';
+ const ask=async()=>{asked='not needed';for(const E of[window.DeviceMotionEvent,window.DeviceOrientationEvent])if(E&&E.requestPermission){asked='waiting';try{asked=await E.requestPermission()}catch(e){asked=e&&e.name||'error'}}};
+ const wait=async n=>{for(let i=0;i<n&&!seen;i++)await nap(100)};
+ const listen=()=>{for(const [n,f] of[['deviceorientation',onOri],['devicemotion',onMot]]){removeEventListener(n,f);addEventListener(n,f)}};
+ const a=ask();await Promise.race([a,(async()=>{await wait(300)})()]);if(!seen){listen();await wait(asked=='denied'||asked=='waiting'?5:30)}
+ if(!seen&&perms)try{await Promise.race([perms.request(['motion']),nap(60000)]);await ask();listen();await wait(12)}catch{} // inside a Claude page
+ btn.disabled=false;btn.textContent=txt;if(seen){motion=true;ref=null;peak=0;return true}noMotion();return false;
 }
+/* A clear card when motion can't start, with the fix for this browser and a way to play anyway. */
+function noMotion(){
+ const u=navigator.userAgent,dr=/Android/.test(u),sam=/SamsungBrowser/.test(u),app=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\//.test(u),oth=sam||app||!!navigator.brave||/Firefox|OPR|EdgA|MiuiBrowser|HeyTap|VivoBrowser|UCBrowser|DuckDuckGo/.test(u);
+ $('nmt').textContent=IOS?(app?'This app doesn’t pass on your phone’s movement. Open the game in Safari instead.':'Motion access was not allowed. Close the game fully, open it again, tap Play with phone motion and choose Allow.')
+  :dr?(navigator.brave?'Brave blocks motion unless you allow it. Tap ⋮, then Settings, Site settings, Motion sensors, and turn it on. Come back here and tap Reload. Use a normal tab, not a private one.':oth?'This browser isn’t sharing your phone’s movement with the game. It should work in Chrome.':'Chrome is blocking motion for this site. Tap the icon beside the address, open Permissions and allow Motion sensors. If it isn’t there, tap ⋮, then Settings, Site settings, Motion sensors, and turn it on.')
+  :'This browser isn’t sharing your phone’s movement with the game. Try Chrome on Android, or Safari on iPhone.';
+ $('nmc').hidden=!(dr&&oth);const v=u.match(/(SamsungBrowser|OPR|EdgA|Firefox|CriOS|Chrome|Version)\/(\d+)/);
+ $('nmd').textContent='Still stuck? Send a screenshot of this: '+[v?v[1]+' '+v[2]:'unknown browser',app?'in app':'',navigator.brave?'Brave':'','answer: '+asked,'motion '+motN,'tilt '+oriN].filter(Boolean).join(', ')+'.';
+ const from=[...document.querySelectorAll('.over')].find(o=>!o.hidden&&o.id!='nm');$('nm').from=from;if(from)from.hidden=true;$('nm').hidden=false;$('nm').scrollTop=0}
+const nmBack=()=>{$('nm').hidden=true;if($('nm').from)$('nm').from.hidden=false};
+$('nmb').onclick=nmBack;$('nmr').onclick=()=>location.reload();
+$('nmc').onclick=()=>{location.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end'};
+$('nms').onclick=()=>{const f=$('nm').from;nmBack();if(f&&f.id=='start')$('goT').click();else if(f&&f.id=='end'){motion=false;tilt=0;begin()}else steer('swipe')};
 /* Playing by motion means nobody touches the screen, so ask the phone not to dim or lock while fishing or waiting in a
  party. The phone drops the request whenever the game is hidden, so it is made again. Kept on window to survive an update. */
 let asking=false,askT=-1e9;
@@ -807,8 +832,8 @@ async function awake(soon){
  try{window.wtfLock=await navigator.wakeLock.request('screen')}catch{}asking=false}
 setInterval(()=>awake(),2000);document.addEventListener('visibilitychange',()=>awake());addEventListener('click',()=>awake());
 for(const i of['goT','lgo','hostP','joinP','again','restart','resume'])$(i).addEventListener('click',()=>awake(true));
-$('goM').onclick=async()=>{const p=enableMotion($('goM'));awake(true);const why=await p;if(why)$('note').textContent=why;else{begin();seaGo()}};$('goT').onclick=()=>{audio();motion=false;tilt=0;begin();seaGo()};
-$('again').onclick=()=>{audio();party?startRound():begin()};$('menu').onclick=async()=>{if(party)return leaveParty();if(motion){audio();motion=false;tilt=0;begin();return}const why=await enableMotion($('menu'));if(why)$('verdict').textContent=why;else begin()};
+$('goM').onclick=async()=>{const p=enableMotion($('goM'));awake(true);if(await p){begin();seaGo()}};$('goT').onclick=()=>{audio();motion=false;tilt=0;begin();seaGo()};
+$('again').onclick=()=>{audio();party?startRound():begin()};$('menu').onclick=async()=>{if(party)return leaveParty();if(motion){audio();motion=false;tilt=0;begin();return}if(await enableMotion($('menu')))begin()};
 $('home').onclick=()=>{$('end').hidden=true;$('start').hidden=false;motion=false;tilt=0;mode='menu'};
 
 /* ---------- pause: freezes the round, then counts 3-2-1 so the tap itself can't cast ---------- */
@@ -865,7 +890,7 @@ function rows(el,list){const key=JSON.stringify(list);if(el.dataset.k==key)retur
 function others(){const a=[];if(room)for(const p of room.peers()){const d=p.presence;if(!p.sameTab&&p.kind=='viewer'&&d&&d.in===1)a.push([String(p.peer),d])}return a}
 const myPeer=()=>{const p=room&&room.peers().find(p=>p.sameTab);return p?String(p.peer):'~'};
 async function ready4(btn){ // sound and motion need the tap itself, so this comes first
- if(finding||!room)return false;audio();if(byMotion&&!motion){const why=await enableMotion(btn);if(why){note(why.replace(' Swipes work here.','')+' To play right now, choose Swipes above.');return false}}if(!byMotion){motion=false;tilt=0}
+ if(finding||!room)return false;audio();if(byMotion&&!motion){if(!await enableMotion(btn))return false}if(!byMotion){motion=false;tilt=0}
  setWorld('pond');finding=true;lobby();return true}
 async function hostParty(again){
  if(!await ready4($('hostP')))return;note('Opening your pond…');

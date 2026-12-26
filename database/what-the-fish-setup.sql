@@ -48,7 +48,16 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Sailfish', 60, false, true),
   ('Fiddler crab', -5, true, true),
   ('Blue crab', -30, true, true),
-  ('Spider crab', -40, true, true)
+  ('Spider crab', -40, true, true),
+  ('Pufferfish', 0, false, true),
+  ('Sea cucumber', 0, false, true),
+  ('Frog', 0, true, false),
+  ('Snail', 0, true, false),
+  ('Lobster', 45, false, true),
+  ('Squid', 15, false, true),
+  ('Eel', 20, true, true),
+  ('Stingray', -20, false, true),
+  ('Seahorse', 50, false, true)
 on conflict (name) do update set points = excluded.points, pond = excluded.pond, ocean = excluded.ocean;
 
 create table if not exists public.wtf_stats (

@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226090302">
+<meta name="wtf-build" content="20261226091815">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -89,11 +89,16 @@ ul{list-style:none;margin:0 0 14px;padding:0}
 #big{font-size:76px;font-weight:800;line-height:.95}
 /* water theme */
 html,body{background:#a56233}
+/* Opened from the Home Screen, an iPhone starts the page one status bar too short and draws nothing below that edge.
+   It makes the page full size only if the page itself asks for the whole screen, so the root must be 100vh here. */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+html.app,html.app body{height:100vh}html.tall{overflow:visible}
+html:has(.over:not([hidden])),body:has(.over:not([hidden])){background:#30434b}
 #c{height:calc(100% - env(safe-area-inset-bottom,0px)*.6)}
 button{border-radius:999px;box-shadow:inset 0 3px 0 #ffffff80,inset 0 -5px 0 #06384f2e;transition:transform .12s}button:active{transform:translateY(2px)}
 button.alt{background:#c3ebee}button.sm{min-height:44px;padding:6px 16px;font-size:16px;background:#c3ebee;flex:none}
 .seg{background:#c3ebee;border-radius:999px}.seg button{box-shadow:none}.seg button[aria-pressed=true]{box-shadow:inset 0 3px 0 #ffffff40}
-.over{background:linear-gradient(#0b5c7d59,#063a52cc);padding:calc(64px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px) + var(--gap,0px));bottom:calc(0px - var(--gap,0px));-webkit-mask-image:linear-gradient(#0000 calc(var(--sat)*.5),#000 calc(var(--sat) + 4px));mask-image:linear-gradient(#0000 calc(var(--sat)*.5),#000 calc(var(--sat) + 4px))}
+.over{background:linear-gradient(#0b5c7d59,#063a52cc);padding:calc(64px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));-webkit-mask-image:linear-gradient(#0000 calc(var(--sat)*.5),#000 calc(var(--sat) + 4px));mask-image:linear-gradient(#0000 calc(var(--sat)*.5),#000 calc(var(--sat) + 4px))}
 .card{position:relative;border-radius:0 0 28px 28px;padding-top:12px;margin-top:14px;background:linear-gradient(#f3fcfc,#d3f1f3)}
 .card::before{content:"";position:absolute;inset:-13px 0 auto;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14'%3E%3Cpath d='M0 14V8Q12-6 24 6T48 8V14Z' fill='%23f3fcfc'/%3E%3C/svg%3E") 0 0/48px 14px round}
 .card.slim{padding:12px 18px;border-radius:999px;margin:0}.card.slim::before{display:none}
@@ -385,9 +390,7 @@ const span=()=>party?Math.min(W/2-48,300):Math.min(W*.46,430), X=(x,z)=>W/2+x*sp
 let party=false,sea=false,seaAge=0,shown=1; // party: a private pond; sea: a group in the shared ocean
 const shared=()=>party||sea;
 function resize(){
- const d=Math.min(devicePixelRatio||1,2);SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;W=innerWidth;H=cv.clientHeight||innerHeight;
- // opened from the home screen, an iPhone can report a screen that is short by the height of the status bar: let menus reach the real bottom
- const lost=navigator.standalone===true&&innerHeight>innerWidth?screen.height-innerHeight:0;document.documentElement.style.setProperty('--gap',(lost>0&&lost<100?lost:0)+'px');if(!W||!H)return;
+ const d=Math.min(devicePixelRatio||1,2);SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;W=innerWidth;H=cv.clientHeight||innerHeight;if(!W||!H)return;
  cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
  back=document.createElement('canvas');back.width=W*d;back.height=H*d;const x=back.getContext('2d');x.scale(d,d);if(party){shown=decks();paintParty(x,shown)}else paint(x);
 }
@@ -1133,6 +1136,11 @@ function gate(){
  if(was&&!$('gate').hidden&&!party&&!paused)pause();
 }
 addEventListener('resize',()=>{resize();gate()});resize();gate();requestAnimationFrame(loop);window.wtfUp=1;
+/* home screen on an iPhone: the page should have grown to the full screen by now; if not, let it be scrollable, which can set it off */
+if(navigator.standalone===true){document.documentElement.classList.add('app');
+ const short=()=>innerHeight>innerWidth&&screen.height-innerHeight>20;
+ setTimeout(()=>{if(short())document.documentElement.classList.add('tall')},1500);
+ setTimeout(()=>{resize();if(short())$('ver').textContent+=' ('+[innerHeight,document.documentElement.clientHeight,screen.height,SAT].join('/')+')'},4000)}
 /* the menu's sound button makes way while a long page is scrolled, and is back at the top */
 {const b=$('snd2'),see=()=>{const o=document.querySelector('.over:not([hidden])');b.classList.toggle('off',!!o&&o.scrollTop>14)};
  document.addEventListener('scroll',see,true);new MutationObserver(see).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']})}

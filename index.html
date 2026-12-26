@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226091815">
+<meta name="wtf-build" content="20261226093409">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 .codein{display:flex;gap:10px}.codein input{flex:1;margin:0;text-align:center;letter-spacing:.3em;text-indent:.3em;font-size:24px;font-weight:800;text-transform:uppercase}.codein input::placeholder{color:#06384f55}.codein button{flex:none;min-width:96px}
 #lnote{margin:12px 0;font-weight:700;min-height:1.4em}#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;user-select:text;-webkit-user-select:text}#tiles b{background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:42px;line-height:1.45;font-weight:800}
 #cnt{margin-top:14px}
-.link{background:none;box-shadow:none;color:inherit;text-decoration:underline;font-size:16px;min-height:44px;padding:6px}#seatxt{text-align:center}body:not(.sea) #near{display:none}#board .bar h1{text-align:start}#bnote{font-weight:700;margin:10px 0}
+.link{background:none;box-shadow:none;color:inherit;text-decoration:underline;font-size:16px;min-height:44px;padding:6px}#coin{background:#ffc93d40;border-radius:18px;padding:10px 14px 12px;margin:8px 0 12px;text-align:center}#coin b{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:1px 12px;font-size:14px}#coin p{margin:6px 0 0}#seatxt{text-align:center}body:not(.sea) #near{display:none}#board .bar h1{text-align:start}#bnote{font-weight:700;margin:10px 0}
 #blist{list-style:none;margin:0 0 8px;padding:0}#blist li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;font-weight:700}#blist i{font-style:normal;width:34px;height:34px;line-height:34px;border-radius:50%;text-align:center;background:#06384f14;flex:none;font-size:15px}#blist span{flex:1;overflow-wrap:anywhere}#blist b{font-size:20px;font-variant-numeric:tabular-nums}
 #board .me{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}#board [data-p="1"] i{background:#ffc93d}#board [data-p="2"] i{background:#cfd9de}#board [data-p="3"] i{background:#e8a46a}#blist .gap{justify-content:center;padding:2px;opacity:.55;letter-spacing:3px}
 #gate{background:var(--deep);z-index:9;text-align:center}#gic{width:150px;display:block;margin:0 auto 8px}
@@ -130,7 +130,8 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 </ul>
 <div class="seg" role="group" aria-label="Where to fish"><button id="wP" aria-pressed="true">Pond</button><button id="wO" aria-pressed="false">Indian Ocean</button></div>
 <p id="tally" hidden></p>
-<p id="seatxt" hidden>One ocean for everyone. You’ll fish beside up to 5 others, and your points add up for good.</p>
+<div id="coin" hidden><b>Every catch counts</b><p>You’re not just passing time. These points are the currency of this ocean, and what you earn today will matter tomorrow.</p><p>Hold on to them to rule the leaderboard, or invest them in new looks, new things to explore and a few surprises. <strong>Coming soon.</strong></p></div>
+<p id="seatxt" hidden>One ocean for everyone. You’ll fish beside up to 5 others.</p>
 <div class="row"><button id="goM">Play with phone motion</button><button id="goF" class="sea2">Play with friends</button><button id="goT" class="alt">Play with swipes</button></div>
 <p id="note">Look for bubbles and a shadow, then move your line there. You won’t know what it is until it’s out of the water. Hold the phone firmly.</p>
 <h2>What’s in the water</h2>
@@ -290,7 +291,7 @@ const SP=[
  {n:'Spider crab',p:-40,po:2,oc:2,s:1.3,t:1.8,crab:1,c:'#b5533c',f:'#7a2f22',legs:1.32,body:.72}];
 const DEX=[...SP].sort((a,b)=>{const g=s=>s.k=='whale'?3:s.tag?2:s.crab?1:0;return g(a)-g(b)||Math.abs(a.p)-Math.abs(b.p)}); // the order people see
 let world='pond',ocean=0;try{ocean=Math.round(+localStorage.getItem('wtf-ocean'))||0}catch{}
-const tally=()=>{$('tally').hidden=$('seatxt').hidden=world!='ocean';$('goF').hidden=world=='ocean'; // parties are for the pond; the ocean is open to everyone
+const tally=()=>{$('tally').hidden=$('coin').hidden=$('seatxt').hidden=world!='ocean';$('goF').hidden=world=='ocean'; // parties are for the pond; the ocean is open to everyone
  $('lead').hidden=!ONLINE;$('tally').textContent='Your ocean tally: '+label(ocean)+(Math.abs(ocean)==1?' point':' points')+(ONLINE&&!U?', saved on this phone only':'')};
 const val=s=>s.tag||sign(s.p),yell=s=>s.tag?s.yell:s.p>99?'What a catch!':s.p>0?'Nice catch!':'Ouch! A crab!',isBad=s=>!!s.tag||s.p<0;
 const sign=p=>(p>0?'+':'\u2212')+Math.abs(p);
@@ -572,7 +573,7 @@ function spawn(any){if(party)return{id:++fid,sp:pick(any),d:1,x:rnd(-.8,.8),z:rn
 const TIP={bite:()=>bite&&bite.f.sp.k=='whale'?'So heavy! Keep pulling hard!':motion?'Pull back!':'Swipe down!'}; // no other hints while playing
 function tip(s,hot){$('tipt').textContent=s;$('tip').className=hot?'hot':'';$('tip').hidden=!s}
 function set(m){mode=m;tMode=0;tip(TIP[m]?TIP[m]():'',m=='bite')}
-function begin(){unpause();score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=null;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
+function begin(){unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=null;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
  $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready')}
 function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to phone motion';$('home').hidden=party;
  if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
@@ -760,9 +761,9 @@ cv.addEventListener('pointercancel',()=>d0=null);
  fish and runs the clock, and the others follow. If the host leaves or locks the phone, another page takes over. */
 const MAX=16,COL=['#ffab1f','#ff7d9c','#62b0ff','#b9e35c','#b98cff','#f6f6f2','#e5432d','#2fd0c0','#3a55b4','#d63fb5','#ffe14d','#7be0ff','#ff9a5c','#8d6bff','#9affc9','#aab6c2'],MODES=['ready','fly','water','bite','reel','show','out','over','menu'];
 const num=(v,a,b,d=0)=>typeof v=='number'&&isFinite(v)?clamp(v,a,b):d,r3=v=>Math.round(v*1000)/1000,crowd=()=>views.size+1,
- seatX=s=>sea?((s%6)-2.5)*.33:((s&3)-1.5)*.5; // where a seat is along its own deck
+ seatX=s=>sea?(s==seat?0:[-2,-1,1,2,3][(s<seat?s:s-1)%5]*.31):((s&3)-1.5)*.5; // in the ocean everyone sees themselves in the middle, others beside them // where a seat is along its own deck
 const label=n=>String(n).replace('-','\u2212');
-let sentMode='',room=null,roomKnown=false,nick='',seat=0,rid=0,gen=0,got=[],nc=0,li=0,hostF=null,hostT=-1,hostAge=0,sendAge=1,endAge=0,pz={k:0,v:0,n:''};
+let sentMode='',room=null,roomKnown=false,nick='',seat=0,skin=0,rid=0,gen=0,got=[],nc=0,li=0,hostF=null,hostT=-1,hostAge=0,sendAge=1,endAge=0,pz={k:0,v:0,n:''};
 const views=new Map(),shoal=()=>Math.min(24,12+Math.max(0,crowd()-4));
 try{nick=localStorage.getItem('pond-name')||''}catch{}
 $('nick').value=nick;
@@ -914,8 +915,8 @@ function anglers(){
  for(const v of all){v.k=side(v.seat);const [sx,sz]=asSeen(v.seat,shared()?seatX(v.seat):0,0);v.sx=sx;v.sz=sz}
  const rank=v=>v.k==2?0:v.k?1+(1-v.sz):v.me?9:8;all.sort((a,b)=>rank(a)-rank(b));
  for(const v of all){
-  const k0=v.k,inw=k0==1?-1:1,q=q0*(k0==0?(party?.92:sea?.84:1):k0==2?.6:.58),px=k0==0||k0==2?X(v.sx,v.sz):X(v.sx,v.sz)-inw*24*q0,fy=k0==0?H-52:k0==2?Y(1)-9:Y(v.sz)+16,
-   key=v.me?'me':v.peer,c=COL[v.seat],m=v.mode,water=m=='water'||m=='bite',lx=X(v.x,v.z),ly=Y(v.z);
+  const k0=v.k,inw=k0==1?-1:1,q=q0*(k0==0?(party?.92:sea&&!v.me?.84:1):k0==2?.6:.58),px=k0==0||k0==2?X(v.sx,v.sz):X(v.sx,v.sz)-inw*24*q0,fy=k0==0?H-52:k0==2?Y(1)-9:Y(v.sz)+16,
+   key=v.me?'me':v.peer,c=COL[party?v.seat:v.me?skin:v.seat==skin?seat:v.seat],m=v.mode,water=m=='water'||m=='bite',lx=X(v.x,v.z),ly=Y(v.z);
   const dim=v.aw||v.pa||v.me&&paused&&!hold||rid&&v.r===rid&&v.mode=='over'?.45:1;g.globalAlpha=dim;
   const jit=m=='bite'?(v.crab?Math.sin(T*55)*3:Math.sin(T*13)*8):0,back2=m=='fly'&&v.tm<.2;
   const [cx,cz]=asSeen(v.seat,v.cx??(shared()?seatX(v.seat):0),v.cz),ax=X(cx,cz),ay=Y(cz),out2=m=='fly'&&!back2;
@@ -955,7 +956,7 @@ function anglers(){
    g.restore();
    const st=t<.5?1:t<1.35?2:3,key2=key+'~';if(spot.get(key2)!=st){spot.set(key2,st);if(st!=2)for(let i=0;i<18;i++)drops.push({x:(st==1?px-sd*95*q:px-sd*120*q)+rnd(-14,14)*q,y:wy,vx:rnd(-110,110)*q,vy:rnd(-330,-120)*q,t:0,s:1.1*q})}}
   // name and score
-  const at=clamp(px,k0%2?22:0,k0%2?W-22:W),room=k0%2?46:party?span()*.5-5:sea?span()*.33-3:200,say=(t,y,z,f)=>{g.font=`800 ${z}px "Baloo 2",sans-serif`;const w=g.measureText(t).width;if(w>room)z=Math.max(9,z*room/w);g.font=`800 ${z}px "Baloo 2",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=k0?4:5;g.strokeStyle='#06384f';g.strokeText(t,at,y);g.fillStyle=f;g.fillText(t,at,y)},nm=v.ou&&m=='out'?v.name+' '+v.ou[1]+'s':v.name;
+  const at=clamp(px,k0%2?22:0,k0%2?W-22:W),room=k0%2?46:party?span()*.5-5:sea?span()*.31-3:200,say=(t,y,z,f)=>{g.font=`800 ${z}px "Baloo 2",sans-serif`;const w=g.measureText(t).width;if(w>room)z=Math.max(9,z*room/w);g.font=`800 ${z}px "Baloo 2",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=k0?4:5;g.strokeStyle='#06384f';g.strokeText(t,at,y);g.fillStyle=f;g.fillText(t,at,y)},nm=v.ou&&m=='out'?v.name+' '+v.ou[1]+'s':v.name;
   if(k0==0){say(nm,H-29,v.me?16:14,v.me?'#ffd27a':'#fff');say(label(v.s),H-9,20,'#fff')}
   else if(k0==2){say(nm,fy-86*q-14,12,'#fff');say(label(v.s),fy-86*q,14,'#fff')}
   else{say(nm,fy+11,12,'#fff');say(label(v.s),fy+24,14,'#fff')}

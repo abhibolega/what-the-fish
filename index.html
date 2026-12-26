@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226212439">
+<meta name="wtf-build" content="20261226221325">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 .codein{display:flex;gap:10px}.codein input{flex:1;margin:0;text-align:center;letter-spacing:.3em;text-indent:.3em;font-size:24px;font-weight:800;text-transform:uppercase}.codein input::placeholder{color:#06384f55}.codein button{flex:none;min-width:96px}
 #lnote{margin:12px 0;font-weight:700;min-height:1.4em}#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;user-select:text;-webkit-user-select:text}#tiles b{background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:42px;line-height:1.45;font-weight:800}
 #cnt{margin-top:14px}
-.link{background:none;box-shadow:none;color:inherit;text-decoration:underline;font-size:16px;min-height:44px;padding:6px}#coin{background:#ffc93d40;border-radius:18px;padding:10px 14px 12px;margin:8px 0 12px;text-align:center}#coin b{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:1px 12px;font-size:14px}#coin p{margin:6px 0 0}#seatxt{text-align:center}body:not(.sea) #near{display:none}#board .bar h1{text-align:start}#bnote{font-weight:700;margin:10px 0}
+.link{background:none;box-shadow:none;color:inherit;text-decoration:underline;font-size:16px;min-height:44px;padding:6px}#coin{background:#ffc93d40;border-radius:18px;padding:10px 14px 12px;margin:14px 0 12px;text-align:center}#coin b{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:1px 12px;font-size:14px}#coin p{margin:6px 0 0}#seatxt{text-align:center}body:not(.sea) #near{display:none}#board .bar h1{text-align:start}#bnote{font-weight:700;margin:10px 0}
 #blist{list-style:none;margin:0 0 8px;padding:0}#blist li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;font-weight:700}#blist i{font-style:normal;width:34px;height:34px;line-height:34px;border-radius:50%;text-align:center;background:#06384f14;flex:none;font-size:15px}#blist span{flex:1;overflow-wrap:anywhere}#blist b{font-size:20px;font-variant-numeric:tabular-nums}
 #board .me{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}#board [data-p="1"] i{background:#ffc93d}#board [data-p="2"] i{background:#cfd9de}#board [data-p="3"] i{background:#e8a46a}#blist .gap{justify-content:center;padding:2px;opacity:.55;letter-spacing:3px}
 #gate{background:var(--deep);z-index:9;text-align:center}#gic{width:150px;display:block;margin:0 auto 8px}
@@ -132,9 +132,9 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 </ul>
 <div class="seg" role="group" aria-label="Where to fish"><button id="wP" aria-pressed="true">Pond</button><button id="wO" aria-pressed="false">Indian Ocean</button></div>
 <p id="tally" hidden></p>
-<div id="coin" hidden><b>Every catch counts</b><p>You’re not just passing time. These points are the currency of this ocean, and what you earn today will matter tomorrow.</p><p>Hold on to them to rule the leaderboard, or invest them in new looks, new things to explore and a few surprises. <strong>Coming soon.</strong></p></div>
 <p id="seatxt" hidden>One ocean for everyone. You’ll fish beside up to 5 others.</p>
 <div class="row"><button id="goM">Play with phone motion</button><button id="goF" class="sea2">Play with friends</button><button id="goT" class="alt">Play with swipes</button></div>
+<div id="coin" hidden><b>Every catch counts</b><p>You’re not just passing time. These points are the currency of this ocean, and what you earn today will matter tomorrow.</p><p>Hold on to them to rule the leaderboard, or invest them in new looks, new things to explore and a few surprises. <strong>Coming soon.</strong></p></div>
 <p id="note">Look for bubbles and a shadow, then move your line there. You won’t know what it is until it’s out of the water. Hold the phone firmly.</p>
 <h2>What’s in the water</h2>
 <ul class="sp" id="guide"></ul>

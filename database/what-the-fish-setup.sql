@@ -1,7 +1,7 @@
 -- What the Fish: saved stats, the shared ocean and its leaderboard.
 -- Run this in Supabase > SQL Editor, in the SAME project as Straight to the Pavilion.
 -- It reuses that game's players table, so one username works in both games.
--- It never changes the cricket game's data. It is safe to run again later.
+-- Running it never changes the cricket game's data, and it is safe to run again later.
 --
 -- Phones only report WHAT was caught. The points are worked out here, and catches
 -- that come in faster than anyone could fish are held back.
@@ -38,9 +38,9 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Mud crab', -15, true, true),
   ('Red crab', -25, true, true),
   ('Turtle', 0, true, true),
-  ('Crocodile', 0, true, false),
-  ('Octopus', 0, false, true),
-  ('Shark', 0, false, true),
+  ('Crocodile', 0, true, true),
+  ('Octopus', 0, true, true),
+  ('Shark', 0, true, true),
   ('Whale', 200, true, true),
   ('Chital', 25, true, false),
   ('Boal', 40, true, false),
@@ -247,5 +247,52 @@ revoke all on function public.wtf_view(text), public.wtf_me(text,text,int),
   public.wtf_log(text,text,text,text,jsonb,jsonb), public.wtf_top(boolean) from public, anon, authenticated;
 grant execute on function public.wtf_me(text,text,int),
   public.wtf_log(text,text,text,text,jsonb,jsonb), public.wtf_top(boolean) to anon;
+
+-- Forgotten passwords. Nobody can read a password here, not even you: only a scrambled form is stored. To help someone,
+-- make a one-time code in the SQL Editor and send it to them:
+--     select wtf_reset_code('their_username');
+-- They tap "Forgot password?" in the game and choose a new password themselves. It changes their login for both games.
+create table if not exists public.wtf_resets (
+  username text primary key references public.players (username) on update cascade on delete cascade,
+  code     text not null,           -- scrambled too
+  tries    int not null default 0,
+  expires  timestamptz not null
+);
+alter table public.wtf_resets enable row level security;
+revoke all on public.wtf_resets from public, anon, authenticated;
+
+create or replace function public.wtf_reset_code(p_username text)
+returns text language plpgsql security definer set search_path = public as $$
+declare u text := lower(trim(p_username)); c text;
+begin
+  if not exists (select 1 from public.players where username = u) then
+    return 'There is no player with the username "' || coalesce(u, '') || '". Check the spelling in the players table.';
+  end if;
+  c := translate(left(gen_random_uuid()::text, 8), '0123456789abcdef', 'ABCDEFGHJKMNPRTW');
+  insert into public.wtf_resets (username, code, tries, expires)
+  values (u, encode(sha256(convert_to(u || ':' || c, 'UTF8')), 'hex'), 0, now() + interval '24 hours')
+  on conflict (username) do update set code = excluded.code, tries = 0, expires = excluded.expires;
+  return 'Code for ' || u || ':  ' || left(c, 4) || '-' || right(c, 4) || '  (works once, for 24 hours)';
+end $$;
+
+create or replace function public.wtf_reset(p_username text, p_code text, p_salt text, p_hash text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(trim(p_username)); r public.wtf_resets;
+begin
+  if coalesce(p_salt, '') !~ '^[0-9a-f]{16,64}$' or coalesce(p_hash, '') !~ '^[0-9a-f]{64}$' then
+    return jsonb_build_object('ok', false, 'why', 'bad');
+  end if;
+  select * into r from public.wtf_resets where username = u for update;
+  if not found or r.expires < now() or r.tries >= 5 then return jsonb_build_object('ok', false, 'why', 'code'); end if;
+  if r.code <> encode(sha256(convert_to(u || ':' || upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z]', '', 'g')), 'UTF8')), 'hex') then
+    update public.wtf_resets set tries = tries + 1 where username = u;
+    return jsonb_build_object('ok', false, 'why', 'code');
+  end if;
+  update public.players set salt = p_salt, hash = p_hash where username = u;
+  delete from public.wtf_resets where username = u;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.wtf_reset_code(text), public.wtf_reset(text,text,text,text) from public, anon, authenticated;
+grant execute on function public.wtf_reset(text,text,text,text) to anon;
 
 select 'What the Fish is ready' as result, count(*) as creatures from public.wtf_species;

@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226171853">
+<meta name="wtf-build" content="20261226185355">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -635,8 +635,15 @@ function spawn(any){if(party)return{id:++fid,sp:pick(any),d:1,x:rnd(-.8,.8),z:rn
 const TIP={bite:()=>bite&&bite.f.sp.k=='whale'?'So heavy! Keep pulling hard!':motion?'Pull back!':'Swipe down!'}; // no other hints while playing
 function tip(s,hot){$('tipt').textContent=s;$('tip').className=hot?'hot':'';$('tip').hidden=!s}
 function set(m){mode=m;tMode=0;tip(TIP[m]?TIP[m]():'',m=='bite')}
+/* A turtle's slow throws and a time out belong to the angler, not to the visit: leaving the ocean, closing the game or
+ refreshing in a party brings them back. A time out runs on the clock, so time spent away counts. */
+const penKey=()=>party?'party '+rid:world=='ocean'?'ocean':'';
+const penAt=()=>party?'wtf-pen-party':'wtf-pen';
+function keepPen(o,secs=0){const w=penKey();if(!w)return;let q=null;if(slow||o)q={w,slow,k:o?o.n:'',end:o?Date.now()+secs*1000:0};try{q?localStorage.setItem(penAt(),JSON.stringify(q)):localStorage.removeItem(penAt())}catch{}}
+function takePen(){let q;try{q=JSON.parse(localStorage.getItem(penAt()))}catch{}const w=penKey();if(!q||!w||q.w!==w)return;
+ slow=clamp(Math.round(+q.slow)||0,0,5);const o=SP.find(x=>x.out&&x.n==q.k),t=Math.min((q.end-Date.now())/1000,o?o.out:0);if(o&&t>0){outK=o;outT=t;set('out')}}
 function begin(){unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=ink=null;frogT=9;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
- $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready')}
+ $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready');takePen()}
 function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to phone motion';$('home').hidden=party;
  if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
  if(bag.length)endGame({score,party:false});
@@ -645,7 +652,7 @@ function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=nul
  $('verdict').textContent=(score==1?'point. ':'points. ')+(nb?'That is your new best.':bag.length?'Your best is '+best+'.':'Nothing landed this time. Wait for the tug, then pull.');
  tiles($('bag'),DEX.map(s=>[s,bag.filter(b=>b==s).length]).filter(a=>a[1]));$('end').hidden=false;tone([523,392,330],.16)}
 
-function doCast(p,aim=0){if(paused||mode!='ready'||tMode<.35)return;p=clamp(p,0,1);dragging=slow>0;if(slow)slow--;const z=lerp(.25,1,p),x0=shared()?seatX(seat):0,far=(party?H-52:H*.93)-120*Math.min(W,520)/390-Y(z);
+function doCast(p,aim=0){if(paused||mode!='ready'||tMode<.35)return;p=clamp(p,0,1);dragging=slow>0;if(slow){slow--;keepPen()}const z=lerp(.25,1,p),x0=shared()?seatX(seat):0,far=(party?H-52:H*.93)-120*Math.min(W,520)/390-Y(z);
  cast={p,z,x:clamp(x0+Math.tan(clamp(aim,-50,50)*D)*Math.max(40,far)/(span()*lerp(1,party?.94:.86,z)),-1,1)};L.x=L.sx=cast.x;L.vx=0;ref=null;set('fly');noise(.25,1800);buzz(25)}
 function heave(p){ // a whale only gives way to several hard pulls
  if(T-(bite.h??-9)<.35)return false;
@@ -661,7 +668,7 @@ function splash(x,z,n){const s=S(z),px=X(x,z),py=Y(z);rings.push({x,z,t:0});for(
 const SHOW=s=>s.p>99?3:s.k=='puff'?2.4:1.7;
 function land(){
  if(caught){const s=caught.sp;score+=s.p;record(s);bag.push(s);nc++;li=SP.indexOf(s);$('score').textContent=String(score).replace('-','\u2212');
-  set('show');tip(yell(s),1);if(s.p>0)$('tip').className='win';else if(dud(s))$('tip').className='meh';if(s.k=='turtle')slow=5;if(s.k=='frog')frogT=-SHOW(s);
+  set('show');tip(yell(s),1);if(s.p>0)$('tip').className='win';else if(dud(s))$('tip').className='meh';if(s.k=='turtle'){slow=5;keepPen()}if(s.out)keepPen(s,SHOW(s)+s.out);if(s.k=='frog')frogT=-SHOW(s);
   s.p>99?tone([523,659,784,1047,784,1047,1319],.12):s.p>0?tone([523,659,784,...(s.p>25?[1047]:[])],.09):dud(s)?s.k=='frog'?tone([150,190,150,190],.07,'sawtooth'):tone([392,370,349,330],.22):tone(s.tag?[196,185,175,98]:[220,165],.2,'sawtooth');buzz(s.p>0||dud(s)?80:[200,80,200]);if(!shared())setTimeout(()=>{if(!shared())fish.push(spawn())},900)}
  else set('ready');
 }
@@ -692,7 +699,7 @@ function step(dt,still){ // still: this player is paused while the shared pond m
  if(mode=='reel'&&tMode>RT())land();
  if(mode=='show'&&tMode>(caught?SHOW(caught.sp):1.7)){const s=caught&&caught.sp;caught=null;if(s&&s.k=='squid'){ink={t:0,b:[[.26,.37],[.7,.43],[.42,.55],[.84,.62],[.16,.65]].map(([x,y])=>[x+rnd(-.06,.06),y+rnd(-.03,.03),rnd(.1,.16),rnd(0,6)])};noise(.35,500)}if(s&&s.out){outK=s;outT=s.out;set('out');noise(.5,300);buzz([300,100,300])}else set('ready')}
  if(ink&&(ink.t+=dt)>3.6)ink=null;if(frogT<2){const a=frogT;frogT+=dt;if(a<.3&&frogT>=.3)tone([150,190],.07,'sawtooth')}
- if(mode=='out'){outT-=dt;const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':(outK.k=='shark'?'Eaten by a shark! ':'Eaten by a crocodile! ')+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);if(outT<=0){outK=null;set('ready');tone([392,523],.1)}}
+ if(mode=='out'){outT-=dt;const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':(outK.k=='shark'?'Eaten by a shark! ':'Eaten by a crocodile! ')+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);if(outT<=0){outK=null;keepPen();set('ready');tone([392,523],.1)}}
  }
  const bt=mode=='bite'?1:mode=='reel'?.7:mode=='fly'&&tMode<.2?-.6:0;bend=lerp(bend,bt,1-Math.exp(-12*dt));
  for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<1.2);for(const b of bub)b.t+=dt;bub=bub.filter(b=>b.t<1.3);for(const m of msgs)m.t+=dt;msgs=msgs.filter(m=>m.t<1.2);

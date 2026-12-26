@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226221325">
+<meta name="wtf-build" content="20261226221934">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 #apav{width:100%;margin-bottom:12px}#am{color:var(--red);font-weight:700;min-height:1.4em}.fine{font-size:14px;margin:12px 0 0}
 #srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #06384f1c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#06384faa}.sp .unk b{color:inherit}
 .made{font-size:15px;text-align:center;margin:14px 0 0}.made a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
-#upd{z-index:8}#ver{justify-self:center;min-height:44px;margin:-8px 0 0;padding:4px 14px;background:none;box-shadow:none;color:#fff;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#upd{z-index:8}#ver{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;justify-self:center;min-height:44px;margin:-8px 0 0;padding:4px 14px;background:none;box-shadow:none;color:#fff;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .lab{font-weight:700;margin:0 0 6px}.or{display:flex;align-items:center;gap:10px;margin:16px 0 10px;font-weight:700}.or::before,.or::after{content:"";flex:1;height:2px;background:#06384f33}
 .codein{display:flex;gap:10px}.codein input{flex:1;margin:0;text-align:center;letter-spacing:.3em;text-indent:.3em;font-size:24px;font-weight:800;text-transform:uppercase}.codein input::placeholder{color:#06384f55}.codein button{flex:none;min-width:96px}
 #lnote{margin:12px 0;font-weight:700;min-height:1.4em}#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;user-select:text;-webkit-user-select:text}#tiles b{background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:42px;line-height:1.45;font-weight:800}
@@ -766,7 +766,11 @@ const penAt=()=>party?'wtf-pen-party':'wtf-pen';
 function keepPen(o,secs=0){const w=penKey();if(!w)return;let q=null;if(slow||o)q={w,slow,k:o?o.n:'',end:o?Date.now()+secs*1000:0};try{q?localStorage.setItem(penAt(),JSON.stringify(q)):localStorage.removeItem(penAt())}catch{}}
 function takePen(){let q;try{q=JSON.parse(localStorage.getItem(penAt()))}catch{}const w=penKey();if(!q||!w||q.w!==w)return;
  slow=clamp(Math.round(+q.slow)||0,0,5);const o=SP.find(x=>x.out&&x.n==q.k),t=Math.min((q.end-Date.now())/1000,o?o.out:0);if(o&&t>0){outK=o;outT=t;set('out')}}
-function begin(){unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=ink=null;soot.clear();frogT=9;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
+/* Visitor count, on the same private GoatCounter page as Straight to the Pavilion: no cookies, no names, nothing shown in
+ the game. Loaded once, so an in-place update isn't a second visit. The game never waits for it. */
+if(window.WTF_ONLINE&&!window.wtfCount){window.wtfCount=true;const c=document.createElement('script');c.async=true;c.src='https://gc.zgo.at/count.js';c.dataset.goatcounter='https://abhibolega.goatcounter.com/count';document.head.append(c)}
+function tallyUp(path,title){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'fish/'+path,title:'What the Fish!: '+title,event:true})}catch{}}
+function begin(){const w=party?'party':world;tallyUp('start-'+w,{pond:'pond game started',ocean:'ocean trip started',party:'pond party joined'}[w]);unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=ink=null;soot.clear();frogT=9;slow=outT=0;dragging=false;fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
  $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready');takePen()}
 function finish(who,up){if(mode=='reel'&&caught)land();unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to phone motion';$('home').hidden=party;
  if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
@@ -1318,7 +1322,7 @@ const friends=()=>{$('start').hidden=true;$('lob').hidden=false;note('');
  if(!party){if(h)$('code').value=h.toUpperCase();else if(back)$('code').value=saved.code;
   if(back&&$('code').value==saved.code)note('You were in party '+saved.code+'. Tap Join to go back.');else if(h)note('You’re invited to party '+h.toUpperCase()+'. Tap Join to go in.');else if(/^#[a-z0-9]{6,20}$/.test(location.hash))note('That invite link is from an older version. Ask your friend for a 4-letter code.')}
  lobby()};
-let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{inst=null;$('inst').hidden=true});
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{tallyUp('installed','app installed');inst=null;$('inst').hidden=true});
 $('inst').onclick=async()=>{if(!inst)return;inst.prompt();try{await inst.userChoice}catch{}inst=null;$('inst').hidden=true};
 $('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'What the Fish!',text:'Your phone is the fishing rod. Come fish with me!',url});else{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}}catch(e){if(e.name!='AbortError')$('share').textContent='Couldn’t share'}};
 $('goF').onclick=()=>{audio();if(ONLINE&&!U)openAcc('Log in to fish with friends.',friends);else friends()};
@@ -1456,7 +1460,9 @@ async function updLook(){
   updOn=true;updShow()}catch{}}
 // the version line at the foot of the menu: shows which release is running, and checks when tapped
 if(ONLINE&&BUILD){const b=String(BUILD),d=new Date(+b.slice(0,4),b.slice(4,6)-1,+b.slice(6,8));$('ver').hidden=false;const say=t=>{$('ver').textContent=t},rel='Version '+d.getDate()+' '+d.toLocaleString('en',{month:'short'})+', '+b.slice(8,10)+':'+b.slice(10,12);say(rel);
- $('ver').onclick=async()=>{if(navigator.onLine===false){say('You’re offline');setTimeout(say,2500,rel);return}say('Checking…');updLater=0;updTag='';await updCheck();say(updOn?rel:'You have the latest version');setTimeout(say,2500,rel);updShow()}}
+ // hold the version line for three seconds to leave this phone out of the visitor count, or to put it back
+ let held3=0,skipTap=false;const off=()=>clearTimeout(held3);$('ver').onpointerdown=()=>{skipTap=false;off();held3=setTimeout(()=>{skipTap=true;let out=false;try{out=localStorage.getItem('skipgc')!='t';out?localStorage.setItem('skipgc','t'):localStorage.removeItem('skipgc')}catch{}say(out?'This phone is not counted':'This phone is counted');setTimeout(say,3000,rel)},3000)};$('ver').onpointerup=$('ver').onpointercancel=$('ver').onpointerleave=off;$('ver').oncontextmenu=e=>e.preventDefault();
+ $('ver').onclick=async()=>{if(skipTap){skipTap=false;return}if(navigator.onLine===false){say('You’re offline');setTimeout(say,2500,rel);return}say('Checking…');updLater=0;updTag='';await updCheck();say(updOn?rel:'You have the latest version');setTimeout(say,2500,rel);updShow()}}
 const updShow=()=>{$('upd').hidden=!(updOn&&Date.now()>updLater&&(mode=='menu'||mode=='over')&&$('acc').hidden)};
 $('updno').onclick=()=>{updLater=Date.now()+600000;updShow()};
 $('updgo').onclick=async()=>{const b=$('updgo');b.disabled=true;b.textContent='Updating…';

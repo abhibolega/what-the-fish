@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226101553">
+<meta name="wtf-build" content="20261226110916">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -796,7 +796,18 @@ async function enableMotion(btn){
  btn.disabled=false;btn.textContent=txt;
  if(ok||seen){motion=true;ref=null;peak=0;return ''}return why;
 }
-$('goM').onclick=async()=>{const why=await enableMotion($('goM'));if(why)$('note').textContent=why;else{begin();seaGo()}};$('goT').onclick=()=>{audio();motion=false;tilt=0;begin();seaGo()};
+/* Playing by motion means nobody touches the screen, so ask the phone not to dim or lock while fishing or waiting in a
+ party. The phone drops the request whenever the game is hidden, so it is made again. Kept on window to survive an update. */
+let asking=false,askT=-1e9;
+async function awake(soon){
+ const want=!document.hidden&&(soon||mode!='menu'||party||performance.now()-askT<15000);if(soon)askT=performance.now();
+ const l=window.wtfLock;if(l&&l.released)window.wtfLock=null;
+ if(!want){if(window.wtfLock){window.wtfLock=null;l.release().catch(()=>{})}return}
+ if(window.wtfLock||asking||!navigator.wakeLock)return;asking=true;
+ try{window.wtfLock=await navigator.wakeLock.request('screen')}catch{}asking=false}
+setInterval(()=>awake(),2000);document.addEventListener('visibilitychange',()=>awake());addEventListener('click',()=>awake());
+for(const i of['goT','lgo','hostP','joinP','again','restart','resume'])$(i).addEventListener('click',()=>awake(true));
+$('goM').onclick=async()=>{const p=enableMotion($('goM'));awake(true);const why=await p;if(why)$('note').textContent=why;else{begin();seaGo()}};$('goT').onclick=()=>{audio();motion=false;tilt=0;begin();seaGo()};
 $('again').onclick=()=>{audio();party?startRound():begin()};$('menu').onclick=async()=>{if(party)return leaveParty();if(motion){audio();motion=false;tilt=0;begin();return}const why=await enableMotion($('menu'));if(why)$('verdict').textContent=why;else begin()};
 $('home').onclick=()=>{$('end').hidden=true;$('start').hidden=false;motion=false;tilt=0;mode='menu'};
 

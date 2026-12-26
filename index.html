@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261226075455">
+<meta name="wtf-build" content="20261226082033">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -51,8 +51,8 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 #lnote{margin:12px 0;font-weight:700;min-height:1.4em}#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px;user-select:text;-webkit-user-select:text}#tiles b{background:#fff;border:3px solid var(--ink);border-radius:16px;text-align:center;font-size:42px;line-height:1.45;font-weight:800}
 #cnt{margin-top:14px}
 #seatxt{text-align:center}body:not(.sea) #near{display:none}#board .bar h1{text-align:start}#bnote{font-weight:700;margin:10px 0}
-#blist,#bme{list-style:none;margin:0 0 8px;padding:0}#blist li,#bme li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;font-weight:700}#blist i,#bme i{font-style:normal;width:34px;height:34px;line-height:34px;border-radius:50%;text-align:center;background:#06384f14;flex:none;font-size:15px}#blist span,#bme span{flex:1;overflow-wrap:anywhere}#blist b,#bme b{font-size:20px;font-variant-numeric:tabular-nums}
-#board .me{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}#board [data-p="1"] i{background:#ffc93d}#board [data-p="2"] i{background:#cfd9de}#board [data-p="3"] i{background:#e8a46a}#bme{border-top:2px dashed #06384f55;padding-top:8px}
+#blist{list-style:none;margin:0 0 8px;padding:0}#blist li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;font-weight:700}#blist i{font-style:normal;width:34px;height:34px;line-height:34px;border-radius:50%;text-align:center;background:#06384f14;flex:none;font-size:15px}#blist span{flex:1;overflow-wrap:anywhere}#blist b{font-size:20px;font-variant-numeric:tabular-nums}
+#board .me{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}#board [data-p="1"] i{background:#ffc93d}#board [data-p="2"] i{background:#cfd9de}#board [data-p="3"] i{background:#e8a46a}#blist .gap{justify-content:center;padding:2px;opacity:.55;letter-spacing:3px}
 #gate{background:var(--deep);z-index:9;text-align:center}#gic{width:150px;display:block;margin:0 auto 8px}
 button.sea2{background:#08779c;color:#fff}button:disabled{opacity:.5}
 input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:16px;padding:8px 14px;font:700 18px "Baloo 2",system-ui,sans-serif;color:var(--ink);background:#fff;user-select:text;-webkit-user-select:text;margin:4px 0 12px}
@@ -127,7 +127,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <p id="tally" hidden></p>
 <p id="seatxt" hidden>One ocean for everyone. You’ll fish beside up to 5 others, and your points add up for good.</p>
 <div class="row"><button id="goM">Play with phone motion</button><button id="goF" class="sea2">Play with friends</button><button id="goT" class="alt">Play with swipes</button></div>
-<p id="note">Look for bubbles and a shadow, then move your line there. You won’t know what it is until it’s out of the water. If the line twitches fast it’s a crab: don’t pull and it lets go. Hold the phone firmly.</p>
+<p id="note">Look for bubbles and a shadow, then move your line there. You won’t know what it is until it’s out of the water. Hold the phone firmly.</p>
 <h2>What’s in the water</h2>
 <ul class="sp" id="guide"></ul>
 </div>
@@ -160,7 +160,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 
 <div class="over" id="board" hidden><div class="card"><div class="bar"><button id="bback" class="sm">Back</button><h1>Leaderboard</h1></div>
 <p class="lab">Indian Ocean</p><div class="seg" role="group" aria-label="Period"><button id="bAll" aria-pressed="true">All time</button><button id="bWk" aria-pressed="false">This week</button></div>
-<p id="bnote" role="status"></p><ol id="blist"></ol><ol id="bme" hidden></ol><p class="fine">A new week starts every Monday. Only points caught while logged in count.</p></div></div>
+<p id="bnote" role="status"></p><ol id="blist"></ol><p class="fine">A new week starts every Monday. Only points caught while logged in count.</p></div></div>
 
 <div class="over" id="stats" hidden><div class="card"><div class="bar"><button id="sback" class="sm">Back</button><h1 id="sh"></h1><button id="sout" class="sm">Log out</button></div><ul id="srows"></ul><h2 id="sdex"></h2><ul class="sp" id="dex"></ul></div></div>
 
@@ -1071,11 +1071,13 @@ addEventListener('pagehide',()=>{if(seaWant)rpc('wtf_swim',{p_id:seaId,p_leave:t
 let weekly=false,boardTok=0;
 async function openBoard(w){
  weekly=w;$('start').hidden=true;$('board').hidden=false;$('bAll').setAttribute('aria-pressed',!w);$('bWk').setAttribute('aria-pressed',w);
- const tok=++boardTok,say=t=>{$('bnote').textContent=t};$('blist').replaceChildren();$('bme').hidden=true;say('Loading…');
+ const tok=++boardTok,say=t=>{$('bnote').textContent=t};$('blist').replaceChildren();say('Loading…');
  try{await flush();const r=await rpc('wtf_board',{p_week:w,p_username:U?U.u:null,p_hash:U?U.h:null});if(tok!=boardTok)return;
-  const row=(pos,name,pts,me)=>{const l=document.createElement('li'),a=document.createElement('i'),b=document.createElement('span'),c=document.createElement('b');a.textContent=pos;b.textContent=name;c.textContent=label(Number(pts).toLocaleString('en'));l.append(a,b,c);if(me)l.className='me';if(pos<4)l.dataset.p=pos;return l};
-  $('blist').replaceChildren(...r.top.map(x=>row(x.pos,x.name+(x.me?' (you)':''),x.points,x.me)));
-  if(r.me&&!r.top.some(x=>x.me)){$('bme').hidden=false;$('bme').replaceChildren(row(r.me.pos,U.name+' (you)',r.me.points,true))}
+  const row=(pos,name,pts,me)=>{const l=document.createElement('li'),a=document.createElement('i'),b=document.createElement('span'),c=document.createElement('b');a.textContent=pos;b.textContent=name;c.textContent=label(Number(pts).toLocaleString('en'));a.style.fontSize=String(pos).length>3?'11px':String(pos).length>2?'13px':'';l.append(a,b,c);if(me)l.className='me';if(pos<4)l.dataset.p=pos;return l};
+  // top 20, or 1 to 19 and then the player's own neighbourhood; an older database sends no "near", so make do with their own line
+  let top=r.top.slice(0,20),near=r.near||[];if(!r.near&&r.me&&!top.some(x=>x.me)){top=top.slice(0,19);near=[{pos:r.me.pos,name:U.name,points:r.me.points,me:true}]}
+  const line=x=>row(x.pos,x.name+(x.me?' (you)':''),x.points,x.me),gap=()=>{const l=document.createElement('li');l.className='gap';l.textContent='• • •';l.setAttribute('aria-hidden','true');return l};
+  $('blist').replaceChildren(...top.map(line),...(near.length&&(near[0].n||99)>top.length+1?[gap()]:[]),...near.map(line));
   say(!U?'Log in to get your name on the board.':!r.top.length?'Nobody has scored yet. Be the first!':r.me?'You’re number '+r.me.pos+' of '+r.players+'.':w?'Catch something in the ocean this week to get on the board.':'Catch something in the ocean to get on the board.')}
  catch(e){if(tok==boardTok)say(e.code=='PGRST202'||e.code=='404'?'The leaderboard is not switched on yet.':'Couldn’t load the leaderboard. Check your internet and try again.')}}
 $('lead').onclick=()=>openBoard(weekly);$('bAll').onclick=()=>openBoard(false);$('bWk').onclick=()=>openBoard(true);$('bback').onclick=()=>{boardTok++;$('board').hidden=true;$('start').hidden=false};

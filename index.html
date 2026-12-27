@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261227114115">
+<meta name="wtf-build" content="20261227155458">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -53,6 +53,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 .link{background:none;box-shadow:none;color:inherit;text-decoration:underline;font-size:16px;min-height:44px;padding:6px}#coin{background:#ffc93d40;border-radius:18px;padding:10px 14px 12px;margin:14px 0 12px;text-align:center}#coin b{display:inline-block;background:var(--ink);color:#fff;border-radius:99px;padding:1px 12px;font-size:14px}#coin p{margin:6px 0 0}#seatxt{text-align:center}body:not(.sea) #near{display:none}#board .bar h1{text-align:start}#bnote{font-weight:700;margin:10px 0}
 #blist{list-style:none;margin:0 0 8px;padding:0}#blist li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;font-weight:700}#blist i{font-style:normal;width:34px;height:34px;line-height:34px;border-radius:50%;text-align:center;background:#06384f14;flex:none;font-size:15px}#blist span{flex:1;overflow-wrap:anywhere}#blist b{font-size:20px;font-variant-numeric:tabular-nums}
 #board .me{background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}#board [data-p="1"] i{background:#ffc93d}#board [data-p="2"] i{background:#cfd9de}#board [data-p="3"] i{background:#e8a46a}#blist .gap{justify-content:center;padding:2px;opacity:.55;letter-spacing:3px}
+#pA h2{margin:22px 0 6px}#pA form>button,#pA>button{width:100%}#pA .fine{margin:6px 0 10px}#pA .two{margin-top:4px}.amsg{font-weight:700;margin:8px 0}.amsg:empty{display:none}.nmin input{text-align:left;letter-spacing:0;text-indent:0;font-size:19px;font-weight:700;text-transform:none}button.bad{background:#d9402b;color:#fff;box-shadow:0 4px 0 #8f2417}#dwarn{font-weight:700;color:#a82a18}.vh{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0;pointer-events:none}#anote{margin:0 0 10px;padding:10px 14px;border-radius:16px;background:#ffe2a8;font-weight:700}
 #stg{width:100%;height:236px;border-radius:20px;display:block;margin:0 0 12px}
 #pts{display:flex;gap:4px;margin:0 0 12px}#pts button{flex:1 1 auto;min-height:44px;padding:6px 7px;font-size:16px;background:none;box-shadow:none}#pts button[aria-pressed=true]{background:var(--ink);color:#fff}
 #opts{min-height:112px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}#opts.n5 button{font-size:13px;letter-spacing:-.25px}#opts.n5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#opts.n2{grid-template-columns:repeat(2,minmax(0,1fr))}#opts button{border-radius:18px;padding:4px 2px 7px;background:#fff;box-shadow:inset 0 0 0 2px #06384f1f;font-size:14px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}#opts canvas{width:100%;max-width:92px;height:auto}#opts button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink);background:#ffe2a8}
@@ -127,7 +128,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 
 <div class="over" id="start"><div class="menu">
 <h1 class="ttl"><svg class="logo" viewBox="-6 0 684 296" role="img" aria-label="What the Fish!" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lA" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="114"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e2fafb"/><stop offset=".5" stop-color="#6fe0e6"/><stop offset="1" stop-color="#22a9c6"/></linearGradient><linearGradient id="lB" gradientUnits="userSpaceOnUse" x1="0" y1="124" x2="0" y2="286"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#e2fafb"/><stop offset=".48" stop-color="#6fe0e6"/><stop offset="1" stop-color="#1b9dbd"/></linearGradient><g id="l1" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M26 28Q30 102 48 100Q64 98 69 56Q74 98 90 100Q108 102 112 28M144 28V100M200 28V100M144 66q14-7 28 0t28 0M228 100L263 28L298 100M243 76q10-11 20 0t20 0M456 28H512M484 28V100M540 28V100M592 28V100M540 66q13-7 26 0t26 0M652 28H620V100H652M620 65H646"/></g><g id="l2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M216 146H148V266M148 206H202M462 146V266M534 146V266M462 208q18-9 36 0t36 0"/></g><path id="ls" d="M408 164C388 128 326 138 328 174C330 208 408 196 408 234C408 272 350 276 330 250" fill="none" stroke-linecap="round"/><path id="lp" d="M254 268C274 254 278 222 272 196C269 182 263 172 256 166" fill="none" stroke-linecap="round"/></defs><g stroke="#06384f"><use href="#l1" stroke-width="38"/><use href="#l2" stroke-width="54"/><use href="#ls" stroke-width="52"/><use href="#lp" stroke-width="50"/><path d="M334 250l-26 -14 4 40z" fill="#06384f" stroke-width="18" stroke-linejoin="round"/><path d="M250 266l-22 -8 4 26 22 -4z" fill="#06384f" stroke-width="18" stroke-linejoin="round"/></g><use href="#l1" stroke="url(#lA)" stroke-width="20"/><use href="#l2" stroke="url(#lB)" stroke-width="35"/><g transform="translate(-31 1) rotate(-9 369 104)"><g fill="none"><g transform="translate(429 48) scale(0.95)" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0V12q0 9-8 9t-8-8" stroke="#06384f" stroke-width="17"/><path d="M0 0V12q0 9-8 9t-8-8" stroke="#fff" stroke-width="5"/></g><path d="M429 30V50" stroke="#06384f" stroke-width="14" stroke-linecap="round"/><path d="M429 30V50" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></g><g stroke-linejoin="round" fill="none"><path d="M375.5 71.2L374.9 67.0L374.4 63.1L374.0 59.3L373.6 55.8L373.3 52.5L373.1 49.4L372.9 46.6L372.8 43.9L372.8 41.5L372.8 39.3L372.9 37.3L373.1 35.5L373.3 33.9L373.6 32.5L373.9 31.4L374.3 30.4L374.7 29.6L375.2 28.9L375.7 28.3L376.3 27.7L377.0 27.2L377.9 26.7L379.0 26.3L380.4 25.9L381.9 25.6L383.6 25.5L385.6 25.4L387.8 25.4L390.1 25.5L392.7 25.7L395.5 26.1L398.4 26.5L401.6 27.0L404.9 27.6L408.5 28.3L412.2 29.1L416.2 29.9L420.3 30.9L424.7 31.8L429.3 32.9L430.7 27.1L426.2 25.8L421.9 24.6L417.8 23.4L413.8 22.4L410.1 21.4L406.5 20.4L403.1 19.6L399.9 18.8L396.8 18.2L393.9 17.6L391.1 17.1L388.5 16.7L386.0 16.5L383.5 16.3L381.2 16.3L379.0 16.4L376.8 16.7L374.7 17.2L372.7 17.9L370.7 18.8L368.9 19.9L367.2 21.3L365.8 22.9L364.4 24.7L363.3 26.6L362.4 28.7L361.6 30.9L361.0 33.2L360.5 35.6L360.1 38.2L359.8 40.9L359.6 43.7L359.5 46.7L359.4 49.9L359.5 53.2L359.6 56.8L359.7 60.5L359.9 64.4L360.2 68.5L360.5 72.8Z" fill="#06384f" stroke="#06384f" stroke-width="16"/><path d="M369 74V104" stroke="#06384f" stroke-width="40" stroke-linecap="round"/><circle cx="358.0" cy="33.3" r="5.5" fill="none" stroke="#06384f" stroke-width="10"/><circle cx="382.2" cy="12.0" r="5.5" fill="none" stroke="#06384f" stroke-width="10"/><path d="M375.5 71.2L374.9 67.0L374.4 63.1L374.0 59.3L373.6 55.8L373.3 52.5L373.1 49.4L372.9 46.6L372.8 43.9L372.8 41.5L372.8 39.3L372.9 37.3L373.1 35.5L373.3 33.9L373.6 32.5L373.9 31.4L374.3 30.4L374.7 29.6L375.2 28.9L375.7 28.3L376.3 27.7L377.0 27.2L377.9 26.7L379.0 26.3L380.4 25.9L381.9 25.6L383.6 25.5L385.6 25.4L387.8 25.4L390.1 25.5L392.7 25.7L395.5 26.1L398.4 26.5L401.6 27.0L404.9 27.6L408.5 28.3L412.2 29.1L416.2 29.9L420.3 30.9L424.7 31.8L429.3 32.9L430.7 27.1L426.2 25.8L421.9 24.6L417.8 23.4L413.8 22.4L410.1 21.4L406.5 20.4L403.1 19.6L399.9 18.8L396.8 18.2L393.9 17.6L391.1 17.1L388.5 16.7L386.0 16.5L383.5 16.3L381.2 16.3L379.0 16.4L376.8 16.7L374.7 17.2L372.7 17.9L370.7 18.8L368.9 19.9L367.2 21.3L365.8 22.9L364.4 24.7L363.3 26.6L362.4 28.7L361.6 30.9L361.0 33.2L360.5 35.6L360.1 38.2L359.8 40.9L359.6 43.7L359.5 46.7L359.4 49.9L359.5 53.2L359.6 56.8L359.7 60.5L359.9 64.4L360.2 68.5L360.5 72.8Z" fill="#c4622d"/><circle cx="358.0" cy="33.3" r="5.5" stroke="#fff" stroke-width="3.6"/><circle cx="382.2" cy="12.0" r="5.5" stroke="#fff" stroke-width="3.6"/></g><g fill="none"><path d="M369 74V104" stroke="#ecc474" stroke-width="22" stroke-linecap="round"/><path d="M359 88h20M359 99h20" stroke="#c4622d" stroke-width="3.5"/><path d="M357.500 71h23" stroke="#e4573c" stroke-width="8"/><path d="M389 74l15.0 9.0" stroke="#06384f" stroke-width="13" stroke-linecap="round"/><circle cx="389" cy="74" r="12" fill="#e4eef2" stroke="#06384f" stroke-width="7"/><circle cx="389" cy="74" r="5.04" fill="#e4573c"/><path d="M389 74l15.0 9.0" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="404.6" cy="83.6" r="5.5" fill="#e4573c" stroke="#06384f" stroke-width="4"/></g></g><g><path d="M250 266l-22-8 4 26 22-4z" fill="#e4573c" stroke="#e4573c" stroke-width="5" stroke-linejoin="round"/><use href="#lp" stroke="#ff8a63" stroke-width="33"/><path d="M262 246l18 18M272 228l24 6M274 208l24-8M266 190l16-18" stroke="#e4573c" stroke-width="6" stroke-linecap="round"/><path d="M247 176l-14 5M256 206l-16 6M258 226l-16 1" stroke="#e4573c" stroke-width="6" stroke-linecap="round"/><path d="M252 154q-2-26-24-26M260 154q8-28 34-26" fill="none" stroke="#06384f" stroke-width="13" stroke-linecap="round"/><path d="M252 154q-2-26-24-26M260 154q8-28 34-26" fill="none" stroke="#ff8a63" stroke-width="5" stroke-linecap="round"/><circle cx="252" cy="169" r="8" fill="#fff"/><circle cx="250" cy="169" r="4.5" fill="#06384f"/></g><g><path d="M334 250l-26-14 4 40z" fill="#ff9d2e" stroke="#ff9d2e" stroke-width="5" stroke-linejoin="round"/><use href="#ls" stroke="#ffab1f" stroke-width="35"/><path d="M366 146l4 16M338 160l14 8M340 188l12-10M370 190l4 14M396 210l-10 12M394 246l-12-8M362 262l2-14" stroke="#e4783a" stroke-width="6" stroke-linecap="round"/><circle cx="405" cy="158" r="10.5" fill="#fff"/><circle cx="408" cy="159" r="5.5" fill="#06384f"/><path d="M417 176q-8 4-14 0" fill="none" stroke="#06384f" stroke-width="5" stroke-linecap="round"/></g><g fill="none" stroke="#fff" stroke-width="5"><circle cx="582" cy="172" r="11"/><circle cx="606" cy="146" r="7"/><circle cx="104" cy="250" r="9"/><circle cx="84" cy="222" r="6"/></g></svg></h1>
-<div class="card slim" id="acct" hidden><span id="hi"></span><button id="me" class="sm"></button></div>
+<div class="card slim" id="acct" hidden><span id="hi"></span><button id="me" class="sm"></button></div><p id="anote" role="status" hidden></p>
 <div class="card">
 <p>Your phone is the rod. 5 minutes in the pond, no time limit in the ocean. Not everything down there is a good catch.</p>
 <ul class="how">
@@ -176,9 +177,18 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <p class="lab">Indian Ocean</p><div class="seg" role="group" aria-label="Period"><button id="bAll" aria-pressed="true">All time</button><button id="bWk" aria-pressed="false">This week</button></div>
 <p id="bnote" role="status"></p><ol id="blist"></ol><p class="fine">A new week starts every Monday. Only points caught while logged in count.</p></div></div>
 
-<div class="over" id="stats" hidden><div class="card"><div class="bar"><button id="sback" class="sm">Back</button><h1 id="sh"></h1><button id="sout" class="sm">Log out</button></div><div class="seg"><button id="tabS" aria-pressed="true">Stats</button><button id="tabC" aria-pressed="false">Character</button></div>
+<div class="over" id="stats" hidden><div class="card"><div class="bar"><button id="sback" class="sm">Back</button><h1 id="sh"></h1></div><div class="seg"><button id="tabS" aria-pressed="true">Stats</button><button id="tabC" aria-pressed="false">Character</button><button id="tabA" aria-pressed="false">Account</button></div>
 <div id="pS"><ul id="srows"></ul><h2 id="sdex"></h2><ul class="sp" id="dex"></ul></div>
-<div id="pC" hidden><canvas id="stg" role="img" aria-label="Your character from the front and from behind"></canvas><div id="pts"></div><div id="opts"></div><p class="lab" id="coll"></p><div id="cols"></div><div class="two"><button id="lucky" class="sea2">Surprise me</button><button id="plain" class="alt">Default look</button></div></div></div></div>
+<div id="pC" hidden><canvas id="stg" role="img" aria-label="Your character from the front and from behind"></canvas><div id="pts"></div><div id="opts"></div><p class="lab" id="coll"></p><div id="cols"></div><div class="two"><button id="lucky" class="sea2">Surprise me</button><button id="plain" class="alt">Default look</button></div></div>
+<div id="pA" hidden><p class="fine" id="aun"></p>
+<form id="fN"><h2>Name</h2><label for="nn">The name other players see</label><div class="codein nmin"><input id="nn" maxlength="14" autocomplete="nickname"><button type="submit" class="sea2">Save</button></div><p class="amsg" role="status"></p></form>
+<form id="fP"><h2>Change password</h2><input class="vh" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+<label for="po">Current password</label><input id="po" type="password" maxlength="40" autocomplete="current-password"><label for="pn">New password</label><input id="pn" type="password" maxlength="40" autocomplete="new-password" placeholder="At least 6 characters"><label for="pn2">New password again</label><input id="pn2" type="password" maxlength="40" autocomplete="new-password">
+<p class="amsg" role="status"></p><button type="submit" class="sea2">Change password</button><p class="fine">Your account is shared with Straight to the Pavilion, so the new password works there too.</p></form>
+<h2>Log out</h2><p class="fine">Your points, stats and character stay with your account.</p><button id="sout" class="alt">Log out</button>
+<h2>Delete account</h2><button id="dopen" class="bad">Delete my account</button>
+<form id="fD" hidden><p id="dwarn"></p><label for="dp">Password</label><input id="dp" type="password" maxlength="40" autocomplete="current-password"><label for="dc">Type your username to confirm</label><input id="dc" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+<p class="amsg" role="status"></p><div class="two"><button type="submit" class="bad">Delete forever</button><button type="button" id="dno" class="alt">Keep it</button></div></form></div></div></div>
 
 <div class="over" id="pz" hidden><div class="card"><h1 id="pzh">Paused</h1><p id="pzt"></p>
 <div class="row"><button id="resume">Resume</button><button id="fin" class="sea2">End game</button><button id="restart" class="alt">Start over</button><button id="quit" class="alt">Change controls</button></div></div></div>
@@ -890,7 +900,8 @@ function step(dt,still){ // still: this player is paused while the shared pond m
  if(ink&&(ink.t+=dt)>3.6)ink=null;if(frogT<2){const a=frogT;frogT+=dt;if(a<.3&&frogT>=.3)tone([150,190],.07,'sawtooth')}
  if(quake>0)quake-=dt;
  if(mode=='out'){const t0=(outK.out||outK.joy)-outT,hit=a=>t0<a&&t0+dt>=a;if(outK.joy){if(hit(JOY.up)){tone([523,659,784,1047,784,1047],.11);buzz(60)}if(hit(JOY.tire+.1))tone([520,470,430,390,350,310],.09);if(hit(JOY.hit)){noise(.6,130);tone([110,62],.22,'sine');buzz([350,60,120]);quake=.4}for(let i=0;i<4;i++)if(hit(JOY.hit+.44+i*.286))noise(.05,900);if(hit(JOY.heave))tone([180,240,330],.08);if(hit(JOY.back))noise(.6,420);if(hit(JOY.stand-.1))tone([392,784],.07);if(hit(JOY.wipe+.45))noise(.35,2600)}
-  if(outK.k=='octo'){if(YANK.some(a=>hit(a+.38)))tone([210,150],.05,'sine');if(hit(OCTO.off))tone([260,520],.06);if(hit(OCTO.spit)){noise(.35,600);buzz([60,40,120])}}outT-=dt;if(!outK.joy){const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':(outK.k=='shark'?'Eaten by a shark! ':'Eaten by a crocodile! ')+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);}if(outT<=0){outK=null;keepPen();set('ready');tone([392,523],.1)}}
+  if(outK.k=='octo'){if(YANK.some(a=>hit(a+.38)))tone([210,150],.05,'sine');if(hit(OCTO.off))tone([260,520],.06);if(hit(OCTO.spit)){noise(.35,600);buzz([60,40,120])}}outT-=dt;if(eaten(outK)){const a=BACK.len-outT-dt,h=x=>a<x&&a+dt>=x;if(h(0))noise(.5,420);if(h(.45)){noise(.3,1500);tone([240,190],.07)}for(let i=0;i<4;i++)if(h(BACK.up+.1+i*.28))noise(.06,420);for(let i=0;i<4;i++)if(h(BACK.there+.1+i*.28))noise(.1,1100);if(h(BACK.hat-.55))noise(.3,900);if(h(BACK.hat))tone([330,494],.07)}
+  if(!outK.joy){const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':(outK.k=='shark'?'Eaten by a shark! ':'Eaten by a crocodile! ')+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);}if(outT<=0){outK=null;keepPen();set('ready');tone([392,523],.1)}}
  }
  const bt=mode=='bite'?1:mode=='reel'?.7:mode=='fly'&&tMode<.2?-.6:0;bend=lerp(bend,bt,1-Math.exp(-12*dt));
  for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<1.2);for(const b of bub)b.t+=dt;bub=bub.filter(b=>b.t<1.3);for(const m of msgs)m.t+=dt;msgs=msgs.filter(m=>m.t<1.2);
@@ -1136,7 +1147,7 @@ function net(dt){
   if(!v){v={peer,x,z,cnt:d.c,pop:null,tm:0};views.set(peer,v)}
   if(v.mode!=m){if(m=='water'&&v.mode=='fly'||m=='reel')splash(x,z,8);v.mode=m;v.tm=0;if(m=='water'){v.x=x;v.z=z}}else v.tm+=dt;
   const ez=1-Math.exp(-(crowd()>10?6:crowd()>5?9:14)*dt);v.x=lerp(v.x,x,ez);v.z=lerp(v.z,z,ez);v.cz=num(d.cz,0,1,.5);v.cx=typeof d.cx=='number'?num(d.cx,-1,1):null;
-  v.name=String(d.n||'Friend').slice(0,10);v.seat=st;v.s=Math.round(num(d.s,-1e9,1e9));v.r=d.r;v.aw=d.aw===1;v.pa=d.pa===1;v.crab=d.k===1;v.ci=SP[d.ci]?d.ci:-1;v.sl=d.sl===1;v.ou=Array.isArray(d.ou)&&SP[d.ou[0]]?[SP[d.ou[0]],Math.round(num(d.ou[1],0,99))]:null;v.h=d.h||0;if(d.lk!==v.lks){v.lks=d.lk;v.lk=readLook(d.lk)}if(v.bird&&(v.bird.t+=dt)>=KF.gone)v.bird=null;{const h=Array.isArray(d.th)&&SP[d.th[0]]?1:0;if(h&&!v.th)v.bird=newBird(SP[d.th[0]],d.th[1]<0?-1:1);v.th=h}{const o=v.rod||(v.rod=newRod());if(o.gn>=0){if((o.gn+=dt)>=PIR.end)o.gn=-1}else if(d.br===2&&o.was!==2){o.gn=0;o.sp=0}else o.fx+=dt;if(!d.br&&o.br)o.fx=0;o.br=d.br===1||d.br===2;o.was=d.br}v.g=Array.isArray(d.g)?d.g:[];
+  v.name=String(d.n||'Friend').slice(0,10);v.seat=st;v.s=Math.round(num(d.s,-1e9,1e9));v.r=d.r;v.aw=d.aw===1;v.pa=d.pa===1;v.crab=d.k===1;v.ci=SP[d.ci]?d.ci:-1;v.sl=d.sl===1;v.ou=Array.isArray(d.ou)&&SP[d.ou[0]]?[SP[d.ou[0]],Math.round(num(d.ou[1],0,99))]:null;v.h=d.h||0;v.bk=d.bk===1?(v.bk||0)+dt:0;if(d.lk!==v.lks){v.lks=d.lk;v.lk=readLook(d.lk)}if(v.bird&&(v.bird.t+=dt)>=KF.gone)v.bird=null;{const h=Array.isArray(d.th)&&SP[d.th[0]]?1:0;if(h&&!v.th)v.bird=newBird(SP[d.th[0]],d.th[1]<0?-1:1);v.th=h}{const o=v.rod||(v.rod=newRod());if(o.gn>=0){if((o.gn+=dt)>=PIR.end)o.gn=-1}else if(d.br===2&&o.was!==2){o.gn=0;o.sp=0}else o.fx+=dt;if(!d.br&&o.br)o.fx=0;o.br=d.br===1||d.br===2;o.was=d.br}v.g=Array.isArray(d.g)?d.g:[];
   if(d.c!==v.cnt){v.cnt=d.c;if(SP[d.li])v.pop={t:0,i:d.li}}if(v.pop&&(v.pop.t+=dt)>1.9)v.pop=null;
   if(v.seat==seat&&peer<me){const used=list.map(o=>o[1].st);const free=freeSeats(used);if(free.length){seat=free[Math.floor(Math.random()*Math.min(2,free.length))];resize()}}
   const q=d.z2;if(party&&q&&typeof q=='object'){const k=num(q.k,0,1e9),w=q.v===2?2:q.v?1:0;if(k*3+w>pz.k*3+pz.v){pz={k,v:w,n:String(q.n||'').slice(0,10)};if(mode!='menu'&&mode!='over'){if(w==2)finish('',true)}}}
@@ -1160,7 +1171,7 @@ function net(dt){
  if((sendAge+=dt)>(mode=='menu'||mode=='over'?.4:sea?(mode=='water'||mode=='bite'?.2:.5):.09*Math.max(1,crowd()/4.5))||mode!=sentMode||!dt){sendAge=0;sentMode=mode;if(R){R={...R,left:r3(left),t:R.t+1}}
   const at=toPond(L.x,L.z),turn=TURN[deckOf(seat)]*Math.PI/2;
   if(party&&(saved.rid!==rid||saved.s!==score||Date.now()-saved.t>60000)){saved={code,host:iHost,rid,s:score,t:Date.now()};keep()}
-  room.presence({in:1,ho,n:nick,st:seat,lk:packLook(myLook),m:mode=='gnaw'||mode=='snatch'?'ready':mode,th:bird?[SP.indexOf(bird.sp),bird.d]:0,br:mode=='gnaw'?2:rodMe.br?1:0,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,cx:cast?r3(cast.x):null,s:score,r:rid,k:bite&&twitch(bite.f.sp)?1:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,ou:mode=='out'?[SP.indexOf(outK),Math.ceil(outT)]:null,aw:document.hidden?1:0,pa:paused&&!hold?1:0,z2:pz,
+  room.presence({in:1,ho,n:nick,st:seat,lk:packLook(myLook),m:mode=='gnaw'||mode=='snatch'?'ready':mode,th:bird?[SP.indexOf(bird.sp),bird.d]:0,br:mode=='gnaw'?2:rodMe.br?1:0,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,cx:cast?r3(cast.x):null,s:score,r:rid,k:bite&&twitch(bite.f.sp)?1:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,ou:mode=='out'?[SP.indexOf(outK),Math.ceil(outT)]:null,bk:climb()?1:0,aw:document.hidden?1:0,pa:paused&&!hold?1:0,z2:pz,
    R:R||null,F:R?fish.map(f=>[f.id,SP.indexOf(f.sp),...(sea?[f.x,f.z*2-1]:toPond(f.x,f.z)).map(r3),sea?f.d:Math.round((f.a+turn)*100)/100,f.life<1?1:0]):null}).catch(()=>{});
   if(mode=='menu')lobby();if(mode=='over')ranks()}
 }
@@ -1293,24 +1304,7 @@ function person(x,L,front,o={}){const t=o.t||0,b=Math.sin(t*2)*.5,p=pen(x,h=>h),
  if(front){pMane(x,L,1);pTop(x,L,1);pArm(x,L,K,-11,-45,-18,-27+b,-18.5,-37);pArm(x,L,K,11,-45,18,-27+b,18.5,-37);pHead(x,L,1);pHat(x,L,1)}
  else{pTop(x,L,0);pArm(x,L,K,-11,-45,-17,-29+b);pHead(x,L,0);pHat(x,L,0);p.line('#5d3216',3.6,17,-31,19,-84,12+Math.sin(t*1.1),-136);p.line('#fff8e6',1.4,12+Math.sin(t*1.1),-136,12+Math.sin(t*1.1),-112);p.dot('#ffffff',12+Math.sin(t*1.1),-108,5,6.6);x.save();x.beginPath();x.rect(0,-120,30,12);x.clip();p.dot(L.tc,12+Math.sin(t*1.1),-108,5,6.6);x.restore();pArm(x,L,K,11,-45,17,-40)}
  x.restore()}
-// the same angler from the side, looking to the right; hx,hy is the hand on the rod
-function pSide(x,L,K,hx,hy){const p=pen(x,K),H=L.hc,hr=hairOf(L),f=L.g=='f',capped=L.ht!=4,li=lite(H,.16),sh=tint(H,.25),c=L.tc,d=tint(c,.2),far=tint(c,.26),b=L.bc,bd=tint(b,.24);
- // far leg and arm first, a little darker
- for(const e of[1,0]){const X=e?3.6:-3,q=e?h=>tint(h,.2):h=>h;
-  if(L.bt==0){p.dot(q('#2b2f36'),X+2.4,-2.6,6,2.9);p.line(q(b),8.6,X,-24,X,-7)}
-  else{p.line(q(L.sk),6,X,-20,X,-5);p.dot(q('#5b4032'),X+2.4,-2.4,6,2.7);p.dot(q(L.sk),X+3.4,-3.8,3.6,1.6);if(L.bt==1)p.line(q(b),9.8,X,-24,X+.2,-15)}}
- if(L.bt==2){p.shape(b,'M',-9.6,-25,9.8,-25,'Q',11.6,-14,10.6,-6,'L',-10.4,-6,'Q',-11.4,-14,-9.6,-25);for(const y of[-11,-16])p.line(lite(b,.42),1.1,-10.6,y,10.8,y);p.line(lite(b,.42),1,-4,-23,-4.6,-6.6);p.line(bd,2.2,5,-24,6.6,-7);p.line(bd,2.2,-10,-7,10.4,-7)}
- if(L.bt==3){p.shape(b,'M',-9,-25,9,-25,'Q',10.6,-17,14.6,-10,'Q',0,-5.4,-15,-10,'Q',-10.6,-17,-9,-25);for(const X of[-5,1,6.4])p.line(bd,1.2,X*.8,-20,X*1.5,-8.4)}
- pArm(x,{...L,tc:far,sk:tint(L.sk,.2)},K,4,-45,hx-1.5,hy+4,(4+hx)/2+1,-33);
- if(hr==2)p.shape(H,'M',-10,-64,'L',-14.4,-46.5,'Q',-8,-40.5,-1,-45,'L',2,-60);
- if(hr==4)p.shape(H,'M',-10,-64,'L',-15.6,-34,'Q',-9,-29.6,-3.4,-34,'L',2,-60);
- // body
- const h=L.tp==2?-10.5:-20,w=f?-31:-33;p.dot(L.sk,.6,-49,4.8,5);p.shape(c,'M',-10.4,h,'Q',f?-7.6:-9.6,w,-9.4,-44,'Q',-6,-52.6,1,-52,'Q',8.4,-51.4,9.2,-43,'Q',f?11.4:10.4,-36,f?8.6:10,w+3,'L',10.8,h);
- if(L.tp==2){p.line(d,1.6,-9.6,h+1.4,10,h+1.4);p.line(d,1.3,1,h+1,1,h-8);p.line(lite(c,.45),1.7,2,-51,7.6,-47)}
- if(L.tp==0)p.line(d,1.5,-3.6,-51,5.6,-49.6);
- if(L.tp==1){p.shape(lite(c,.35),'M',-3.4,-53.4,6.4,-51.6,8.4,-45.6,1.6,-48);p.line(d,1.2,8.6,-44,9.4,-21)}
- if(L.tp==3){p.shape(d,'M',2,-52.6,'Q',-6,-57,-12,-50,'Q',-14,-43.4,-7.6,-42,'Q',2,-42.6,6.6,-47.4);p.shape(d,'M',10,-22,2.4,-22,3.6,-30.6,10,-30.6);p.line('#ffffff',1.1,6.6,-46,7.4,-39)}
- if(hr==6){for(let i=0;i<6;i++)p.dot(i%2?li:H,-10.6-i*.5,-51+i*4.3,4-i*.32,3);p.dot('#ff6f91',-13.4,-26.8,2.4,1.7);p.shape(H,'M',-15.6,-25.8,-11.4,-25.8,-13.8,-20.8)}
+function pSideHead(x,L,K){const p=pen(x,K),H=L.hc,hr=hairOf(L),f=L.g=='f',capped=L.ht!=4,li=lite(H,.16),sh=tint(H,.25);
  // head
  p.dot(L.sk,.4,-60,10.8,11);p.dot(L.sk,11.2,-56.4,2.7,2.1,.25);
  x.save();if(capped){x.beginPath();x.rect(-40,L.ht==0?-65:-64.5,80,80);x.clip()}
@@ -1333,6 +1327,26 @@ function pSide(x,L,K,hx,hy){const p=pen(x,K),H=L.hc,hr=hairOf(L),f=L.g=='f',capp
  if(hr==3&&!capped)p.dot('#ffffff66',-3,-68.6,3.2,1.6,-.4);
  // hat
  if(L.ht==1){const k=L.kc,e=tint(k,.22);p.shape(e,'M',8,-65.6,'Q',17,-66,22,-61.6,'Q',21,-59.4,17,-60.2,'Q',12,-61.6,7,-61.4);p.shape(k,'M',-12.4,-62.6,'Q',-13,-77.4,0,-77.4,'Q',12.6,-77.4,12,-63.4);p.line(e,1,0,-77,-1,-64);p.line(e,1,6,-75.4,7,-65);p.line(e,1,-6.4,-75,-8,-64);p.dot(e,0,-77.6,1.7,1.1)}else pHat(x,L,0,K);
+}
+// the same angler from the side, looking to the right; hx,hy is the hand on the rod
+function pSide(x,L,K,hx,hy){const p=pen(x,K),H=L.hc,hr=hairOf(L),f=L.g=='f',capped=L.ht!=4,li=lite(H,.16),sh=tint(H,.25),c=L.tc,d=tint(c,.2),far=tint(c,.26),b=L.bc,bd=tint(b,.24);
+ // far leg and arm first, a little darker
+ for(const e of[1,0]){const X=e?3.6:-3,q=e?h=>tint(h,.2):h=>h;
+  if(L.bt==0){p.dot(q('#2b2f36'),X+2.4,-2.6,6,2.9);p.line(q(b),8.6,X,-24,X,-7)}
+  else{p.line(q(L.sk),6,X,-20,X,-5);p.dot(q('#5b4032'),X+2.4,-2.4,6,2.7);p.dot(q(L.sk),X+3.4,-3.8,3.6,1.6);if(L.bt==1)p.line(q(b),9.8,X,-24,X+.2,-15)}}
+ if(L.bt==2){p.shape(b,'M',-9.6,-25,9.8,-25,'Q',11.6,-14,10.6,-6,'L',-10.4,-6,'Q',-11.4,-14,-9.6,-25);for(const y of[-11,-16])p.line(lite(b,.42),1.1,-10.6,y,10.8,y);p.line(lite(b,.42),1,-4,-23,-4.6,-6.6);p.line(bd,2.2,5,-24,6.6,-7);p.line(bd,2.2,-10,-7,10.4,-7)}
+ if(L.bt==3){p.shape(b,'M',-9,-25,9,-25,'Q',10.6,-17,14.6,-10,'Q',0,-5.4,-15,-10,'Q',-10.6,-17,-9,-25);for(const X of[-5,1,6.4])p.line(bd,1.2,X*.8,-20,X*1.5,-8.4)}
+ pArm(x,{...L,tc:far,sk:tint(L.sk,.2)},K,4,-45,hx-1.5,hy+4,(4+hx)/2+1,-33);
+ if(hr==2)p.shape(H,'M',-10,-64,'L',-14.4,-46.5,'Q',-8,-40.5,-1,-45,'L',2,-60);
+ if(hr==4)p.shape(H,'M',-10,-64,'L',-15.6,-34,'Q',-9,-29.6,-3.4,-34,'L',2,-60);
+ // body
+ const h=L.tp==2?-10.5:-20,w=f?-31:-33;p.dot(L.sk,.6,-49,4.8,5);p.shape(c,'M',-10.4,h,'Q',f?-7.6:-9.6,w,-9.4,-44,'Q',-6,-52.6,1,-52,'Q',8.4,-51.4,9.2,-43,'Q',f?11.4:10.4,-36,f?8.6:10,w+3,'L',10.8,h);
+ if(L.tp==2){p.line(d,1.6,-9.6,h+1.4,10,h+1.4);p.line(d,1.3,1,h+1,1,h-8);p.line(lite(c,.45),1.7,2,-51,7.6,-47)}
+ if(L.tp==0)p.line(d,1.5,-3.6,-51,5.6,-49.6);
+ if(L.tp==1){p.shape(lite(c,.35),'M',-3.4,-53.4,6.4,-51.6,8.4,-45.6,1.6,-48);p.line(d,1.2,8.6,-44,9.4,-21)}
+ if(L.tp==3){p.shape(d,'M',2,-52.6,'Q',-6,-57,-12,-50,'Q',-14,-43.4,-7.6,-42,'Q',2,-42.6,6.6,-47.4);p.shape(d,'M',10,-22,2.4,-22,3.6,-30.6,10,-30.6);p.line('#ffffff',1.1,6.6,-46,7.4,-39)}
+ if(hr==6){for(let i=0;i<6;i++)p.dot(i%2?li:H,-10.6-i*.5,-51+i*4.3,4-i*.32,3);p.dot('#ff6f91',-13.4,-26.8,2.4,1.7);p.shape(H,'M',-15.6,-25.8,-11.4,-25.8,-13.8,-20.8)}
+ pSideHead(x,L,K);
  pArm(x,L,K,-1,-45,hx,hy,(hx-1)/2+1,-35);
 }
 /* A look travels as 37 letters: m or f, six choices, five colours. The same text is saved with the account. */
@@ -1391,6 +1405,58 @@ function octoFace(v,key,px,fy,q,c,t,wy){
  if(k>0&&t>OCTO.spit)for(let i=0;i<4;i++){const u=(t*1.3+i*.27)%1;g.fillStyle=`rgba(14,20,46,${k*(1-u)})`;dot([-11,-4,6,12][i],-26+u*24,1.9,2.6)}
  g.restore();
  const n=t<.34?1:gone>=1?3:2,K2=key+'o';if(spot.get(K2)!=n){spot.set(K2,n);if(n!=2)for(let i=0;i<14;i++)drops.push({x:px+sd*(n==1?70:88)*q+rnd(-12,12)*q,y:wy,vx:rnd(-90,90)*q,vy:rnd(-280,-110)*q,t:0,s:q})}
+}
+/* Coming back after a shark or crocodile: up beside the dock for air, over the edge, on hands and knees to his place, then bent
+ double until his hat comes flying back. It happens in the last
+ seconds of the stop; t runs from its start. Seen from the front on our own dock, from the side
+ on the left and right ones, and from behind on the far one, since he always comes from the water. */
+const BACK={up:1.05,there:2.15,rise:2.4,hat:3,turn:3.3,len:3.6};
+// worn out: heavy eyelids, tongue out
+function tired(x,L,K,t){const p=pen(x,K),b=Math.max(0,Math.sin(t*11));for(const e of[-4.4,4.4]){p.dot('#ffffff',e,-56.6,3.4,3.4);p.dot('#1c2530',e,-55.6,1.6,1.7);x.save();x.beginPath();x.rect(e-4.4,-61.4,8.8,4.6);x.clip();p.dot(tint(L.sk,.1),e,-56.8,3.9,3.9);x.restore();p.line('#1c2530',1,e-3.4,-56.8,e+3.4,-56.8)}
+ p.dot('#5a2a1c',0,-50.4,3.2,2.2+b*1.1);p.dot('#ff7d8e',.4,-48.6+b,1.9,1.9)}
+// on hands and knees: towards us, away from us, or to the right
+function pCrawl(x,L,K,t,view,go){const p=pen(x,K),s=Math.sin(t*10)*go,b=L.bc,leg=L.bt==1||L.bt==3?L.sk:b,far=h=>tint(h,.2),pant=Math.sin(t*11)*.8,H=L.hc,hr=hairOf(L),shoe=L.bt==0?'#2b2f36':'#5b4032',B={...L,ht:4};
+ if(view=='f'){for(const e of[-1,1]){p.line(leg,7,e*6,-46,e*8,-54);p.dot(shoe,e*8.4,-56+e*s*1.5,3.4,2.6)}p.dot(b,0,-46,10.5,7.5);for(const e of[-1,1])p.line(leg,8.6,e*8,-24,e*10.5,-9+e*s*3);
+  p.shape(L.tc,'M',-14.5,-13,'Q',-18,-25,-10,-44+pant,'Q',0,-50+pant,10,-44+pant,'Q',18,-25,14.5,-13);p.line(tint(L.tc,.16),1.4,0,-44,0,-33);for(const e of[-1,1])pArm(x,L,K,e*13,-21,e*16,-1.5+e*s*4,e*20,-13);
+  x.save();x.translate(s*1.2,42+pant);x.save();x.beginPath();x.rect(-30,-90,60,42);x.clip();pMane(x,B,1,K);x.restore();if(hr==2||hr==4)for(const e of[-1,1])p.line(H,5,e*11.4,-60,e*12.4,-49,e*(11.4+s*.8),hr==4?-41:-45);pHead(x,B,1,K,0,1);tired(x,L,K,t);x.restore()}
+ else if(view=='b'){for(const e of[-1,1])pArm(x,L,K,e*11,-31,e*16,-39-e*s*4,e*19,-32);x.save();x.translate(s*1.2,14+pant);pHead(x,B,0,K);x.restore();
+  p.shape(L.tc,'M',-13,-12,'Q',-15,-40+pant,0,-41+pant,'Q',15,-40+pant,13,-12);if(hr==4||hr==6)p.shape(H,'M',hr==4?-10:-3.4,-42,hr==4?10:3.4,-42,hr==4?8:2.4,-20,hr==4?-8:-2.4,-20);
+  p.dot(b,0,-15,13,9.5);for(const e of[-1,1]){p.line(leg,8.4,e*7,-12,e*9,-4+e*s*2.6);p.dot(shoe,e*9.4,-1+e*s*2.6,4.6,3.4)}}
+ else{for(const e of[1,0]){const q=e?far:h=>h,w=e?-s:s;
+   if(!e){p.dot(b,-14,-20,9.6,9);p.line(L.tc,17.5,-9,-21.5+pant*.5,8,-24+pant);if(hr==4)p.shape(H,'M',12,-38,24,-36,21,-9,12,-8);if(hr==6)p.line(H,5.4,14,-34,13,-9)}
+   p.line(q(leg),8,-14,-17,-10+w*5,-4.6);p.line(q(leg),7,-10+w*5,-4.6,-24+w*5,-3.4);p.dot(q(shoe),-26.5+w*5,-3.6,3.2,4.6);
+   if(e)pArm(x,{...L,tc:far(L.tc),sk:far(L.sk)},K,8,-22,14+w*7,-2,10+w*2,-11)}
+  x.save();x.translate(21,33+pant);x.rotate(.05);pSideHead(x,B,K);x.save();x.beginPath();x.rect(2,-63,9,5.4);x.clip();p.dot(tint(L.sk,.1),6.4,-58,3.2,3.9);x.restore();p.line('#1c2530',1,3.4,-57.6,9.4,-57.6);p.dot('#5a2a1c',8.6,-49.8,2.4,1.9);p.dot('#ff7d8e',9.8,-48.4,1.8,1.5);x.restore();pArm(x,L,K,8,-23,14+s*7,-2,9+s*2,-11)}
+}
+const eaten=s=>!!s&&!!s.out&&s.k!='octo',climb=()=>mode=='out'&&eaten(outK)&&outT<=BACK.len?Math.max(.001,BACK.len-outT):0; // how far along the climb is, 0 before it starts
+function crawlBack(v,key,px,fy,q,t,wy){
+ const cl=u=>clamp(u,0,1),ez=u=>u*u*(3-2*u),L=v.L,k=v.k,inw=k==1?-1:1,sideDock=k%2,sd=px>W/2+1?-1:1,yw=((k?wy:party?H-116:H*.87)-fy)/q,dry=cl((t-2.6)/1),K=h=>dry>=1?h:tint(h[0]=='#'?h.slice(0,7):h,.2*(1-dry)),B={...L,ht:4},view=sideDock?'s':k==2?'b':'f';
+ // where he surfaces: feet, the waterline that hides the rest, and the edge his hands find
+ const E=sideDock?{x:inw*60,foot:30,line:-6,hx:inw*40,hy:-10}:k==2?{x:0,foot:66,line:42,hx:0,hy:12}:{x:0,foot:yw+31,line:yw,hx:0,hy:yw+4};
+ g.save();g.translate(px,fy);g.scale(q,q);g.lineCap='round';
+ g.strokeStyle='#5d3216';g.lineWidth=3.4;g.beginPath();g.moveTo(-34*(sideDock?-inw:sd),3);g.lineTo(38*(sideDock?-inw:sd),-1);g.stroke(); // his rod, still where it fell
+ if(t<BACK.up){const r=ez(cl(t/.3)),bob=Math.sin(t*9)*1.2,Y1=E.foot+(1-r)*46+bob-ez(cl((t-.75)/.3))*12,pull=cl((t-.22)/.2);
+  g.save();g.beginPath();g.rect(-W,-H*2,W*2,H*2+E.line);g.clip();g.translate(E.x,Y1);
+  if(sideDock){g.scale(-inw,1);pSide(g,B,K,14,-40)}else{const f=k!=2;pMane(g,B,f,K);pTop(g,L,f,K);pHead(g,B,f,K,0,1);if(f)tired(g,L,K,t)}g.restore();
+  g.strokeStyle='#d9f7f4';g.lineWidth=1.8;g.globalAlpha*=.75;for(let i=0;i<2;i++){const u=(t*1.1+i*.5)%1;g.beginPath();g.ellipse(E.x,E.line,14+u*20,2.6+u*3.4,0,k==0?Math.PI:0,k==0?Math.PI*2:7);g.stroke()}g.globalAlpha=1;
+  if(!sideDock&&pull>0)for(const e of[-1,1])pArm(g,L,K,e*11,Math.min(Y1-46,k?1e3:E.line-3),e*(17-2*pull),lerp(Y1-40,E.hy,pull),e*19,lerp(Y1-44,E.hy-(k?-8:7),pull));
+  // a mouthful of pond
+  if(k!=2){const u=(t-.45)/.45;if(u>0&&u<1){g.fillStyle='#c9f3ff';for(let i=0;i<9;i++){const w=u*1.5-i*.06,dir=sideDock?-inw:sd;if(w>0&&w<1){g.beginPath();g.arc(E.x+dir*(6+w*26),Y1-50-Math.sin(w*2.6)*11+w*13,2.5-i*.17,0,7);g.fill()}}}}}
+ else if(t<BACK.rise){const u=ez(cl((t-BACK.up)/(BACK.there-BACK.up))),X1=sideDock?lerp(inw*48,0,u):0,Y1=lerp(sideDock?2:k==2?34:yw+20,sideDock||!k?0:4,u),moving=t<BACK.there?1:0;
+  g.fillStyle='#063f4555';g.beginPath();g.ellipse(X1,Y1-(k==2?6:0),sideDock?30:21,5,0,0,7);if(u>.25)g.fill();
+  g.fillStyle='#0a4b5a55';for(let i=0;i<6;i++){const a=i/6;if(a<u){g.beginPath();g.ellipse(sideDock?lerp(inw*36,0,a):(i%2?9:-9),sideDock?1:lerp(k==2?12:yw+12,0,a),6,2.4,0,0,7);g.fill()}} // the trail he leaves
+  g.save();g.translate(X1,Y1);if(sideDock)g.scale(-inw,1);pCrawl(g,L,K,t,view,moving);g.restore()}
+ else{ // up, hands on knees, then upright and round to the water
+  const a=ez(cl((t-BACK.rise)/.3)),up=ez(cl((t-BACK.hat-.02)/.24)),T0=cl((t-BACK.turn)/(BACK.len-BACK.turn)),V=k==2?turning({k:0},T0):turning(v,1-T0),f=V.front?1:0,h=lerp(.62,.86,a)+up*.14+Math.sin(t*11)*.012*(1-up),drop=(1-up)*11,hatOn=t>=BACK.hat,Lh=hatOn?L:B;
+  g.fillStyle='#0a4b5a44';g.beginPath();g.ellipse(0,1,30,6,0,0,7);g.fill();g.save();g.scale(V.wide,h);
+  if(V.side){g.scale(sideDock?inw:sd,1);pSide(g,Lh,K,16,-33)}
+  else{g.save();g.translate(0,drop);pMane(g,Lh,f,K);g.restore();pLegs(g,L,f,K,[0,0],(1-up)*3);pTop(g,L,f,K);for(const e of[-1,1])pArm(g,L,K,e*11,-46,lerp(e*8.4,e*17,up),lerp(-19,-30,up),lerp(e*21,e*15,up),-33);g.save();g.translate(0,drop);pHead(g,Lh,f,K,0,1);if(f)tired(g,L,K,t);if(hatOn)pHat(g,L,f,K);g.restore()}
+  g.restore();
+  if(!hatOn&&t>BACK.hat-.55){const u=(t-BACK.hat+.55)/.55,x0=sideDock?inw*90:sd*70,y0=sideDock?0:k==2?46:yw-6;g.save();g.translate(lerp(x0,0,u),lerp(y0,-65*h+drop*h,u)-Math.sin(u*3.14)*52);g.rotate((1-u)*7*(sideDock?inw:sd));g.translate(0,65);pHat(g,L,k!=2,K);g.restore()}}
+ // water running off him
+ if(t>BACK.up*.5&&dry<1){g.fillStyle='#bdeeff';const cx=t<BACK.up?E.x:t<BACK.rise&&sideDock?lerp(inw*48,0,ez(cl((t-BACK.up)/(BACK.there-BACK.up)))):0,top=t<BACK.up?E.foot-50:t<BACK.rise?-26:-52;for(let i=0;i<7;i++){const u=(t*1.7+i*.37)%1;g.globalAlpha=(1-u)*(1-dry);g.beginPath();g.ellipse(cx+[-13,-8,-3,4,9,13,1][i],top+(t<BACK.rise?lerp(k==2?20:yw+20,0,ez(cl((t-BACK.up)/(BACK.there-BACK.up))))*(t<BACK.up||sideDock?0:1):0)+u*26,1.5,2.3,0,0,7);g.fill()}g.globalAlpha=1}
+ g.restore();
+ const n=t<.1?1:t>=BACK.hat-.55?3:2,K2=key+'b';if(spot.get(K2)!=n){spot.set(K2,n);if(n!=2)for(let i=0;i<(n==1?18:9);i++)drops.push({x:px+(n==1?E.x:sideDock?inw*90:sd*70)*q+rnd(-14,14)*q,y:fy+(n==1?E.line:sideDock?0:k==2?46:yw)*q,vx:rnd(-100,100)*q,vy:rnd(-290,-110)*q,t:0,s:1.05*q})}
 }
 /* Landing a whale, six seconds: he hoists it overhead and shows off, his knees go, it flattens him, he taps the boards,
  heaves it back in, springs up and wipes his brow. */
@@ -1487,7 +1553,7 @@ function thief(b,q,q0,dim){
  if(got){g.save();g.translate(L*.57,L*.05);g.rotate(1.25+Math.sin(t*24)*.2);sprite(g,b.sp,onLine(b.sp,q,q0),T*1.6);g.restore()}
  kingfisher(g,L,wing,got);g.restore();g.globalAlpha=dim}
 function anglers(){
- const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,cx:cast?cast.x:null,ci:caught?SP.indexOf(caught.sp):-1,crab:bite&&twitch(bite.f.sp),sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null});
+ const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,cx:cast?cast.x:null,ci:caught?SP.indexOf(caught.sp):-1,crab:bite&&twitch(bite.f.sp),sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null,bk:climb()});
  for(const v of all){v.k=side(v.seat);const [sx,sz]=asSeen(v.seat,shared()?seatX(v.seat):0,0);v.sx=sx;v.sz=sz}
  const rank=v=>v.k==2?0:v.k?1+(1-v.sz):v.me?9:8;all.sort((a,b)=>rank(a)-rank(b));
  for(const v of all){
@@ -1502,8 +1568,10 @@ function anglers(){
   else{hx=px+inw*15*q;hy=fy-38*q;tx=px+inw*(back2?10:64)*q;ty=fy-(back2?110:70)*q+jit*.5}
   const rod=v.me?rodMe:v.rod||(v.rod=newRod()),pr=rod.gn>=0||rod.br||rod.fx<.45,cut=pr?rodLeft(rod):1,sh=rod.br&&m=='fly',wy0=k0==0?Y(party?.02:.0):k0==2?Y(1)+44*q:fy+4;
   const th=v.me?m=='snatch'?bird:null:v.bird;
-  const eat=m=='out'&&v.ou&&!!v.ou[0].out&&v.ou[0].k!='octo',gone=eat&&v.tm>.5;
+  const eat=m=='out'&&v.ou&&!!v.ou[0].out&&v.ou[0].k!='octo',gone=eat&&v.tm>.5,back=eat&&v.bk>0;if(!back)spot.delete(key+'b');
+  if(back)crawlBack(v,key,px,fy,q,Math.min(v.bk,BACK.len-.001),k0==0?Y(party?.02:.0):k0==2?Y(1)+44*q:fy+4);
   if(m=='out'&&v.ou&&!eat)(v.ou[0].joy?whaleJoy:octoFace)(v,key,px,fy,q,c,v.me?(v.ou[0].out||v.ou[0].joy)-outT:v.tm,k0==0?Y(party?.02:.0):k0==2?Y(1)+44*q:fy+4);
+  else if(gone&&!back&&v.tm>.7){g.strokeStyle='#5d3216';g.lineWidth=3.4*q;g.lineCap='round';const e=k0%2?-inw:px>W/2+1?-1:1;g.beginPath();g.moveTo(px-34*e*q,fy+3*q);g.lineTo(px+38*e*q,fy-q);g.stroke()}
   else if(!gone){const wet=inked(key),K=h=>inkMix(h,wet);spot.delete(key+'o');spot.delete(key+'w');
   g.fillStyle='#063f4555';g.beginPath();g.ellipse(px,fy,24*q,5*q,0,0,7);g.fill();
   g.save();g.translate(px,fy);g.scale(q,q);if(k0%2){g.scale(inw,1);pSide(g,lk,K,inw*(hx-px)/q,(hy-fy)/q)}else{pMane(g,lk,k0,K);pLegs(g,lk,k0,K);pTop(g,lk,k0,K);pArm(g,lk,K,-11,-46,-17,-30);if(k0)pArm(g,lk,K,11,-46,(hx-px)/q,(hy-fy)/q);pHead(g,lk,k0,K,0);pHat(g,lk,k0,K);if(!k0)pArm(g,lk,K,11,-46,(hx-px)/q,(hy-fy)/q);}g.restore();
@@ -1526,7 +1594,7 @@ function anglers(){
   }
   }
   if(th&&th.at)thief(th,q,q0,dim);
-  if(eat&&v.tm<1.5){const t=v.tm,sz=150*q,wy=k0==0?Y(party?.02:.0):k0==2?Y(1)+44*q:fy+4,k=t<.5?t/.5:t<.72?1:1+(t-.72)/.78,sd=k0==1?1:k0==3?-1:px>W/2?-1:1,
+  if(eat&&!back&&v.tm<1.5){const t=v.tm,sz=150*q,wy=k0==0?Y(party?.02:.0):k0==2?Y(1)+44*q:fy+4,k=t<.5?t/.5:t<.72?1:1+(t-.72)/.78,sd=k0==1?1:k0==3?-1:px>W/2?-1:1,
     ax=k<=1?lerp(px-sd*95*q,px-sd*22*q,k):lerp(px-sd*22*q,px-sd*120*q,k-1),
     ay=k<=1?lerp(wy+20*q,fy-44*q,k)-Math.sin(k*Math.PI)*110*q:lerp(fy-44*q,wy+30*q,k-1)-Math.sin((k-1)*Math.PI)*90*q,
     turn=k<=1?lerp(-1.1,.55,k):lerp(.55,2.2,k-1),bite1=t>.45&&t<.75?1+.12*Math.sin((t-.45)*42):1;
@@ -1593,15 +1661,21 @@ async function flush(keep){
  if(!U||busy||Date.now()<waitTill)return;seal();busy=true;
  try{for(;;){const i=Q.q.findIndex(b=>U&&b.u==U.u);if(i<0)break;const b=Q.q[i],u=U,r=await rpc('wtf_log',{p_username:u.u,p_hash:u.h,p_batch:b.b,p_world:b.w,p_catches:b.c,p_game:b.g},keep);
   if(r&&r.why=='wait'){waitTill=Date.now()+30000;break}
-  if(r&&r.why=='login'){logout();break}
+  if(r&&r.why=='login'){setTimeout(lockedOut);break}
   Q.q.splice(Q.q.indexOf(b),1);LS.s('wtf-queue',Q);if(r&&r.ok&&U==u)apply(r)}}catch{waitTill=Date.now()+8000}
  busy=false}
 function apply(r){U.st=r;gotLook(r);U.name=r.name||U.u;LS.s('wtf-user',U);ocean=r.ocean+unsent();if(world=='ocean'&&mode!='menu'){score=ocean;$('score').textContent=label(score)}who()}
 function endGame(game){if(U){if(Q.w!='pond'){seal();Q.w='pond'}seal(game);flush()}}
 async function enter(u,h){ // u and h are already checked by the caller
  const guest=Math.round(+LS.g('wtf-ocean',0))||0,r=await rpc('wtf_me',{p_username:u,p_hash:h,p_carry:guest});if(!r||!r.ok)return false;
- U={u,h,name:r.name||u,st:r};if(r.fresh&&guest>0)LS.s('wtf-ocean',0);apply(r);flush();return true}
-function logout(){flush(true);sendLook(true);myLook=null;if(mode=='menu')seaLeave();U=null;try{localStorage.removeItem('wtf-user')}catch{}ocean=Math.round(+LS.g('wtf-ocean',0))||0;who();$('stats').hidden=true;$('start').hidden=false}
+ U={u,h,name:r.name||u,st:r};$('anote').hidden=true;if(r.fresh&&guest>0)LS.s('wtf-ocean',0);apply(r);flush();return true}
+/* The saved login was refused. If Pavilion on this phone already has the new password, carry on with that; otherwise say why. */
+let shut=false;async function lockedOut(){
+ if(!U||shut)return;shut=true;const u=U.u,h=U.h,p=pav();let there=true;
+ try{if(p&&p.u==u&&p.h!=h&&await enter(u,p.h))return}catch{}finally{shut=false}
+ try{there=!!await rpc('sp_get_salt',{p_username:u})}catch{}
+ if(!U||U.u!=u||U.h!=h)return;const playing=mode!='menu';U.h='';logout(true);if(playing)$('start').hidden=true;$('anote').textContent=there?'Your password was changed. Please log in again.':'This account was deleted.';$('anote').hidden=false}
+function logout(quiet){if(quiet!==true)flush(true);if(quiet!==true)sendLook(true);myLook=null;if(mode=='menu')seaLeave();U=null;try{localStorage.removeItem('wtf-user')}catch{}ocean=Math.round(+LS.g('wtf-ocean',0))||0;who();$('stats').hidden=true;$('start').hidden=false}
 function who(){
  $('acct').hidden=!ONLINE;$('hi').textContent=U?'Hi, '+U.name:'Playing as a guest';$('me').textContent=U?'My profile':'Log in / Sign up';
  $('nick').hidden=$('nickl').hidden=!!U;if(U)$('nick').value=U.name.slice(0,10);tally()}
@@ -1668,15 +1742,31 @@ function stage(){ // both sides at once: the face friends see, and the back you 
  x.strokeStyle='#d9f7f4';x.lineCap='round';x.lineWidth=2;for(let i=0;i<9;i++){const X=((i*.377+T*.008*(1+i%3))%1.2-.1)*w,Y=h*(.42+.045*i);x.globalAlpha=.2+.16*Math.sin(T+i*2);x.beginPath();x.moveTo(X-9-i,Y);x.lineTo(X+9+i,Y);x.stroke()}x.globalAlpha=1;
  const d=h*.8;x.fillStyle='#063f45';x.fillRect(0,d-4,w,8);for(let i=0;i<9;i++){x.fillStyle=i%2?'#a96634':'#c17d45';x.fillRect(w*i/9,d,w/9+1,h)}x.fillStyle='#e6a263';x.fillRect(0,d,w,3);
  const s=Math.min(h/158,w/230);for(const [X,f] of[[.29,1],[.7,0]]){x.save();x.translate(w*X,h*.9);x.scale(s*(f?1.5:1.04),s*(f?1.5:1.04));person(x,lookNow(),f,{t:T+f});x.restore()}}
-function pTab(c){$('tabS').setAttribute('aria-pressed',!c);$('tabC').setAttribute('aria-pressed',c);$('pS').hidden=c;$('pC').hidden=!c;if(c){partUI();stage()}}
+function pTab(c){c=c===true?'C':c||'S';for(const k of'SCA'){$('tab'+k).setAttribute('aria-pressed',k==c);$('p'+k).hidden=k!=c}if(c=='C'){partUI();stage()}if(c=='A')acctUI()}
+/* my profile: the account, shared with Straight to the Pavilion */
+const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function acctUI(){for(const f of['fN','fP','fD']){$(f).reset();$(f).querySelector('.amsg').textContent=''}$('fD').hidden=true;$('dopen').hidden=false;$('nn').value=U.name;$('fP').querySelector('.vh').value=U.u;$('aun').textContent='Username: '+U.u;$('dc').placeholder=U.u}
+const form=(id,go)=>{$(id).onsubmit=async e=>{e.preventDefault();const f=$(id),m=f.querySelector('.amsg'),b=f.querySelector('[type=submit]');if(!U||b.disabled)return;b.disabled=true;m.textContent='One moment…';
+ try{m.textContent=await go()||''}catch(x){m.textContent=x.code=='PGRST202'||x.code=='404'?'This isn’t switched on yet. Try again later.':oops(x)}finally{b.disabled=false}}};
+form('fN',async()=>{const n=$('nn').value.replace(/\s+/g,' ').trim().slice(0,14);if(!n)return'Type a name first.';const r=await rpc('wtf_name',{p_username:U.u,p_hash:U.h,p_name:n});if(!r||!r.ok){if(r&&r.why=='login')lockedOut();return'That name can’t be used. Try another.'}
+ U.name=r.name;LS.s('wtf-user',U);$('nn').value=r.name;$('nn').blur();$('sh').textContent=r.name;who();return'Saved. Other players will see '+r.name+'.'});
+form('fP',async()=>{const o=$('po').value,n=$('pn').value;if(!o)return'Type your current password.';if(n.length<6)return'The new password needs at least 6 characters.';if(n!==$('pn2').value)return'The two new passwords don’t match.';
+ const was=await rpc('sp_get_salt',{p_username:U.u}),old=was?await scramble(was,o):'',salt=newSalt(),h=await scramble(salt,n);if(!was||!await rpc('sp_passwd',{p_username:U.u,p_hash:old,p_salt:salt,p_new:h}))return'Your current password is wrong.';
+ const p=pav();if(p&&p.u==U.u)try{localStorage.setItem('sp-ch',h)}catch{}U.h=h;LS.s('wtf-user',U);$('po').value=$('pn').value=$('pn2').value='';return'Password changed. Use it in Straight to the Pavilion too.'});
+$('dopen').onclick=()=>{$('dwarn').textContent=`This deletes ${U.u} for good: your points, stats and character here, and your Straight to the Pavilion stats, because both games share one account. It can’t be undone.`;$('dopen').hidden=true;$('fD').hidden=false;$('fD').scrollIntoView({block:'end'})};$('dno').onclick=()=>{$('fD').hidden=true;$('fD').reset();$('dopen').hidden=false};
+form('fD',async()=>{const u=U.u,w=$('dp').value;if(!w)return'Type your password.';if($('dc').value.trim().toLowerCase()!==u)return'Type your username exactly to confirm.';
+ const salt=await rpc('sp_get_salt',{p_username:u});if(!salt||!await rpc('sp_delete',{p_username:u,p_hash:await scramble(salt,w)}))return'Wrong password.';
+ Q={q:Q.q.filter(b=>b.u!=u),p:{},w:Q.w};LS.s('wtf-queue',Q);const p=pav();for(const k of['wtf-look','wtf-pen','wtf-pen-party',...(p&&p.u==u?['sp-cur','sp-ch']:[])])try{localStorage.removeItem(k)}catch{}
+ logout(true);$('anote').textContent='Your account has been deleted. Thanks for playing!';$('anote').hidden=false});
+$('tabA').onclick=()=>pTab('A');
 $('tabS').onclick=()=>pTab(false);$('tabC').onclick=()=>pTab(true);
 $('lucky').onclick=()=>{const r=a=>a[Math.floor(Math.random()*a.length)],o={g:r(['m','f'])};for(const k in LOOKS)o[k]=Math.floor(Math.random()*LOOKS[k].length);for(const k in PAL)o[k]=r(PAL[k]);if(Math.random()<.8)o.hc=r(PAL.hc.slice(0,4));setLook(o)};
 $('plain').onclick=()=>{myLook=null;saveLook();partUI()};
 addEventListener('pagehide',()=>sendLook(true));if(U){const l=LS.g('wtf-look',null);myLook=l&&l.u==U.u?readLook(l.k):null}
-$('me').onclick=()=>U?openStats():openAcc();$('sback').onclick=()=>{sendLook();$('stats').hidden=true;$('start').hidden=false};$('sout').onclick=logout;
+$('me').onclick=()=>U?openStats():openAcc();$('sback').onclick=()=>{sendLook();$('stats').hidden=true;$('start').hidden=false};$('sout').onclick=()=>logout();
 setInterval(flush,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush(true)});
 if(U&&U.st)ocean=U.st.ocean+unsent();who();
-if(U)rpc('wtf_me',{p_username:U.u,p_hash:U.h}).then(r=>{if(r&&r.ok&&U)apply(r);else if(r&&r.why=='login')logout()}).catch(()=>{});
+if(U)rpc('wtf_me',{p_username:U.u,p_hash:U.h}).then(r=>{if(r&&r.ok&&U)apply(r);else if(r&&r.why=='login')lockedOut()}).catch(()=>{});
 
 /* ---------- the shared Indian Ocean ----------
  One endless ocean, split into groups of up to 6 so the deck never gets crowded. Fishing starts at once; the database

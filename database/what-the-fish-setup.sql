@@ -136,6 +136,23 @@ end $$;
 revoke all on function public.wtf_look(text,text,text) from public, anon, authenticated;
 grant execute on function public.wtf_look(text,text,text) to anon;
 
+-- Change the name other players see. Only the name: the Straight to the Pavilion stats on the same account are left alone.
+create or replace function public.wtf_name(p_username text, p_hash text, p_name text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare n text := left(btrim(regexp_replace(coalesce(p_name, ''), '[[:space:][:cntrl:]]+', ' ', 'g')), 14);
+begin
+  if n = '' then
+    return jsonb_build_object('ok', false, 'why', 'bad');
+  end if;
+  update public.players set display_name = n where username = lower(p_username) and hash = p_hash;
+  if not found then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  return jsonb_build_object('ok', true, 'name', n);
+end $$;
+revoke all on function public.wtf_name(text,text,text) from public, anon, authenticated;
+grant execute on function public.wtf_name(text,text,text) to anon;
+
 -- Record a batch of catches, for example {"Hilsa": 1, "Red crab": 2}, and maybe a finished pond game.
 create or replace function public.wtf_log(p_username text, p_hash text, p_batch text, p_world text,
   p_catches jsonb, p_game jsonb default null)

@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261227105303">
+<meta name="wtf-build" content="20261227114115">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -1346,13 +1346,16 @@ const inked=key=>{const t=soot.has(key)?T-soot.get(key):9;if(t>4.9||t<0){soot.de
 /* An octopus on the face, five seconds: it leaps on, he turns to the screen and wrestles it, pulls it off, gets a face full of
  ink, and it dives back in. Drawn in units of the angler's own size, with his feet at 0,0. */
 const YANK=[.75,1.3,1.8,2.35,2.8,3.25],OCTO={off:3.7,spit:4,go:4.12,turn:4.75};
+/* Turning round, a: 0 facing away, .5 side on, 1 facing us. Three drawings, each narrowed only a little, so nobody ever looks
+ paper thin. Someone on a side dock already stands side on, so their turn starts there. */
+const turning=(v,a)=>{const u=v.k==2?1:v.k%2?.5+a/2:a,s=u>=.28&&u<.72;return{front:u>=.72,side:s,wide:s?1-Math.abs(u-.5)*.7:u<.28?1-u*.7:.8+(u-.72)*.715}};
 function octoFace(v,key,px,fy,q,c,t,wy){
- const sp=v.ou[0],far=v.k==2,sd=v.k==1?1:v.k==3?-1:px>W/2?-1:1,ez=x=>x*x*(3-2*x),seg=(a,b)=>ez(clamp((t-a)/(b-a),0,1)),line=(w,col,...a)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);a.length>4?g.quadraticCurveTo(a[2],a[3],a[4],a[5]):g.lineTo(a[2],a[3]);g.stroke()},dot=(x,y,a,b=a)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
+ const sp=v.ou[0],far=v.k==2,sd=v.k==1?-1:v.k==3?1:px>W/2?-1:1,ez=x=>x*x*(3-2*x),seg=(a,b)=>ez(clamp((t-a)/(b-a),0,1)),line=(w,col,...a)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);a.length>4?g.quadraticCurveTo(a[2],a[3],a[4],a[5]):g.lineTo(a[2],a[3]);g.stroke()},dot=(x,y,a,b=a)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()};
  let pull=0,dir=1;YANK.forEach((a,i)=>{const u=(t-a)/.5;if(u>0&&u<1){pull=u<.62?ez(u/.62):Math.max(0,1-(u-.62)/.16);dir=i%2?-1:1}});
  const on=seg(.05,.34),stuck=t>=.34&&t<OCTO.off,off=seg(OCTO.off,OCTO.off+.12),gone=clamp((t-OCTO.go)/.42,0,1);
  if(t>=OCTO.spit+.08&&t<4.95&&!soot.has(key))soot.set(key,T-(t-OCTO.spit-.08));const k=inked(key),K=h=>inkMix(h,k);
  // facing: he spins round to the screen, and back to the water at the end
- const spin=far?1:t<1?clamp((t-.12)/.26,0,1):1-clamp((t-OCTO.turn)/.25,0,1),front=spin>.5,wide=far?1:Math.max(.12,Math.abs(Math.cos(spin*Math.PI)));
+ const {front,side:sideOn,wide}=turning(v,t<1?clamp((t-.06)/.28,0,1):1-clamp((t-OCTO.turn+.05)/.3,0,1));
  const wob=stuck?Math.sin(t*17)*1.4:0,lean=pull*dir*.16+(stuck?Math.sin(t*6)*.05:0)-off*(1-gone)*.12*sd,hop=stuck?Math.abs(Math.sin(t*10))*2.4:0;
  // where the octopus is
  let ox=pull*dir*17+wob,oy=-59-pull*9,oz=66,oa=pull*dir*.3+Math.sin(t*8)*.06,st=1+pull*.32;const yw=(wy-fy)/q;
@@ -1362,7 +1365,10 @@ function octoFace(v,key,px,fy,q,c,t,wy){
  g.save();g.translate(px,fy);g.scale(q,q);g.lineCap='round';
  g.fillStyle='#063f4555';dot(0,0,24,5);line(3.4,'#5d3216',-34*sd,1.5,38*sd,-2.5); // the rod, dropped on the boards
  g.save();g.translate(0,-hop);g.rotate(lean);g.save();g.scale(wide,1);
- const Lk=v.L;pMane(g,Lk,front,K);pLegs(g,Lk,front,K,[-1,1].map(e=>stuck?Math.max(0,Math.sin(t*10+(e>0?3.14:0)))*7-hop:0),stuck?1.5:0);pTop(g,Lk,front,K);pHead(g,Lk,front,K,0,1);
+ // his hat: pushed up as it lands on him, tossed as it comes off, and on his own head the rest of the time
+ const Lk=v.L,h0=sideOn?0:clamp((t-.262)/.078,0,1),h1=t>=OCTO.off?clamp((t-OCTO.off)/.3,0,1):1,loose=!stuck&&(t<.34&&h0>0||h1<1),Lh=stuck||loose?{...Lk,ht:4}:Lk;
+ if(sideOn){g.scale(sd,1);pSide(g,loose?Lh:Lk,K,16,-33)}else{pMane(g,Lh,front,K);pLegs(g,Lk,front,K,[-1,1].map(e=>stuck?Math.max(0,Math.sin(t*10+(e>0?3.14:0)))*7-hop:0),stuck?1.5:0);pTop(g,Lk,front,K);pHead(g,Lh,front,K,0,1)}
+ const strain=()=>{for(const e of[-1,1])line(1.8,'#06384f',e*7.4,-59.4,e*2.8,-57),line(1.8,'#06384f',e*2.8,-57,e*7.4,-54.6);g.fillStyle='#fff';g.beginPath();g.rect(-4,-52,8,3.6);g.fill();line(.9,'#06384f',-4,-50.2,4,-50.2);for(const X of[-1.4,1.4])line(.7,'#06384f',X,-52,X,-48.4)};if(front&&stuck)strain(); // eyes screwed shut, teeth gritted
  if(front&&!stuck){const shut=k>0&&(t*2.6%1)<.16;g.fillStyle='#fff';for(const e of[-4.4,4.4])if(shut)g.fillRect(e-3,-56.6,6,1.5);else dot(e,-56,3.5,k?4:3.5);if(!shut){g.fillStyle='#06384f';for(const e of[-4.4,4.4])dot(e+(k?0:sd*1.2),-55.8,1.6)}
   if(!k){g.fillStyle='#5a2a1c';dot(0,-50.6,1.9,2.3)}}
  if(k>.05){g.fillStyle=`rgba(150,175,235,${.55*k})`;dot(-8,-44,1.6,3.4);dot(-9,-35,1.1,1.8);dot(8,-27,1.2,2)}
@@ -1371,12 +1377,15 @@ function octoFace(v,key,px,fy,q,c,t,wy){
  const octo=()=>{g.save();g.translate(ox,oy);g.rotate(oa);g.scale(1/Math.sqrt(st),st);beast(g,sp,oz,T*(stuck?2.2:1));g.restore()};
  const arm=(e,x,y)=>{const X=e*11*wide,Y=-46;pArm(g,Lk,K,X,Y,x,y,(X+x)/2+e*7,(Y+y)/2+7)};
  if(stuck){ // its arms stay wrapped round him while the body stretches away
-  octo();for(const [e,y,w] of[[-1,-50,5],[1,-52,5],[-1,-43,4.2],[1,-41,4.2]]){const a=Math.sin(t*9+y)*3;line(w,sp.f,ox*.8+e*9,oy+8,e*(23+a),y-4,e*4,y+5+a*.4);line(w-1.6,sp.c,ox*.8+e*9,oy+8,e*(23+a),y-4,e*4,y+5+a*.4)}
-  hat(ox*1.15+Math.sin(t*13)*1.5,oy-19*st,oa*1.2);arm(-1,ox-16,oy+2-pull*3);arm(1,ox+16,oy+2-pull*3);
+  octo();if(pull>.1){const x1=ox-dir*lerp(20,11,pull);g.save();g.beginPath();g.rect(dir>0?-30:x1,-84,dir>0?x1+30:30-x1,40);g.clip();pHead(g,Lh,1,K,0,1);strain();g.restore()} // the side he has pulled free
+  for(const [e,y0,w] of[[-1,-50,5],[1,-52,5],[-1,-43,4.2],[1,-41,4.2]]){const y=y0+(e==dir?0:8*pull),a=Math.sin(t*9+y)*3;line(w,sp.f,ox*.8+e*9,oy+8,e*(23+a),y-4,e*4,y+5+a*.4);line(w-1.6,sp.c,ox*.8+e*9,oy+8,e*(23+a),y-4,e*4,y+5+a*.4)}
+  hat(ox*1.15+Math.sin(t*13)*1.5,oy-19*st,oa*1.2);for(const e of[-1,1]){const low=e==dir?0:pull;arm(e,ox+e*lerp(16,5,low),oy+lerp(2,23,low)-pull*3)} // the hand on the bare side drops, so his face shows
+ 
   if(pull>.5)for(let i=0;i<3;i++){const a=-1.57+dir*(.7+i*.35);line(2.2,'#fff',ox+Math.cos(a)*34,oy+Math.sin(a)*34,ox+Math.cos(a)*41,oy+Math.sin(a)*41)}
- }else{hat(0,-65,t>=OCTO.off&&t<OCTO.go?-sd*.12:0);const hold=t>=OCTO.off&&!gone;if(hold){arm(-sd,-sd*16,-30);arm(sd,ox-sd*12,oy+6)}else{const up=k&&t<OCTO.turn?3*Math.sin(t*5):0;arm(-1,-18*wide,-29+up);arm(1,18*wide,-29+up)}}
+ }else if(!sideOn){if(!loose)hat(0,-65,t>=OCTO.off&&t<OCTO.go?-sd*.12:0);const hold=t>=OCTO.off&&!gone;if(hold){arm(-sd,-sd*16,-30);arm(sd,ox-sd*12,oy+6)}else{const up=k&&t<OCTO.turn?3*Math.sin(t*5):0;arm(-1,-18*wide,-29+up);arm(1,18*wide,-29+up)}}
  g.restore();
  if(!stuck&&gone<1&&t>.05){g.save();if(!far&&(t<.34&&on<.2||gone>.75)){g.beginPath();g.rect(-W,-H*2,W*2,H*2+yw+(v.k?0:10));g.clip()}octo();g.restore()}
+ if(loose){g.save();g.translate(0,-hop);g.rotate(lean);if(t<1)hat(ox*h0*.4,lerp(-65,-78,h0),0);else hat(Math.sin(h1*3.14)*-sd*9,lerp(-78,-65,h1)-Math.sin(h1*3.14)*20,-sd*(.12*h1+Math.sin(h1*3.14)*.5));g.restore()}
  const j=(t-OCTO.spit)/.3;if(j>0&&j<1.7){g.fillStyle='#0e142e';for(let i=0;i<12;i++){const u=j*1.5-i*.055;if(u>0&&u<1)dot(lerp(sd*30,0,u),-64+Math.sin(i*2.4)*4*u-Math.sin(u*3.1)*4,3.4+i%3)}
   if(j>.45)for(let i=0;i<13;i++){const u=j-.45,a=i*.51+.2;dot(Math.cos(a)*(8+u*46),-56+Math.sin(a)*(7+u*36)+u*u*34,Math.max(0,3.4-u*2.4)*(i%2?1:.7))}}
  if(k>0&&t>OCTO.spit)for(let i=0;i<4;i++){const u=(t*1.3+i*.27)%1;g.fillStyle=`rgba(14,20,46,${k*(1-u)})`;dot([-11,-4,6,12][i],-26+u*24,1.9,2.6)}
@@ -1387,9 +1396,9 @@ function octoFace(v,key,px,fy,q,c,t,wy){
  heaves it back in, springs up and wipes his brow. */
 const JOY={up:.95,tire:2.2,drop:2.8,hit:3,heave:4.15,back:4.7,stand:4.75,wipe:4.95,turn:5.75,len:6};
 function whaleJoy(v,key,px,fy,q,c,t,wy){
- const Lk=v.L,sp=v.ou[0],far=v.k==2,sd=v.k==1?1:v.k==3?-1:px>W/2?-1:1,L=v.me||!party?215:165,cl=x=>clamp(x,0,1),ez=x=>x*x*(3-2*x),seg=(a,b)=>ez(cl((t-a)/(b-a))),k=inked(key),K=h=>inkMix(h,k),yw=(wy-fy)/q,
+ const Lk=v.L,sp=v.ou[0],far=v.k==2,sd=v.k==1?-1:v.k==3?1:px>W/2?-1:1,L=v.me||!party?215:165,cl=x=>clamp(x,0,1),ez=x=>x*x*(3-2*x),seg=(a,b)=>ez(cl((t-a)/(b-a))),k=inked(key),K=h=>inkMix(h,k),yw=(wy-fy)/q,
   line=(w,col,...a)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);a.length>4?g.quadraticCurveTo(a[2],a[3],a[4],a[5]):g.lineTo(a[2],a[3]);g.stroke()},dot=(x,y,a,b=a)=>{g.beginPath();g.ellipse(x,y,Math.max(0,a),Math.max(0,b),0,0,7);g.fill()};
- const tire=seg(JOY.tire,JOY.drop),fall=cl((t-JOY.drop)/(JOY.hit-JOY.drop)),glee=t>JOY.up&&t<JOY.tire?Math.abs(Math.sin((t-JOY.up)*7)):0,flat=t>=JOY.hit&&t<JOY.heave+.1,spin=far?1:t<1?cl((t-.1)/.25):1-cl((t-JOY.turn)/.24),front=spin>.5,wide=far?1:Math.max(.12,Math.abs(Math.cos(spin*Math.PI)));
+ const tire=seg(JOY.tire,JOY.drop),fall=cl((t-JOY.drop)/(JOY.hit-JOY.drop)),glee=t>JOY.up&&t<JOY.tire?Math.abs(Math.sin((t-JOY.up)*7)):0,flat=t>=JOY.hit&&t<JOY.heave+.1,{front,side:sideOn,wide}=turning(v,t<1?cl((t-.06)/.3):1-cl((t-JOY.turn+.06)/.3));
  // the whale
  const holdY=-84-L*.15-glee*7+tire*13,lie=-L*.17;let X0=0,Y0=holdY,a0=Math.sin(t*3.4)*.07+tire*Math.sin(t*13)*.1,sx=1,sy=1,wet=0;
  if(t<JOY.up){const u=cl((t-.08)/(JOY.up-.08));X0=lerp(sd*74,0,ez(u));Y0=lerp(yw+L*.22,holdY,u)-Math.sin(u*3.1416)*70;a0=(1-u)*sd*1.5;wet=u<.3}
@@ -1407,12 +1416,12 @@ function whaleJoy(v,key,px,fy,q,c,t,wy){
  const shakeX=tire&&t<JOY.hit?Math.sin(t*55)*1.5:0;
  const man=()=>{g.save();g.translate(shakeX,0);g.scale(wid*wide,hgt);
   // while his hat is off, all of his hair shows
-  const Lh=t>JOY.drop&&t<JOY.heave+.42?{...Lk,ht:4}:Lk;pMane(g,Lh,front,K);pLegs(g,Lk,front,K,[-1,1].map(e=>glee*(Math.sin((t-JOY.up)*7)*e>0?6:0)),tire*7*(t<JOY.hit?1:1-spring));pTop(g,Lk,front,K);pHead(g,Lh,front,K,0,1);
+  const Lh=t>JOY.drop&&t<JOY.heave+.42?{...Lk,ht:4}:Lk;if(sideOn){g.scale(sd,1);pSide(g,Lh,K,16,-33)}else{pMane(g,Lh,front,K);pLegs(g,Lk,front,K,[-1,1].map(e=>glee*(Math.sin((t-JOY.up)*7)*e>0?6:0)),tire*7*(t<JOY.hit?1:1-spring));pTop(g,Lk,front,K);pHead(g,Lh,front,K,0,1)}
   if(front){const dizzy=t>JOY.hit&&t<JOY.wipe+.05,joy=t>JOY.up-.2&&t<JOY.tire,dk='#06384f';
    for(const e of[-4.4,4.4]){if(dizzy){line(1.5,k>.4?'#fff':dk,e-2.2,-58.2,e+2.2,-53.8);line(1.5,k>.4?'#fff':dk,e+2.2,-58.2,e-2.2,-53.8)}else if(joy||t>JOY.wipe+.15)line(1.7,k>.4?'#fff':dk,e-2.6,-55,e,-58.6,e+2.6,-55);else{g.fillStyle='#fff';dot(e,-56,3.5,tire?4:3.5);g.fillStyle=dk;dot(e,-56-(tire?1.6:0),1.6)}}
    if(joy){g.fillStyle='#5a2a1c';g.beginPath();g.moveTo(-4.4,-52.6);g.quadraticCurveTo(0,-45.5,4.4,-52.6);g.closePath();g.fill()}else if(tire&&t<JOY.hit){g.fillStyle='#fff';g.fillRect(-4,-52.5,8,3);line(.8,dk,-4,-51,4,-51)}else{g.fillStyle='#5a2a1c';dot(0,-50.8,t>JOY.wipe+.35?1.8:2.2,t>JOY.wipe+.35?1.8:1.2)}}
   g.restore()};
- const arm=(e,x,y,bow=7)=>{const X=(e*11*wide)*wid+shakeX,Y=-46*hgt;pArm(g,Lk,K,X,Y,x,y,(X+x)/2+e*bow,(Y+y)/2)};
+ const arm=(e,x,y,bow=7)=>{if(sideOn)return;const X=(e*11*wide)*wid+shakeX,Y=-46*hgt;pArm(g,Lk,K,X,Y,x,y,(X+x)/2+e*bow,(Y+y)/2)};
  if(flat){ // only the ends of him show
   for(const e of[0,1]){const tw=t<JOY.hit+.35||t>JOY.hit+.55?Math.sin(t*26+e*2)*3:0,x=-sd*(L*.44+e*3);line(8,K(Lk.bt%2?Lk.sk:Lk.bc),x,-7-e*5,x-sd*20,-7-e*8+tw);line(9,K('#16313b'),x-sd*20,-7-e*8+tw,x-sd*21,-14-e*8+tw)}
   whale();const n=t-JOY.hit-.3,tap=n>0?Math.abs(Math.sin(n*11)):.2,x=sd*(L*.36);line(7,K(c),x-sd*8,-6,x+sd*8,-6-tap*9,x+sd*19,-4-tap*12);g.fillStyle=K(Lk.sk);dot(x+sd*20,-4-tap*12,4.6,4);
@@ -1422,7 +1431,7 @@ function whaleJoy(v,key,px,fy,q,c,t,wy){
   if(t>=JOY.wipe&&t<JOY.turn){const u=seg(JOY.wipe+.12,JOY.wipe+.62),d=seg(JOY.wipe+.62,JOY.turn);arm(-sd,-sd*17,-30);arm(sd,lerp(lerp(-sd*9,sd*13,u),sd*18,d),lerp(-63,-30,d)-(1-d)*Math.sin(u*3.14)*2,13)}
   else{arm(-1,(-17-(1-Math.min(1,hgt))*20)*wide,-29*hgt);arm(1,(17+(1-Math.min(1,hgt))*20)*wide,-29*hgt)}}
  // his hat: on his head, thrown up by the crash, riding the whale, back on his head
- {const hy=-65*hgt;if(t<JOY.drop)hat(shakeX,hy,shakeX*.03);else if(t<JOY.heave){const u=cl((t-JOY.drop)/.75),top=lie-L*.13;hat(lerp(0,sd*L*.02,u),lerp(hy,Math.max(top,Y0-L*.13),u)-Math.sin(u*3.1416)*78,Math.sin(u*3.14)*sd*1.2+u*sd*.12)}else{const u=cl((t-JOY.heave)/.42);hat(0,lerp(lie-L*.13,hy,u)-Math.sin(u*3.1416)*46,(1-u)*sd*.12+Math.sin(u*3.14)*-sd*.7)}}
+ {const hy=-65*hgt;if(sideOn);else if(t<JOY.drop)hat(shakeX,hy,shakeX*.03);else if(t<JOY.heave){const u=cl((t-JOY.drop)/.75),top=lie-L*.13;hat(lerp(0,sd*L*.02,u),lerp(hy,Math.max(top,Y0-L*.13),u)-Math.sin(u*3.1416)*78,Math.sin(u*3.14)*sd*1.2+u*sd*.12)}else{const u=cl((t-JOY.heave)/.42);hat(0,lerp(lie-L*.13,hy,u)-Math.sin(u*3.1416)*46,(1-u)*sd*.12+Math.sin(u*3.14)*-sd*.7)}}
  // sweat while his knees shake, one last drop he wipes away
  g.fillStyle='#bfeaff';const drop=(x,y,z)=>{g.beginPath();g.moveTo(x,y-z*2.1);g.quadraticCurveTo(x+z*1.5,y,x,y+z);g.quadraticCurveTo(x-z*1.5,y,x,y-z*2.1);g.strokeStyle='#1f6f92';g.lineWidth=1.3;g.stroke();g.fill()};
  if(t>JOY.tire&&t<JOY.hit)for(let i=0;i<5;i++){const u=(t*2+i*.21)%1,e=i%2?1:-1;drop(e*(13+u*20),-62*hgt-Math.sin(u*3)*10+u*10,2.4*(1-u*.4))}

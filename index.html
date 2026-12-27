@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261227155458">
+<meta name="wtf-build" content="20261227161208">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -812,8 +812,10 @@ const rodLeft=o=>o.gn>=0?PIR.f[PIR.bites.filter(b=>o.gn>=b).length]:o.br?PIR.f[4
 const mend=()=>{broke=0;rodEnd=0;short=false;rodMe=newRod()};
 /* Now and then a kingfisher takes the catch off the line. Only things worth points, never the whale, and nothing is counted.
  t runs from landing; d is the way it flies, 1 to the right; f is its loose feathers. */
-const KF={odds:1/15,come:.3,grab:.92,gone:2.35},newBird=(sp,d)=>({t:0,sp,d,f:[]});let bird=null;
-const thieved=s=>s.p>0&&s.k!='whale'&&Math.random()<KF.odds;
+const KF={odds:1/9,rest:6,come:.3,grab:.92,gone:2.35},newBird=(sp,d)=>({t:0,sp,d,f:[]});let bird=null;
+// after a theft the next six good catches are safe, then it is 1 in 9: still about 1 in 15 overall, but never back to back
+let safe=3,taunt=-1;const thieved=s=>{if(s.p<=0||s.k=='whale')return false;if(safe>0){safe--;return false}if(Math.random()>=KF.odds)return false;safe=KF.rest;return true};
+const TAUNTS=['Watch the sky!','Too slow!','Thanks for lunch!','Easy fishing!','Mine now!','Look up next time!'];
 let cast=null,bite=null,caught=null,bend=0,ready0=0;
 let best=0;try{best=+localStorage.getItem('pond-best')||0}catch{}
 function pick(any){const k=world=='pond'?'po':'oc';for(;;){let n=Math.random()*SP.reduce((a,s)=>a+s[k],0);const s=SP.find(s=>(n-=s[k])<0)||SP[0];if(s.k!='whale'||!any&&!fish.some(f=>f.sp.k=='whale'))return s}}
@@ -883,7 +885,7 @@ function step(dt,still){ // still: this player is paused while the shared pond m
  if(mode=='gnaw'){const a=rodMe.gn,n=rodMe.gn=a+dt,hit=b=>a<b&&n>=b;if(PIR.bites.some(hit)){noise(.09,2600);noise(.14,850);tone([170,120],.03,'square');buzz(45)}if(hit(1.72)||hit(1.86))noise(.07,1500);if(hit(PIR.go))tone([330,520],.06,'sine');
   if(hit(PIR.end-.04))noise(.3,900);if(n>=PIR.end){rodMe.gn=-1;rodMe.br=true;broke=PIR.out;set('ready')}}
  else if(rodMe.br){if((broke-=dt)<=0&&!short){mend();rodMe.fx=0;keepPen();tone([392,523,659],.09)}}else if(rodMe.fx<9)rodMe.fx+=dt;
- if(mode=='snatch'){const a=bird.t,n=bird.t=a+dt,hit=b=>a<b&&n>=b;if(hit(KF.come))tone([2500,3200,2700,3300],.055,'sine');if(hit(KF.grab)){noise(.12,1500);tone([420,210],.07);buzz([40,30,90])}for(let i=0;i<5;i++)if(hit(KF.grab+.12+i*.25))noise(.07,520);
+ if(mode=='snatch'){const a=bird.t,n=bird.t=a+dt,hit=b=>a<b&&n>=b;if(hit(KF.come))tone([2500,3200,2700,3300],.055,'sine');if(hit(KF.grab)){noise(.12,1500);tone([420,210],.07);buzz([40,30,90]);taunt=(taunt+1+Math.floor(Math.random()*(TAUNTS.length-1)))%TAUNTS.length;tip(TAUNTS[taunt]);$('tip').className='meh'}for(let i=0;i<5;i++)if(hit(KF.grab+.12+i*.25))noise(.07,520);
   if(n>=KF.gone){bird=null;set('ready')}}
  if(mode=='fly'&&short){if(tMode>1.15){short=false;cast=null;set('ready');tone([260,210],.12,'sine')}}
  else if(mode=='fly'){L.z=cast.z*Math.min(1,tMode/FT());if(tMode>=FT()){L.z=cast.z;set('water');splash(L.x,L.z,10);tone([300,180],.06,'sine')}}

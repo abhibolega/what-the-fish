@@ -51,7 +51,7 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Spider crab', -40, true, true),
   ('Pufferfish', 0, false, true),
   ('Sea cucumber', 0, false, true),
-  ('Frog', 0, true, false),
+  ('Frog', 0, true, true),
   ('Snail', 0, true, false),
   ('Lobster', 45, false, true),
   ('Squid', 15, false, true),

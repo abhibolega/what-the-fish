@@ -93,11 +93,14 @@ alter table public.wtf_stats   enable row level security;
 alter table public.wtf_weeks   enable row level security;
 revoke all on public.wtf_species, public.wtf_stats, public.wtf_weeks from public, anon, authenticated;
 
+-- The character: m or f, six choices, five colours, as one short text. Empty means the default look.
+alter table public.wtf_stats add column if not exists look text;
+
 -- What the game shows a player about themselves (internal helper).
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
-           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch)
+           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look)
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
 
@@ -114,6 +117,24 @@ begin
   get diagnostics v_new = row_count;
   return public.wtf_view(u) || jsonb_build_object('fresh', v_new = 1);
 end $$;
+
+-- Save the character chosen in My profile.
+create or replace function public.wtf_look(p_username text, p_hash text, p_look text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); k text := nullif(p_look, '');
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  if k is not null and k !~ '^[mf][0-9]{6}[0-9a-f]{30}$' then
+    return jsonb_build_object('ok', false, 'why', 'bad');
+  end if;
+  insert into public.wtf_stats (username, look) values (u, k)
+  on conflict (username) do update set look = excluded.look;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.wtf_look(text,text,text) from public, anon, authenticated;
+grant execute on function public.wtf_look(text,text,text) to anon;
 
 -- Record a batch of catches, for example {"Hilsa": 1, "Red crab": 2}, and maybe a finished pond game.
 create or replace function public.wtf_log(p_username text, p_hash text, p_batch text, p_world text,

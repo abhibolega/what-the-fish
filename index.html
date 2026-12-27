@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261227162318">
+<meta name="wtf-build" content="20261227194459">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -96,7 +96,7 @@ ul{list-style:none;margin:0 0 14px;padding:0}
 #note{font-size:14px;margin:10px 0 0;line-height:1.3}
 #big{font-size:76px;font-weight:800;line-height:.95}
 /* water theme */
-html,body{background:#a56233}
+html,body{background:var(--dock,#a56233)}
 /* Opened from the Home Screen, an iPhone starts the page one status bar too short and draws nothing below that edge.
    It makes the page full size only if the page itself asks for the whole screen, so the root must be 100vh here. */
 @media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
@@ -504,6 +504,8 @@ const Y=z=>party?lerp(H-126,SAT+172,z):lerp(near(),hz()+H*.035,Math.pow(z,.8)), 
 const span=()=>party?Math.min(W/2-48,300):Math.min(W*.46,430), X=(x,z)=>W/2+x*span()*lerp(1,party?.94:.86,z);
 let party=false,sea=false,seaAge=0,shown=1; // party: a private pond; sea: a group in the shared ocean
 const shared=()=>party||sea;
+// the strip under the picture, by the home bar, goes dark with the dock
+let dockWas='';function dockAt(k){const c=css(mixc([165,98,51],[11,31,66],k));if(c!==dockWas)document.documentElement.style.setProperty('--dock',dockWas=c)}
 function resize(){
  const d=Math.min(devicePixelRatio||1,2);SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;W=innerWidth;H=cv.clientHeight||innerHeight;if(!W||!H)return;
  cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
@@ -615,7 +617,7 @@ function drawSea(){
   g.drawImage(c,0,h,W,e-h)}
  else{const G=g.createLinearGradient(0,h,0,e);G.addColorStop(0,css(pal.haze));G.addColorStop(.08,css(pal.far));G.addColorStop(1,css(pal.near));g.fillStyle=G;g.fillRect(0,h,W,e-h);
   g.strokeStyle=css(pal.rl);g.lineCap='round';for(let i=0;i<26;i++){const z=((i*.5698)%1)**.8,y=lerp(h+H*.05,H*.86,z)+(calm?0:Math.sin(T*.8+i)*2),px=(i*.7549%1)*W,r=lerp(5,17,z);g.globalAlpha=.2+.14*z;g.lineWidth=lerp(1,2.6,z);g.beginPath();g.moveTo(px-r*2,y);g.quadraticCurveTo(px-r,y-r*.6,px,y);g.quadraticCurveTo(px+r,y-r*.6,px+r*2,y);g.stroke()}g.globalAlpha=1}
- if(pal.dark){g.globalAlpha=pal.dark*.5;g.fillStyle='#0b1f42';g.fillRect(0,H*.875-6,W,H*.125+6);g.globalAlpha=1}
+ dockAt(pal.dark*.5);if(pal.dark){g.globalAlpha=pal.dark*.5;g.fillStyle='#0b1f42';g.fillRect(0,H*.875-6,W,H*.125+6);g.globalAlpha=1}
  floaters()}
 /* a container ship on the horizon, crossing very slowly */
 let shipArt=null;
@@ -770,7 +772,7 @@ function drawPond(){
  g.drawImage(bankArt,0,0,W,h+3);
  const c=pool(W,e-h,false,(e-h)/h);if(c)g.drawImage(c,0,h,W,e-h);else{const G=g.createLinearGradient(0,h,0,e);G.addColorStop(0,css(pal.p[6]));G.addColorStop(1,css(pal.p[7]));g.fillStyle=G;g.fillRect(0,h,W,e-h);g.save();g.translate(0,h*2);g.scale(1,-1);g.globalAlpha=.5;g.drawImage(mirror,0,0,W,h);g.restore();const F=g.createLinearGradient(0,h,0,h*2),q=css(mixc(pal.p[6],pal.p[7],h/(e-h)));F.addColorStop(0,q.replace('rgb','rgba').replace(')',',0)'));F.addColorStop(1,q);g.fillStyle=F;g.fillRect(0,h,W,h+.5)}
  if(pal.lamp){const G=g.createLinearGradient(0,h,0,h+46*u);G.addColorStop(0,'#ffc464');G.addColorStop(1,'#ffc46400');g.fillStyle=G;g.globalAlpha=pal.lamp*.4;for(let i=0;i<7;i++)g.fillRect(W*.19+Math.sin(t*1.7+i*1.3)*2.500-4*u,h+3+i*6*u,(8-i*.6)*u,3*u);g.globalAlpha=1}
- if(pal.dark){g.globalAlpha=pal.dark*.5;g.fillStyle='#0b1f42';g.fillRect(0,H*.875-6,W,H*.125+6);g.globalAlpha=1}
+ dockAt(pal.dark*.5);if(pal.dark){g.globalAlpha=pal.dark*.5;g.fillStyle='#0b1f42';g.fillRect(0,H*.875-6,W,H*.125+6);g.globalAlpha=1}
  buffalo(W*.8,h+13*u,.8*u,t);boat(W*.565,h+9*u,.72*u,t+2);if(pal.dark<.55)egret(W*.345,h+4*u,.7*u,t,4);ducks()}
 function pondFront(){ // floats above the fish, so they swim underneath
  const t=calm?0:T,u=unit();
@@ -930,12 +932,12 @@ function draw(){
    for(let i=0;i<3;i++)dot(X0+Math.cos(o+i*2.1)*R*1.4,Y0+Math.sin(o+i*2.1)*R*1.35,R*(.07+.04*i));
    P.moveTo(X0+z*1.9,Y0+R*.7);P.quadraticCurveTo(X0+z*.6,Y0+R*.95,X0+z*.6,yb);P.lineTo(X0-z*.6,yb);P.quadraticCurveTo(X0-z*.6,Y0+R*.95,X0-z*1.9,Y0+R*.7);P.closePath();dot(X0,yb,z*.85)}
   g.globalAlpha=a*.94;g.fillStyle='#141829';g.fill(P);g.globalAlpha=1}
- if(mode=='show'&&caught){const s=caught.sp,k=Math.min(1,tMode*5),big=Math.min(W*.68,H*.48,340)*lerp(.7,1,Math.min(1,s.s/1.4))*(['whale','croc','shark'].includes(s.k)?1:.8),y=H*.45;
-  g.save();g.translate(W/2,y);g.scale(k,k);g.fillStyle=s.p>99?'#ffe14d':dud(s)?'#9db3bd':!isBad(s)?'#39b9d2':'#5b3a5e';g.beginPath();const R=Math.min(W*.42,H*.3,210);
+ if(mode=='show'&&caught){const s=caught.sp,k=Math.min(1,tMode*5),giant=['whale','croc','shark'].includes(s.k),R=Math.min(W/430,H/800,1.2)*(giant?168:lerp(124,146,Math.min(1,s.s/1.4))),[hw,hh]=reach(s),big=Math.min(R*.77/hw,R*.53/hh),y=H*.45;
+  g.save();g.translate(W/2,y);g.scale(k,k);g.fillStyle=s.p>99?'#ffe14d':dud(s)?'#9db3bd':!isBad(s)?'#39b9d2':'#5b3a5e';g.beginPath();// a compact badge: name on top, the animal filling the middle, points below
   const pt=i=>{const a=i/28*Math.PI*2+(calm?0:T*.12),r=R*(i%2?.84:i%4?.99:1.08);return[Math.cos(a)*r,Math.sin(a)*r]};for(const [c2,m] of[['#f3fcfc',1],[g.fillStyle,.93]]){g.fillStyle=c2;g.beginPath();for(let i=0;i<=28;i++){const a=pt(i),b=pt(i+1);if(!i)g.moveTo((a[0]+b[0])/2*m,(a[1]+b[1])/2*m);else g.quadraticCurveTo(a[0]*m,a[1]*m,(a[0]+b[0])/2*m,(a[1]+b[1])/2*m)}g.fill()}
   g.save();const pf=s.k=='puff',still=s.k=='cuke',u=clamp((tMode-.55)/.22,0,1),off=pf?Math.pow(clamp((tMode-1.5)/.9,0,1),2):0;g.translate(Math.sin(off*9)*14,-off*H*.75);g.rotate(still?0:Math.sin(T*(s.k=='eel'?16:9))*.05);sprite(g,s,big*(pf?1+.12*Math.sin(u*3.14):1),still?0:T,pf?u*u*(3-2*u):1);g.restore();
-  g.font=`800 ${s.tag?38:58}px "Baloo 2",sans-serif`;g.lineWidth=8;g.lineJoin='round';g.strokeStyle='#06384f';g.fillStyle='#fff';g.strokeText(val(s),0,R*.82);g.fillText(val(s),0,R*.82);
-  g.font='800 24px "Baloo 2",sans-serif';g.lineWidth=6;g.strokeText(s.n,0,-R*.72);g.fillText(s.n,0,-R*.72);g.restore()}
+  g.font=`800 ${R*(s.tag?.25:.36)}px "Baloo 2",sans-serif`;g.lineWidth=8;g.lineJoin='round';g.strokeStyle='#06384f';g.fillStyle='#fff';g.strokeText(val(s),0,R*.8);g.fillText(val(s),0,R*.8);
+  let nz=R*.215;g.font=`800 ${nz}px "Baloo 2",sans-serif`;nz*=Math.min(1,R*1.32/g.measureText(s.n).width);g.font=`800 ${nz}px "Baloo 2",sans-serif`;g.lineWidth=7;g.strokeText(s.n,0,-R*.58);g.fillText(s.n,0,-R*.58);g.restore()}
 }
 /* ---------- sound and vibration ---------- */
 let ac=null,sfx=null;
@@ -1565,6 +1567,10 @@ function frogPose(t,k0,top,R,G,S){ // S: the end of the line, where it hangs
  const g=ez(cl((t-FROG.back)/.2)),o=[lerp(9,-1,g),lerp(-6,-10,g)],held=t>=FROG.grab&&t<FROG.off,j=cl(t/FROG.hop),f=held?[h[0]+o[0],h[1]+o[1]]:[S[0]*(1-j),lerp(S[1],top,j)-Math.sin(j*3.14)*30];let a=held?Math.sin(t*26)*.16*g:-1.2*(1-j);
  if(t>=FROG.off){const w=cl((t-FROG.off)/(FROG.in-FROG.off)),p=to([E[0]-1,E[1]-10],G,w);f[0]=p[0];f[1]=p[1]-Math.sin(w*3.14)*44;a=(k0%2?1:-1)*w*8}
  return{h,f,a,held,wet:t>=FROG.in,up:cl((R[1]-h[1])/50),busy:t>FROG.reach&&t<FROG.off+.36}}
+// how far an animal reaches from its middle, sideways and up or down, as a share of its size: measured once from its picture,
+// leaving out whiskers and other thin ends
+const reachOf=new Map();function reach(s){let r=reachOf.get(s);if(r)return r;r=[.5,.25];try{const n=160,z=80,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.translate(n/2,n/2);sprite(x,s,z,0);
+ const d=x.getImageData(0,0,n,n).data;const C=new Uint16Array(n),V=new Uint16Array(n);for(let i=3,k=0;i<d.length;i+=4,k++)if(d[i]>60){C[k%n]++;V[k/n|0]++}let a=0,b=0;for(let i=0;i<n;i++){if(C[i]>4)a=Math.max(a,Math.abs(i-n/2));if(V[i]>4)b=Math.max(b,Math.abs(i-n/2))}if(a&&b)r=[a/z,b/z]}catch{}reachOf.set(s,r);return r}
 function anglers(){
  const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,cx:cast?cast.x:null,ci:caught?SP.indexOf(caught.sp):-1,crab:bite&&twitch(bite.f.sp),sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null,bk:climb()});
  for(const v of all){v.k=side(v.seat);const [sx,sz]=asSeen(v.seat,shared()?seatX(v.seat):0,0);v.sx=sx;v.sz=sz}

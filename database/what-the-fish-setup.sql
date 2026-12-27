@@ -57,7 +57,8 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Squid', 15, false, true),
   ('Eel', 20, true, true),
   ('Stingray', -20, false, true),
-  ('Seahorse', 50, false, true)
+  ('Seahorse', 50, false, true),
+  ('Piranha', 0, true, true)
 on conflict (name) do update set points = excluded.points, pond = excluded.pond, ocean = excluded.ocean;
 
 create table if not exists public.wtf_stats (

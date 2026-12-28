@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261228093115">
+<meta name="wtf-build" content="20261228095540">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -43,7 +43,7 @@ button{font-family:inherit;font-weight:700;font-size:18px;line-height:1.1;border
 #tally{text-align:center;font-weight:700;font-size:18px;margin:0 0 10px}
 #acct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;font-weight:700}#acct span{overflow-wrap:anywhere}#acct button{flex:none;min-height:44px;font-size:16px;padding:8px 16px}
 #apav{width:100%;margin-bottom:12px}#am{color:var(--red);font-weight:700;min-height:1.4em}.fine{font-size:14px;margin:12px 0 0}
-#more16{margin:12px 0 2px;text-align:center;font-weight:700}#sdex2{margin:-4px 0 10px;font-size:15px}#dex li[role]{cursor:pointer;background:#ffffff8c;border-radius:16px;transition:transform .12s}#dex li{padding:4px 2px 7px}#dex li[role]:active{transform:scale(.94)}
+#more16{margin:12px 0 2px;text-align:center;font-weight:700}#adb .fine{margin:-4px 0 10px}#sdex2{margin:-4px 0 10px;font-size:15px}#dex li[role]{cursor:pointer;background:#ffffff8c;border-radius:16px;transition:transform .12s}#dex li{padding:4px 2px 7px}#dex li[role]:active{transform:scale(.94)}
 #fact{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:24px;background:#04304acc;touch-action:none}#fact[hidden]{display:none}#fact>div{width:100%;max-width:310px;padding:18px 20px 20px;border-radius:26px;background:linear-gradient(#f3fcfc,#d3f1f3);text-align:center;animation:fin .22s ease-out}#fact h2{margin:0 0 6px;font-size:25px}#fcc{display:block;width:150px;height:96px;margin:0 auto}#fcn{font-size:17px;font-weight:700}#fct{margin:4px 0 16px;font-size:18px;line-height:1.35;text-wrap:pretty}#fcx{width:100%;background:var(--mari)}@keyframes fin{from{transform:scale(.88);opacity:0}}@media(prefers-reduced-motion:reduce){#fact>div{animation:none}}
 #srows li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:2px solid #06384f1c}#srows b{font-size:22px;line-height:1.1;text-align:right}.sp .unk canvas{filter:brightness(0);opacity:.18}.sp .unk{color:#06384faa}.sp .unk b{color:inherit}
 .made{font-size:15px;text-align:center;margin:14px 0 0}.made a{color:inherit;font-weight:800;display:inline-block;padding:6px 0}
@@ -168,6 +168,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <div class="over" id="acc" hidden><form class="card" id="af"><div class="bar"><button type="button" id="aback" class="sm">Back</button><h1 id="ah">Log in</h1></div><p id="awhy"></p>
 <button type="button" id="apav" class="sea2" hidden></button>
 <label for="au">Username</label><input id="au" name="username" maxlength="16" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username">
+<div id="adb" hidden><label for="adn">Display name</label><input id="adn" name="nickname" maxlength="14" autocorrect="off" spellcheck="false" autocomplete="nickname"><p class="fine">This is the name other players see. You can change it later in your profile.</p></div>
 <div id="acr" hidden><label for="ac">Reset code</label><input id="ac" name="code" maxlength="12" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="one-time-code" placeholder="ABCD-EFGH"></div>
 <label for="ap" id="apl">Password</label><input id="ap" name="password" type="password" maxlength="40" autocomplete="current-password">
 <p id="awarn" hidden>Use a password you don’t use anywhere else, and remember it.</p>
@@ -1940,11 +1941,14 @@ function who(){
  $('nick').hidden=$('nickl').hidden=!!U;if(U)$('nick').value=U.name.slice(0,10);tally()}
 /* log in and sign up */
 const pav=()=>{const u=LS.raw('sp-cur'),h=LS.raw('sp-ch');return u&&h&&/^[a-z0-9_]{3,16}$/.test(u)?{u,h}:null};
+// the display name copies the username until the player types one of their own; emptied, it goes back to copying
+let ownName=false;const tidyName=n=>n.replace(/\s+/g,' ').trim().slice(0,14),sameName=()=>{if(!ownName)$('adn').value=tidyName($('au').value)};
+for(const e of['input','change'])$('au').addEventListener(e,sameName);$('adn').addEventListener('input',()=>{ownName=true});$('adn').addEventListener('blur',()=>{if(!tidyName($('adn').value)){ownName=false;sameName()}});
 function openAcc(why,then){after=then||null;$('start').hidden=true;$('acc').hidden=false;$('am').textContent='';$('awhy').textContent=why||'Keep your points, stats and character on any phone.';const p=pav();$('apav').hidden=!p;if(p)$('apav').textContent='Continue as '+p.u;setSign(signup)}
 function setSign(v,f=false){
  forgot=f;$('acr').hidden=!f;$('afg').hidden=v||f;$('apl').textContent=f?'New password':'Password';$('apn').textContent=f?'The new password works in Straight to the Pavilion too. Your points and stats stay.':'Play Straight to the Pavilion? The same username and password work here.';
- if(f){signup=false;$('ah').textContent='New password';$('ago').textContent='Save new password';$('asw').textContent='Back to log in';$('ap').autocomplete='new-password';$('awarn').hidden=false;$('apav').hidden=true;$('awhy').textContent='Ask abhibolega for a reset code. Then type it here and choose a new password.';return}
- signup=v;$('ah').textContent=v?'Create account':'Log in';$('ago').textContent=v?'Create account':'Log in';$('asw').textContent=v?'I already have an account':'New here? Create an account';$('ap').autocomplete=v?'new-password':'current-password';$('awarn').hidden=!v}
+ if(f){$('adb').hidden=true;signup=false;$('ah').textContent='New password';$('ago').textContent='Save new password';$('asw').textContent='Back to log in';$('ap').autocomplete='new-password';$('awarn').hidden=false;$('apav').hidden=true;$('awhy').textContent='Ask abhibolega for a reset code. Then type it here and choose a new password.';return}
+ $('adb').hidden=!v;ownName=false;sameName();signup=v;$('ah').textContent=v?'Create account':'Log in';$('ago').textContent=v?'Create account':'Log in';$('asw').textContent=v?'I already have an account':'New here? Create an account';$('ap').autocomplete=v?'new-password':'current-password';$('awarn').hidden=!v}
 const closeAcc=ok=>{$('acc').hidden=true;$('ap').value='';const f=after;after=null;if(ok&&f)f();else $('start').hidden=false};
 const oops=e=>e.code=='PGRST202'||e.code=='404'?'Accounts are not switched on yet. Try again later.':navigator.onLine===false?'You’re offline. Connect and try again.':'Couldn’t reach the server. Try again in a moment.';
 $('asw').onclick=()=>{$('am').textContent='';$('ap').value='';if(forgot){$('awhy').textContent='Log in with your username and password.';setSign(false)}else setSign(!signup)};$('afg').onclick=()=>{$('am').textContent='';$('ap').value='';setSign(false,true)};$('aback').onclick=()=>closeAcc(false);
@@ -1959,7 +1963,7 @@ $('af').onsubmit=async e=>{
   const fresh=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');
   if(forgot){const salt=fresh();h=await scramble(salt,p);const r=await rpc('wtf_reset',{p_username:u,p_code:k,p_salt:salt,p_hash:h});if(!r||!r.ok){m.textContent='That code doesn’t work. Check the username and code, or ask for a new one.';return}$('ac').value=''}
   else if(signup){const salt=fresh();h=await scramble(salt,p);
-   try{await rpc('sp_register',{p_username:u,p_salt:salt,p_hash:h,p_name:$('au').value.trim().slice(0,14)})}catch(x){if(x.code=='23505'||x.code=='409'){m.textContent='That username is taken. Try another.';return}throw x}}
+   try{await rpc('sp_register',{p_username:u,p_salt:salt,p_hash:h,p_name:tidyName($('adn').value)||tidyName($('au').value)})}catch(x){if(x.code=='23505'||x.code=='409'){m.textContent='That username is taken. Try another.';return}throw x}}
   else{const salt=await rpc('sp_get_salt',{p_username:u});if(!salt){m.textContent='Wrong username or password.';return}h=await scramble(salt,p)}
   if(await enter(u,h)){forgot=false;closeAcc(true)}else m.textContent='Wrong username or password.'}
  catch(x){m.textContent=oops(x)}finally{$('ago').disabled=false}};

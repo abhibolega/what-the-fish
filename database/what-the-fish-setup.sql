@@ -93,7 +93,44 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Man-of-war', -30, false, true),
   ('Cone snail', -40, false, true),
   ('Sea snake', -45, false, true),
-  ('Stonefish', -50, false, true)
+  ('Stonefish', -50, false, true),
+  ('Mermaid', 0, true, true),
+  ('Guppy', 3, true, false),
+  ('Freshwater angelfish', 12, true, false),
+  ('Oscar', 18, true, false),
+  ('Pike', 30, true, false),
+  ('Peacock bass', 35, true, false),
+  ('Paddlefish', 45, true, false),
+  ('Wels catfish', 50, true, false),
+  ('Alligator gar', 55, true, false),
+  ('Diving beetle', -5, true, false),
+  ('Cane toad', -15, true, false),
+  ('Water snake', -20, true, false),
+  ('River stingray', -35, true, false),
+  ('Goliath tigerfish', -45, true, false),
+  ('Tadpole', 0, true, false),
+  ('Starfish', 0, false, true),
+  ('Blue tang', 10, false, true),
+  ('Cod', 15, false, true),
+  ('Red snapper', 20, false, true),
+  ('Moorish idol', 22, false, true),
+  ('Cuttlefish', 25, false, true),
+  ('Mandarinfish', 30, false, true),
+  ('Halibut', 35, false, true),
+  ('Barracuda', 40, false, true),
+  ('Swordfish', 55, false, true),
+  ('Oarfish', 60, false, true),
+  ('Hermit crab', -5, false, true),
+  ('Fireworm', -10, false, true),
+  ('Triggerfish', -20, false, true),
+  ('Scorpionfish', -35, false, true),
+  ('Box jellyfish', -45, false, true),
+  ('Blue-ringed octopus', -50, false, true),
+  ('Hammerhead shark', 0, false, true),
+  ('Great white shark', 0, false, true),
+  ('Tiger shark', 0, false, true),
+  ('Bull shark', 0, true, true),
+  ('Gharial', 0, true, true)
 on conflict (name) do update set points = excluded.points, pond = excluded.pond, ocean = excluded.ocean;
 
 create table if not exists public.wtf_stats (
@@ -131,11 +168,14 @@ revoke all on public.wtf_species, public.wtf_stats, public.wtf_weeks from public
 -- The character: m or f, six choices, five colours, as one short text. Empty means the default look.
 alter table public.wtf_stats add column if not exists look text;
 
+-- Gharials the player has saved up. Each one stops one crocodile.
+alter table public.wtf_stats add column if not exists gharials int not null default 0;
+
 -- What the game shows a player about themselves (internal helper).
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
-           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look)
+           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials)
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
 
@@ -235,6 +275,8 @@ begin
   end if;
 
   update public.wtf_stats set
+    -- the game starts a new batch at every gharial, so within one batch gharials always come before crocodiles
+    gharials = greatest(0, least(99, gharials + coalesce((p_catches ->> 'Gharial')::int, 0)) - coalesce((p_catches ->> 'Crocodile')::int, 0)),
     ocean = ocean + case when p_world = 'ocean' then gained else 0 end,
     pond  = pond  + case when p_world = 'pond'  then gained else 0 end,
     catches = c, tokens = t - total, whale_tokens = w - whales, seen = now(),
@@ -262,6 +304,7 @@ $$;
 
 -- The leaderboard, all time or this week. A player in the top 20 gets the top 20. Anyone lower gets ranks 1 to 19,
 -- then their own rank with three players above and three below ("near"). Equal points share a rank.
+-- Each line carries that player's character, so the game can draw their face beside the name.
 create or replace function public.wtf_board(p_week boolean default false, p_username text default null, p_hash text default null)
 returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare u text; wk date := date_trunc('week', now() at time zone 'utc')::date; r jsonb;
@@ -276,8 +319,8 @@ begin
   ), m as (select k.pos, k.points, k.n from k where k.username = u
   ), x as (
     select k.n, k.n <= case when m.n > 24 then 19 else 20 end as top,
-           jsonb_build_object('pos', k.pos, 'n', k.n, 'name', p.display_name, 'points', k.points, 'me', coalesce(k.username = u, false)) as line
-    from k left join m on true join public.players p using (username)
+           jsonb_build_object('pos', k.pos, 'n', k.n, 'name', p.display_name, 'points', k.points, 'me', coalesce(k.username = u, false), 'look', st.look) as line
+    from k left join m on true join public.players p using (username) left join public.wtf_stats st using (username)
     where k.n <= 20 or (m.n > 20 and k.n between m.n - 3 and m.n + 3)
   )
   select jsonb_build_object(

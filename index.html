@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261228080243">
+<meta name="wtf-build" content="20261228082140">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared Indian Ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -283,22 +283,22 @@ const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,
 // n name, p points, po / oc how common in the pond / the ocean, s size, t seconds you get to pull,
 // c b f colours, d body depth, wh whiskers, k creature drawing, out seconds you sit out
 const SP=[
- {n:'Prawn',p:1,po:10.38,oc:0,s:.5,t:2.2,k:'prawn',c:'#ff9d7a',b:'#ffc4a6',f:'#d9583f'},
- {n:'Tilapia',p:5,po:10.38,oc:0,s:.75,t:2,c:'#8fa7a3',b:'#dfe8dc',f:'#5d7c7a',d:.5},
- {n:'Tengra',p:8,po:6.92,oc:0,s:.65,t:1.9,c:'#c9b458',b:'#fdf3c0',f:'#7d6a26',d:.3,wh:1},
- {n:'Rohu',p:10,po:8.3,oc:0,s:1,t:1.8,c:'#c98a5a',b:'#ffe3c2',f:'#d9402b',d:.4},
- {n:'Pabda',p:12,po:6.23,oc:0,s:.8,t:1.8,c:'#c5cfd2',b:'#ffffff',f:'#8b9aa3',d:.26,wh:1},
- {n:'Singhi',p:15,po:4.84,oc:0,s:.85,t:1.7,c:'#7c4a45',b:'#d9a79a',f:'#4c2a2a',d:.22,wh:1},
- {n:'Mangur',p:15,po:4.84,oc:0,s:.95,t:1.7,c:'#4b4f55',b:'#c9c3b0',f:'#2c2f36',d:.28,wh:1},
- {n:'Catla',p:20,po:5.54,oc:0,s:1.25,t:1.6,c:'#5f7f95',b:'#e6eef0',f:'#33505f',d:.52},
- {n:'Murrel',p:30,po:3.46,oc:0,s:1.15,t:1.35,c:'#5b6b32',b:'#e3dca0',f:'#38471c',d:.27},
- {n:'Golden mahseer',p:50,po:1.73,oc:0,s:1.45,t:1.15,c:'#f0a51c',b:'#fff0b0',f:'#d9402b',d:.38},
- {n:'Bangda',p:5,po:0,oc:16.59,s:.75,t:1.9,c:'#2f8f9c',b:'#e9f5ee',f:'#1b5564',d:.32},
- {n:'Bombil',p:8,po:0,oc:11.28,s:.8,t:1.9,c:'#f0c9c4',b:'#fff3ef',f:'#c98f90',d:.2},
- {n:'Pomfret',p:20,po:0,oc:6.63,s:.95,t:1.6,c:'#aebcc9',b:'#f7fafc',f:'#6d7f92',d:.8},
- {n:'Rawas',p:25,po:0,oc:4.64,s:1.2,t:1.5,c:'#d9a06b',b:'#ffeedd',f:'#a3683a',d:.34,wh:1},
- {n:'Surmai',p:30,po:0,oc:3.98,s:1.35,t:1.3,c:'#3e6f9e',b:'#e4edf4',f:'#22456b',d:.25},
- {n:'Hilsa',p:40,po:0,oc:2.65,s:1.1,t:1.2,c:'#8fb0c4',b:'#ffffff',f:'#e08a5a',d:.42},
+ {n:'Prawn',p:1,po:10.83,oc:5.75,s:.5,t:2.2,k:'prawn',c:'#ff9d7a',b:'#ffc4a6',f:'#d9583f'},
+ {n:'Tilapia',p:5,po:10.83,oc:5.11,s:.75,t:2,c:'#8fa7a3',b:'#dfe8dc',f:'#5d7c7a',d:.5},
+ {n:'Tengra',p:8,po:7.22,oc:0,s:.65,t:1.9,c:'#c9b458',b:'#fdf3c0',f:'#7d6a26',d:.3,wh:1},
+ {n:'Rohu',p:10,po:8.66,oc:0,s:1,t:1.8,c:'#c98a5a',b:'#ffe3c2',f:'#d9402b',d:.4},
+ {n:'Pabda',p:12,po:6.5,oc:0,s:.8,t:1.8,c:'#c5cfd2',b:'#ffffff',f:'#8b9aa3',d:.26,wh:1},
+ {n:'Singhi',p:15,po:5.05,oc:0,s:.85,t:1.7,c:'#7c4a45',b:'#d9a79a',f:'#4c2a2a',d:.22,wh:1},
+ {n:'Mangur',p:15,po:5.05,oc:0,s:.95,t:1.7,c:'#4b4f55',b:'#c9c3b0',f:'#2c2f36',d:.28,wh:1},
+ {n:'Catla',p:20,po:5.77,oc:0,s:1.25,t:1.6,c:'#5f7f95',b:'#e6eef0',f:'#33505f',d:.52},
+ {n:'Murrel',p:30,po:2.89,oc:0,s:1.15,t:1.35,c:'#5b6b32',b:'#e3dca0',f:'#38471c',d:.27},
+ {n:'Golden mahseer',p:50,po:1.15,oc:0,s:1.45,t:1.15,c:'#f0a51c',b:'#fff0b0',f:'#d9402b',d:.38},
+ {n:'Bangda',p:5,po:0,oc:6.39,s:.75,t:1.9,c:'#2f8f9c',b:'#e9f5ee',f:'#1b5564',d:.32},
+ {n:'Bombil',p:8,po:0,oc:5.75,s:.8,t:1.9,c:'#f0c9c4',b:'#fff3ef',f:'#c98f90',d:.2},
+ {n:'Pomfret',p:20,po:0,oc:4.47,s:.95,t:1.6,c:'#aebcc9',b:'#f7fafc',f:'#6d7f92',d:.8},
+ {n:'Rawas',p:25,po:0,oc:3.51,s:1.2,t:1.5,c:'#d9a06b',b:'#ffeedd',f:'#a3683a',d:.34,wh:1},
+ {n:'Surmai',p:30,po:0,oc:3.19,s:1.35,t:1.3,c:'#3e6f9e',b:'#e4edf4',f:'#22456b',d:.25},
+ {n:'Hilsa',p:40,po:0,oc:1.66,s:1.1,t:1.2,c:'#8fb0c4',b:'#ffffff',f:'#e08a5a',d:.42},
  {n:'Mud crab',p:-15,po:4.15,oc:0,s:.9,t:1.8,crab:1,c:'#8a6a3c',f:'#6a4c26'},
  {n:'Red crab',p:-25,po:0,oc:2.06,s:1.1,t:1.8,crab:1,c:'#e0492f',f:'#a92c18'},
  {n:'Turtle',p:0,po:4,oc:4,s:1.05,t:2,k:'turtle',c:'#5f8f3e',b:'#a9c46c',f:'#33561f',tag:'Slows you',yell:'Turtle! Your next 5 throws are slow'},
@@ -307,10 +307,10 @@ const SP=[
  {n:'Shark',p:0,po:2.5,oc:3,s:1.6,t:2,k:'shark',out:15,c:'#7d95a6',b:'#eef3f5',f:'#566c7d',tag:'15s out',yell:'A shark! It ate you!'},
  {n:'Whale',p:200,po:.6,oc:.6,s:2.7,t:12,k:'whale',joy:6,c:'#3f6fa8',b:'#dcebf5',f:'#28507f'},
  // added later: always add at the end, because phones tell each other a creature by its place in this list
- {n:'Chital',p:25,po:3.46,oc:0,s:1.1,t:1.5,c:'#b9c2bd',b:'#f4f6ee',f:'#6f7f7c',d:.46,spots:1},
- {n:'Boal',p:40,po:2.42,oc:0,s:1.4,t:1.25,c:'#8b93a0',b:'#eceae0',f:'#575f70',d:.27,wh:1},
- {n:'Tuna',p:35,po:0,oc:3.32,s:1.35,t:1.3,c:'#27507f',b:'#e6edf2',f:'#f2c230',d:.42,lets:1},
- {n:'Sailfish',p:60,po:0,oc:1.33,s:1.6,t:1.1,c:'#2c5fa0',b:'#dfe9f2',f:'#1d3f78',d:.24,sail:1},
+ {n:'Chital',p:25,po:3.61,oc:0,s:1.1,t:1.5,c:'#b9c2bd',b:'#f4f6ee',f:'#6f7f7c',d:.46,spots:1},
+ {n:'Boal',p:40,po:1.88,oc:0,s:1.4,t:1.25,c:'#8b93a0',b:'#eceae0',f:'#575f70',d:.27,wh:1},
+ {n:'Tuna',p:35,po:0,oc:1.92,s:1.35,t:1.3,c:'#27507f',b:'#e6edf2',f:'#f2c230',d:.42,lets:1},
+ {n:'Sailfish',p:60,po:0,oc:0.58,s:1.6,t:1.1,c:'#2c5fa0',b:'#dfe9f2',f:'#1d3f78',d:.24,sail:1},
  {n:'Fiddler crab',p:-5,po:2.97,oc:0,s:.65,t:1.8,crab:1,c:'#d9a441',f:'#8f5a22',claw:1.42},
  {n:'Blue crab',p:-30,po:0,oc:1.54,s:1.15,t:1.8,crab:1,c:'#3f7fc4',f:'#23508a',tips:'#ff8a5c'},
  {n:'Spider crab',p:-40,po:0,oc:1.03,s:1.3,t:1.8,crab:1,c:'#b5533c',f:'#7a2f22',legs:1.32,body:.72},
@@ -319,32 +319,32 @@ const SP=[
  {n:'Sea cucumber',p:0,po:0,oc:6,s:.9,t:1.9,k:'cuke',c:'#8a5a6e',b:'#b98499',f:'#5f3a4b',yell:'A sea cucumber. Congratulations?'},
  {n:'Frog',p:0,po:7,oc:7,s:.8,t:1.8,k:'frog',c:'#6fae3f',b:'#e3efb0',f:'#3f7426',yell:'Just a frog. Ribbit.'},
  {n:'Snail',p:0,po:6,oc:0,s:.7,t:2,k:'snail',reel:2.8,c:'#c98a4b',b:'#e6cfa0',f:'#8a5528',yell:'You waited for a snail'},
- {n:'Lobster',p:45,po:0,oc:1.33,s:1.3,t:1.6,k:'lob',tw:1,c:'#d8432f',b:'#f0745c',f:'#96241b',yell:'A lobster! Not a crab!'},
- {n:'Squid',p:15,po:0,oc:3.98,s:1.15,t:1.6,k:'squid',c:'#e58fa0',b:'#ffd3da',f:'#b0566f',yell:'Nice catch! Mind the ink'},
- {n:'Eel',p:20,po:3.46,oc:0,s:1.3,t:1,k:'eel',c:'#56683f',b:'#cfcf8f',f:'#35432a'},
+ {n:'Lobster',p:45,po:0,oc:0.89,s:1.3,t:1.6,k:'lob',tw:1,c:'#d8432f',b:'#f0745c',f:'#96241b',yell:'A lobster! Not a crab!'},
+ {n:'Squid',p:15,po:0,oc:4.47,s:1.15,t:1.6,k:'squid',c:'#e58fa0',b:'#ffd3da',f:'#b0566f',yell:'Nice catch! Mind the ink'},
+ {n:'Eel',p:20,po:3.61,oc:3.19,s:1.3,t:1,k:'eel',c:'#56683f',b:'#cfcf8f',f:'#35432a'},
  {n:'Stingray',p:-20,po:0,oc:1.54,s:1.3,t:1.8,k:'ray',tw:1,c:'#a99cc4',b:'#d9d0ea',f:'#7d6f9e',yell:'Ouch! A stingray!'},
- {n:'Seahorse',p:50,po:0,oc:0.8,s:.8,t:1.1,k:'horse',c:'#f2932e',b:'#ffd58a',f:'#b85a16'},
+ {n:'Seahorse',p:50,po:0,oc:0.64,s:.8,t:1.1,k:'horse',c:'#f2932e',b:'#ffd58a',f:'#b85a16'},
  {n:'Piranha',p:0,po:3.5,oc:3.5,s:.95,t:1.5,k:'pir',tag:'Eats rod'},
  // creatures from around the world, drawn in MORE below
- {n:'Goldfish',p:5,po:10.38,oc:0,s:0.65,t:2,k:'gold'},
- {n:'Rainbow trout',p:15,po:5.54,oc:0,s:1,t:1.7,k:'trout'},
- {n:'Betta',p:20,po:3.46,oc:0,s:0.65,t:1.6,k:'betta',tw:1},
- {n:'Koi',p:25,po:3.11,oc:0,s:1.05,t:1.6,k:'koi'},
- {n:'Discus',p:30,po:2.77,oc:0,s:0.8,t:1.4,k:'disc'},
- {n:'Nile perch',p:35,po:2.42,oc:0,s:1.45,t:1.35,k:'perch'},
- {n:'Axolotl',p:45,po:1.73,oc:0,s:0.85,t:1.25,k:'axo'},
- {n:'Sturgeon',p:50,po:1.38,oc:0,s:1.5,t:1.6,k:'sturg',tw:1},
- {n:'Arapaima',p:55,po:1.25,oc:0,s:1.65,t:1.5,k:'arap',tw:1},
- {n:'Sardine',p:3,po:0,oc:14.6,s:0.55,t:2.1,k:'sard'},
- {n:'Clownfish',p:10,po:0,oc:7.3,s:0.6,t:1.8,k:'clown'},
- {n:'Flying fish',p:20,po:0,oc:3.32,s:0.85,t:1.6,k:'fly',tw:1},
- {n:'Parrotfish',p:25,po:0,oc:2.99,s:1.05,t:1.5,k:'parrot'},
- {n:'Salmon',p:30,po:0,oc:2.65,s:1.15,t:1.5,k:'salm',tw:1},
- {n:'Mahi-mahi',p:35,po:0,oc:2.32,s:1.35,t:1.5,k:'mahi',tw:1},
- {n:'Ocean sunfish',p:40,po:0,oc:1.66,s:1.5,t:1.3,k:'mola'},
- {n:'Nautilus',p:40,po:0,oc:1.66,s:0.85,t:1.25,k:'naut'},
- {n:'Anglerfish',p:55,po:0,oc:1.19,s:1.05,t:1.1,k:'angler'},
- {n:'Coelacanth',p:60,po:0,oc:1,s:1.4,t:1.1,k:'coel'},
+ {n:'Goldfish',p:5,po:10.83,oc:5.75,s:0.65,t:2,k:'gold'},
+ {n:'Rainbow trout',p:15,po:5.77,oc:4.79,s:1,t:1.7,k:'trout'},
+ {n:'Betta',p:20,po:3.61,oc:3.83,s:0.65,t:1.6,k:'betta',tw:1},
+ {n:'Koi',p:25,po:3.25,oc:3.51,s:1.05,t:1.6,k:'koi'},
+ {n:'Discus',p:30,po:2.89,oc:1.92,s:0.8,t:1.4,k:'disc'},
+ {n:'Nile perch',p:35,po:1.73,oc:0,s:1.45,t:1.35,k:'perch'},
+ {n:'Axolotl',p:45,po:1.15,oc:0.7,s:0.85,t:1.25,k:'axo'},
+ {n:'Sturgeon',p:50,po:0.94,oc:0.64,s:1.5,t:1.6,k:'sturg',tw:1},
+ {n:'Arapaima',p:55,po:0.79,oc:0,s:1.65,t:1.5,k:'arap',tw:1},
+ {n:'Sardine',p:3,po:0,oc:6.39,s:0.55,t:2.1,k:'sard'},
+ {n:'Clownfish',p:10,po:0,oc:5.75,s:0.6,t:1.8,k:'clown'},
+ {n:'Flying fish',p:20,po:0,oc:3.83,s:0.85,t:1.6,k:'fly',tw:1},
+ {n:'Parrotfish',p:25,po:0,oc:2.88,s:1.05,t:1.5,k:'parrot'},
+ {n:'Salmon',p:30,po:0,oc:2.56,s:1.15,t:1.5,k:'salm',tw:1},
+ {n:'Mahi-mahi',p:35,po:0,oc:1.66,s:1.35,t:1.5,k:'mahi',tw:1},
+ {n:'Ocean sunfish',p:40,po:0,oc:1.09,s:1.5,t:1.3,k:'mola'},
+ {n:'Nautilus',p:40,po:0,oc:1.09,s:0.85,t:1.25,k:'naut'},
+ {n:'Anglerfish',p:55,po:0,oc:0.7,s:1.05,t:1.1,k:'angler'},
+ {n:'Coelacanth',p:60,po:0,oc:0.58,s:1.4,t:1.1,k:'coel'},
  {n:'Leech',p:-5,po:2.97,oc:0,s:0.6,t:1.8,k:'leech',yell:'Eww! A leech!'},
  {n:'Crayfish',p:-10,po:2.37,oc:0,s:0.8,t:1.8,k:'cray',tw:1,yell:'Ouch! A crayfish!'},
  {n:'Water bug',p:-15,po:2.08,oc:0,s:0.65,t:1.8,k:'bug',tw:1,yell:'Ouch! It bit your toe!'},
@@ -951,9 +951,12 @@ let safe=3,taunt=-1;const thieved=s=>{if(s.p<=0||s.k=='whale')return false;if(sa
 const TAUNTS=['Watch the sky!','Too slow!','Thanks for lunch!','Easy fishing!','Mine now!','Look up next time!'];
 let cast=null,bite=null,caught=null,bend=0,ready0=0;
 let best=0;try{best=+localStorage.getItem('pond-best')||0}catch{}
+// no creature turns up again until a few others have had a go; the swap is always good for good and bad for bad
+const lately=[],kindOf=s=>s.k=='whale'?9:Math.sign(s.p);
+function fresh(any){let s=pick(any);const k=kindOf(s);if(k<9)for(let i=0;i<60&&lately.includes(s);i++){const n=pick(any);if(kindOf(n)==k)s=n}lately.push(s);if(lately.length>10)lately.shift();return s}
 function pick(any){const k=world=='pond'?'po':'oc';for(;;){let n=Math.random()*SP.reduce((a,s)=>a+s[k],0);const s=SP.find(s=>(n-=s[k])<0)||SP[0];if(s.k!='whale'||!any&&!fish.some(f=>f.sp.k=='whale'))return s}}
-function spawn(any){if(party)return{id:++fid,sp:pick(any),d:1,x:rnd(-.8,.8),z:rnd(.1,.9),a:rnd(-3.1,3.1),ph:rnd(0,9),nb:rnd(0,1),age:0,life:any?rnd(3,26):rnd(12,28)};
- const sp=pick(any),d=Math.random()<.5?1:-1;return{id:++fid,sp,d,x:any?rnd(-1,1):-d*1.35,z:sp.k=='whale'?rnd(.4,.8):rnd(.12,.95),ph:rnd(0,9),nb:rnd(0,1)}}
+function spawn(any){if(party)return{id:++fid,sp:fresh(any),d:1,x:rnd(-.8,.8),z:rnd(.1,.9),a:rnd(-3.1,3.1),ph:rnd(0,9),nb:rnd(0,1),age:0,life:any?rnd(3,26):rnd(12,28)};
+ const sp=fresh(any),d=Math.random()<.5?1:-1;return{id:++fid,sp,d,x:any?rnd(-1,1):-d*1.35,z:sp.k=='whale'?rnd(.4,.8):rnd(.12,.95),ph:rnd(0,9),nb:rnd(0,1)}}
 const TIP={bite:()=>bite&&bite.f.sp.k=='whale'?'So heavy! Keep pulling hard!':motion?'Pull back!':'Swipe down!'}; // no other hints while playing
 function tip(s,hot){$('tipt').textContent=s;$('tip').className=hot?'hot':'';$('tip').hidden=!s}
 function set(m){mode=m;tMode=0;tip(TIP[m]?TIP[m]():'',m=='bite')}

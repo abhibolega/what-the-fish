@@ -14,8 +14,12 @@ self.addEventListener("fetch", e => {
   if (r.method !== "GET" || (u.origin !== location.origin && !FONTS.test(r.url))) return;
   const page = r.mode === "navigate", key = page ? new URL("./", self.registration.scope).href : r.url;
   const live = FONTS.test(r.url) ? fetch(r) : fetch(r.url, { cache: "no-cache", credentials: "same-origin" });
-  e.respondWith(live.then(res => {
+  const saved = async () => (await caches.open(C)).match(key);
+  const net = live.then(res => {
     if (res.ok || res.type === "opaque") { const copy = res.clone(); e.waitUntil(caches.open(C).then(c => c.put(key, copy)).catch(() => {})); }
     return res;
-  }).catch(async () => (await (await caches.open(C)).match(key)) || Response.error()));
+  });
+  // With a very weak signal, don't keep the player waiting: after 5 seconds the saved copy opens.
+  const slow = new Promise(ok => setTimeout(async () => { const s = page && await saved().catch(() => null); if (s) ok(s); }, 5000));
+  e.respondWith(Promise.race([net, slow]).catch(async () => (await saved()) || Response.error()));
 });

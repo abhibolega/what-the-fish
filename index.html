@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229174338">
+<meta name="wtf-build" content="20261229184848">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -3157,7 +3157,7 @@ return{open:open2,frame,icon,get on(){return on},chipsShow,spitOut,gary,otterFac
 })():null;
 if(SHOP){SHOP.otterFace($('shO'));{const x=$('shU').getContext('2d');x.scale(2,2);x.fillStyle='#ffab1f';x.beginPath();x.arc(24,24,23,0,7);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.arc(24,24,17,0,7);x.fill();x.translate(24,24);sprite(x,SP.find(s=>s.n=='Rohu'),28,0)}$('shG').onclick=()=>SHOP.open('start');$('shE').onclick=()=>SHOP.open('end');ownLoad();tally()}
 // someone who came from such a picture: counted once, then the address goes back to normal
-if(location.search=='?pic'||location.search=='?qr'){const qr=location.search=='?qr';let n=0;const go=setInterval(()=>{const on=window.goatcounter&&goatcounter.count;if(!on&&++n<20)return;clearInterval(go);if(on)qr?tallyUp('from-qr','scanned the code on a computer'):tallyUp('from-picture','came from a shared picture');history.replaceState(null,'',location.pathname+location.hash)},500)}
+if(['?pic','?qr','?video','?poster'].includes(location.search)){const from=location.search.slice(1);let n=0;const go=setInterval(()=>{const on=window.goatcounter&&goatcounter.count;if(!on&&++n<20)return;clearInterval(go);if(on)tallyUp(...{qr:['from-qr','scanned the code on a computer'],pic:['from-picture','came from a shared picture'],video:['from-video','scanned the code in the video'],poster:['from-poster','scanned the code on a poster']}[from]);history.replaceState(null,'',location.pathname+location.hash)},500)}
 /* ---------- loop ---------- */
 let last=0;function loop(t){if(amb&&bgm!=(world=='ocean'&&!party?'ocean':'pond'))level();const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(shared())net(dt);if(!paused||party&&!hold)step(dt,paused);if(SHOP&&SHOP.on)try{SHOP.frame(dt)}catch(e){console.warn(e)}else draw();if(SHOP)SHOP.chipsShow();if(topOn)topMine();ordTick(dt);walkStep(dt);chTick();emTick(dt);mug(paused?0:dt);disShow();hiFace();if(!$('stats').hidden&&!$('pC').hidden)stage();requestAnimationFrame(loop)}
 /* phones only, held upright */

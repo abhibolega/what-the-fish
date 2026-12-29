@@ -41,7 +41,7 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Crocodile', 0, true, true),
   ('Octopus', 0, true, true),
   ('Shark', 0, true, true),
-  ('Whale', 200, true, true),
+  ('Whale', 500, true, true),
   ('Chital', 25, true, false),
   ('Boal', 40, true, false),
   ('Tuna', 35, false, true),

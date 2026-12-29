@@ -536,8 +536,8 @@ end $$;
 revoke all on function public.wtf_reset_code(text), public.wtf_reset(text,text,text,text) from public, anon, authenticated;
 grant execute on function public.wtf_reset(text,text,text,text) to anon;
 
--- ------------------------------------------------------------------ chat in the ocean
--- Everyone fishing in the ocean shares one chat. Only a logged-in player can write, under their own display name.
+-- ------------------------------------------------------------------ chat
+-- Everyone fishing in the ocean shares one chat, and every pond party has its own. Only a logged-in player can write, under their own display name.
 -- Messages show for an hour and are deleted after a day. Players, hidden messages and reports are never sent out.
 create table if not exists public.wtf_chat (
   id bigserial primary key,
@@ -546,6 +546,7 @@ create table if not exists public.wtf_chat (
   sent timestamptz not null default now(),
   hidden boolean not null default false
 );
+alter table public.wtf_chat add column if not exists room text not null default '';   -- '' is the ocean, otherwise the code of a pond party
 create index if not exists wtf_chat_sent on public.wtf_chat (sent);
 create table if not exists public.wtf_chat_reports (
   id bigint not null references public.wtf_chat(id) on delete cascade,
@@ -633,7 +634,8 @@ begin
 end $$;
 create or replace view public.wtf_chat_log with (security_invoker = true) as
   select c.id, c.sent at time zone 'Asia/Kolkata' as sent, p.display_name, c.username, c.body, c.hidden,
-         (select count(*) from public.wtf_chat_reports r where r.id = c.id) as reports
+         (select count(*) from public.wtf_chat_reports r where r.id = c.id) as reports,
+         case when c.room = '' then 'Ocean' else 'party ' || upper(c.room) end as place
   from public.wtf_chat c join public.players p using (username) order by c.id desc;
 revoke all on public.wtf_chat_log from public, anon, authenticated;
 
@@ -660,13 +662,15 @@ begin
 end $$;
 
 -- Say something. why: login, muted, empty, long, private (links, phone numbers, addresses), rude, slow, again
-create or replace function public.wtf_say(p_username text, p_hash text, p_text text)
+drop function if exists public.wtf_say(text,text,text);
+create or replace function public.wtf_say(p_username text, p_hash text, p_text text, p_room text default '')
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare u text := lower(p_username); s text; d text; last_at timestamptz; last_body text; n int; v_id bigint;
 begin
   if not exists (select 1 from public.players where username = u and hash = p_hash) then
     return jsonb_build_object('ok', false, 'why', 'login');
   end if;
+  if coalesce(p_room, '') !~ '^([a-z]{4})?$' then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
   if exists (select 1 from public.wtf_chat_mutes where username = u and until > now()) then return jsonb_build_object('ok', false, 'why', 'muted'); end if;
   s := btrim(regexp_replace(regexp_replace(coalesce(p_text, ''), '[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]', '', 'g'), '[[:space:][:cntrl:]]+', ' ', 'g'));
   if s = '' then return jsonb_build_object('ok', false, 'why', 'empty'); end if;
@@ -682,18 +686,19 @@ begin
   if n >= 10 or last_at > now() - interval '1.5 seconds' then return jsonb_build_object('ok', false, 'why', 'slow'); end if;
   if lower(last_body) = lower(s) and last_at > now() - interval '30 seconds' then return jsonb_build_object('ok', false, 'why', 'again'); end if;
   delete from public.wtf_chat where sent < now() - interval '1 day';
-  insert into public.wtf_chat (username, body) values (u, s) returning id into v_id;
+  insert into public.wtf_chat (username, body, room) values (u, s, coalesce(p_room, '')) returning id into v_id;
   return jsonb_build_object('ok', true, 'id', v_id);
 end $$;
 
 -- What was said after message p_after, during the last hour, the newest 20 at most. who: a stable tag for "hide this player", not the username.
-create or replace function public.wtf_talk(p_after bigint default 0, p_username text default null, p_hash text default null)
+drop function if exists public.wtf_talk(bigint,text,text);
+create or replace function public.wtf_talk(p_after bigint default 0, p_username text default null, p_hash text default null, p_room text default '')
 returns jsonb language sql stable security definer set search_path = public as $$
   with me as (select username from public.players where username = lower(p_username) and hash = p_hash),
-  m as (select c.* from public.wtf_chat c where c.sent > now() - interval '1 hour' and not c.hidden and c.id > coalesce(p_after, 0) order by c.id desc limit 20)
+  m as (select c.* from public.wtf_chat c where c.room = coalesce(p_room, '') and c.sent > now() - interval '1 hour' and not c.hidden and c.id > coalesce(p_after, 0) order by c.id desc limit 20)
   select jsonb_build_object('ok', true,
     'last', coalesce((select max(id) from public.wtf_chat), 0),
-    'gone', coalesce((select jsonb_agg(id) from public.wtf_chat where hidden and sent > now() - interval '1 hour'), '[]'::jsonb),
+    'gone', coalesce((select jsonb_agg(id) from public.wtf_chat where hidden and room = coalesce(p_room, '') and sent > now() - interval '1 hour'), '[]'::jsonb),
     'msgs', coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'name', p.display_name, 'text', m.body, 'look', s.look,
               'who', left(md5('who:' || p.salt || m.username), 12), 'me', m.username = (select username from me)) order by m.id)
             from m join public.players p using (username) left join public.wtf_stats s using (username)), '[]'::jsonb))
@@ -718,9 +723,9 @@ begin
   end if;
   return jsonb_build_object('ok', true);
 end $$;
-revoke all on function public.wtf_ban_word(text,boolean), public.wtf_mute(text,int), public.wtf_is_rude(text), public.wtf_say(text,text,text),
-  public.wtf_talk(bigint,text,text), public.wtf_report(text,text,bigint) from public, anon, authenticated;
-grant execute on function public.wtf_say(text,text,text), public.wtf_talk(bigint,text,text), public.wtf_report(text,text,bigint) to anon;
+revoke all on function public.wtf_ban_word(text,boolean), public.wtf_mute(text,int), public.wtf_is_rude(text), public.wtf_say(text,text,text,text),
+  public.wtf_talk(bigint,text,text,text), public.wtf_report(text,text,bigint) from public, anon, authenticated;
+grant execute on function public.wtf_say(text,text,text,text), public.wtf_talk(bigint,text,text,text), public.wtf_report(text,text,bigint) to anon;
 
 notify pgrst, 'reload schema';
 

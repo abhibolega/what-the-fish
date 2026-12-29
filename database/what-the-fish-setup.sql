@@ -171,11 +171,29 @@ alter table public.wtf_stats add column if not exists look text;
 -- Gharials the player has saved up. Each one stops one crocodile.
 alter table public.wtf_stats add column if not exists gharials int not null default 0;
 
+-- The shop. All time ocean points are the money; This week is never touched by spending.
+-- To change a price, edit it here and run the file again. uses: sharks, crabs or catches one purchase is good for.
+create table if not exists public.wtf_goods (
+  item  text primary key,
+  price int not null check (price > 0),
+  uses  int not null check (uses > 0)
+);
+insert into public.wtf_goods (item, price, uses) values
+  ('syrup', 300, 1),                                   -- Shark antidote
+  ('mitt',  600, 5),                                   -- Crab mitts
+  ('crow',  500, 50)                                   -- Scarecrow
+on conflict (item) do update set price = excluded.price, uses = excluded.uses;
+alter table public.wtf_goods enable row level security;
+revoke all on public.wtf_goods from public, anon, authenticated;
+alter table public.wtf_stats add column if not exists bag jsonb not null default '{}'::jsonb;   -- what is left of each item
+alter table public.wtf_stats add column if not exists spent bigint not null default 0;          -- points ever spent
+alter table public.wtf_stats add column if not exists last_buy text;                            -- so a retry never pays twice
+
 -- What the game shows a player about themselves (internal helper).
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
-           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials)
+           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag)
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
 
@@ -229,12 +247,16 @@ revoke all on function public.wtf_name(text,text,text) from public, anon, authen
 grant execute on function public.wtf_name(text,text,text) to anon;
 
 -- Record a batch of catches, for example {"Hilsa": 1, "Red crab": 2}, and maybe a finished pond game.
+-- p_used says which shop items helped, for example {"mitt": {"Red crab": 1}, "syrup": 1, "crow": 3}. Nothing counts
+-- unless the player owns it and the batch really holds such a catch.
+drop function if exists public.wtf_log(text,text,text,text,jsonb,jsonb);
 create or replace function public.wtf_log(p_username text, p_hash text, p_batch text, p_world text,
-  p_catches jsonb, p_game jsonb default null)
+  p_catches jsonb, p_game jsonb default null, p_used jsonb default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   u text := lower(p_username); s public.wtf_stats; k text; v jsonb; n int; pts int;
   total int := 0; whales int := 0; gained bigint := 0; c jsonb; secs numeric; t numeric; w numeric; sc int;
+  b jsonb; left_n int; sharks int := 0;
 begin
   if not exists (select 1 from public.players where username = u and hash = p_hash) then
     return jsonb_build_object('ok', false, 'why', 'login');
@@ -255,6 +277,7 @@ begin
     n := (v::text)::int;
     total := total + n; gained := gained + n::bigint * pts;
     if k = 'Whale' then whales := n; end if;
+    if k like '%hark' then sharks := sharks + n; end if;
     c := jsonb_set(c, array[k], to_jsonb(coalesce((c ->> k)::int, 0) + n));
   end loop;
   if total > 40 or whales > 2 then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
@@ -274,7 +297,32 @@ begin
     end if;
   end if;
 
+  b := s.bag;
+  if jsonb_typeof(p_used) = 'object' then
+    left_n := coalesce((b ->> 'mitt')::int, 0);         -- a crab costs nothing while the mitts last
+    if left_n > 0 and jsonb_typeof(p_used -> 'mitt') = 'object' then
+      for k, v in select * from jsonb_each(p_used -> 'mitt') loop
+        select points into pts from public.wtf_species where name = k and name like '% crab' and points < 0;
+        if found and v::text ~ '^[0-9]{1,2}$' then
+          n := least(left_n, (v::text)::int, coalesce((p_catches ->> k)::int, 0));
+          left_n := left_n - n; gained := gained - n::bigint * pts;
+        end if;
+      end loop;
+      b := jsonb_set(b, '{mitt}', to_jsonb(left_n));
+    end if;
+    left_n := coalesce((b ->> 'syrup')::int, 0);        -- a shark spits the player out, with 40 points
+    if left_n > 0 and coalesce(p_used ->> 'syrup', '') ~ '^[0-9]{1,2}$' then
+      n := least(left_n, (p_used ->> 'syrup')::int, sharks);
+      b := jsonb_set(b, '{syrup}', to_jsonb(left_n - n)); gained := gained + n * 40;
+    end if;
+    left_n := coalesce((b ->> 'crow')::int, 0);         -- the scarecrow lasts a number of catches
+    if left_n > 0 and coalesce(p_used ->> 'crow', '') ~ '^[0-9]{1,2}$' then
+      b := jsonb_set(b, '{crow}', to_jsonb(left_n - least(left_n, (p_used ->> 'crow')::int, total)));
+    end if;
+  end if;
+
   update public.wtf_stats set
+    bag = b,
     -- the game starts a new batch at every gharial, so within one batch gharials always come before crocodiles
     gharials = greatest(0, least(99, gharials + coalesce((p_catches ->> 'Gharial')::int, 0)) - coalesce((p_catches ->> 'Crocodile')::int, 0)),
     ocean = ocean + case when p_world = 'ocean' then gained else 0 end,
@@ -288,6 +336,37 @@ begin
   end if;
   return public.wtf_view(u);
 end $$;
+
+-- Buy one item. The points leave the All time tally and the item goes into the player's bag, together or not at all.
+create or replace function public.wtf_buy(p_username text, p_hash text, p_id text, p_item text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); s public.wtf_stats; o public.wtf_goods; have int;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  select * into o from public.wtf_goods where item = p_item;
+  if not found or p_id is null or length(p_id) not between 8 and 40 then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+  insert into public.wtf_stats (username) values (u) on conflict (username) do nothing;
+  select * into s from public.wtf_stats where username = u for update;
+  if s.last_buy = p_id then return public.wtf_view(u); end if;
+  if s.ocean < o.price then return public.wtf_view(u) || jsonb_build_object('ok', false, 'why', 'poor', 'price', o.price); end if;
+  have := coalesce((s.bag ->> p_item)::int, 0);
+  if have + o.uses > 999 then return jsonb_build_object('ok', false, 'why', 'full'); end if;
+  update public.wtf_stats set ocean = ocean - o.price, spent = spent + o.price, last_buy = p_id,
+    bag = jsonb_set(bag, array[p_item], to_jsonb(have + o.uses)) where username = u;
+  return public.wtf_view(u);
+end $$;
+revoke all on function public.wtf_buy(text,text,text,text) from public, anon, authenticated;
+grant execute on function public.wtf_buy(text,text,text,text) to anon;
+
+-- What is on sale, so the game always shows the prices above.
+create or replace function public.wtf_shop()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(item, jsonb_build_object('price', price, 'uses', uses)), '{}'::jsonb) from public.wtf_goods
+$$;
+revoke all on function public.wtf_shop() from public, anon, authenticated;
+grant execute on function public.wtf_shop() to anon;
 
 -- Top ocean fishers, all time or this week. Shows display names only, never usernames.
 create or replace function public.wtf_top(p_week boolean default false)
@@ -370,9 +449,9 @@ revoke all on function public.wtf_board(boolean,text,text), public.wtf_swim(text
 grant execute on function public.wtf_board(boolean,text,text), public.wtf_swim(text,boolean) to anon;
 
 revoke all on function public.wtf_view(text), public.wtf_me(text,text,int),
-  public.wtf_log(text,text,text,text,jsonb,jsonb), public.wtf_top(boolean) from public, anon, authenticated;
+  public.wtf_log(text,text,text,text,jsonb,jsonb,jsonb), public.wtf_top(boolean) from public, anon, authenticated;
 grant execute on function public.wtf_me(text,text,int),
-  public.wtf_log(text,text,text,text,jsonb,jsonb), public.wtf_top(boolean) to anon;
+  public.wtf_log(text,text,text,text,jsonb,jsonb,jsonb), public.wtf_top(boolean) to anon;
 
 -- Forgotten passwords. Nobody can read a password here, not even you: only a scrambled form is stored. To help someone,
 -- make a one-time code in the SQL Editor and send it to them:
@@ -421,4 +500,6 @@ end $$;
 revoke all on function public.wtf_reset_code(text), public.wtf_reset(text,text,text,text) from public, anon, authenticated;
 grant execute on function public.wtf_reset(text,text,text,text) to anon;
 
-select 'What the Fish is ready' as result, count(*) as creatures from public.wtf_species;
+notify pgrst, 'reload schema';
+
+select 'What the Fish is ready' as result, count(*) as creatures, (select count(*) from public.wtf_goods) as shop_items from public.wtf_species;

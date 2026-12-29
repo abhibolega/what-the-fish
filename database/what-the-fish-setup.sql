@@ -187,13 +187,14 @@ alter table public.wtf_goods enable row level security;
 revoke all on public.wtf_goods from public, anon, authenticated;
 alter table public.wtf_stats add column if not exists bag jsonb not null default '{}'::jsonb;   -- what is left of each item
 alter table public.wtf_stats add column if not exists spent bigint not null default 0;          -- points ever spent
+alter table public.wtf_stats add column if not exists order_day date;                           -- the last daily order collected
 alter table public.wtf_stats add column if not exists last_buy text;                            -- so a retry never pays twice
 
 -- What the game shows a player about themselves (internal helper).
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
-           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent)
+           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent, 'order_day', s.order_day)
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
 
@@ -367,6 +368,41 @@ returns jsonb language sql stable security definer set search_path = public as $
 $$;
 revoke all on function public.wtf_shop() from public, anon, authenticated;
 grant execute on function public.wtf_shop() to anon;
+
+-- The shopkeeper's order of the day, the same for everyone, changing at midnight in India. The phone counts the progress;
+-- k says which order it is (the game has the words), and the gift takes turns.
+create or replace function public.wtf_order_of(p_day date)
+returns jsonb language sql immutable set search_path = public as $$
+  select jsonb_build_object('day', p_day, 'k', (n * 3) % 8,
+    'gift', (array['syrup', 'mitt', 'crow'])[n % 3 + 1], 'uses', (array[1, 2, 10])[n % 3 + 1]) from (select p_day - date '2026-01-01' as n) x
+$$;
+create or replace function public.wtf_order()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select public.wtf_order_of((now() at time zone 'Asia/Kolkata')::date)
+$$;
+
+-- Collect the gift, once per order. Yesterday's can still be collected, so finishing just before midnight is safe.
+create or replace function public.wtf_gift(p_username text, p_hash text, p_day text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); s public.wtf_stats; o jsonb; d date; today date := (now() at time zone 'Asia/Kolkata')::date; g text;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  if coalesce(p_day, '') !~ '^20[0-9]{2}-[01][0-9]-[0-3][0-9]$' then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+  begin d := p_day::date; exception when others then return jsonb_build_object('ok', false, 'why', 'bad'); end;
+  if d not in (today, today - 1) then return jsonb_build_object('ok', false, 'why', 'late'); end if;
+  insert into public.wtf_stats (username) values (u) on conflict (username) do nothing;
+  select * into s from public.wtf_stats where username = u for update;
+  if s.order_day is null or s.order_day < d then
+    o := public.wtf_order_of(d); g := o ->> 'gift';
+    update public.wtf_stats set order_day = d,
+      bag = jsonb_set(bag, array[g], to_jsonb(least(999, coalesce((s.bag ->> g)::int, 0) + (o ->> 'uses')::int))) where username = u;
+  end if;
+  return public.wtf_view(u);
+end $$;
+revoke all on function public.wtf_order_of(date), public.wtf_order(), public.wtf_gift(text,text,text) from public, anon, authenticated;
+grant execute on function public.wtf_order(), public.wtf_gift(text,text,text) to anon;
 
 -- Top ocean fishers, all time or this week. Shows display names only, never usernames.
 create or replace function public.wtf_top(p_week boolean default false)

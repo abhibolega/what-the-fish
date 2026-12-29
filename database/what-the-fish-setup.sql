@@ -181,7 +181,7 @@ create table if not exists public.wtf_goods (
 insert into public.wtf_goods (item, price, uses) values
   ('syrup', 300, 1),                                   -- Shark antidote
   ('mitt',  600, 5),                                   -- Crab mitts
-  ('crow',  500, 50)                                   -- Scarecrow
+  ('crow', 3000, 50)                                   -- Scarecrow
 on conflict (item) do update set price = excluded.price, uses = excluded.uses;
 alter table public.wtf_goods enable row level security;
 revoke all on public.wtf_goods from public, anon, authenticated;

@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229071729">
+<meta name="wtf-build" content="20261229074935">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -112,13 +112,13 @@ button.alt{background:#c3ebee}button.sm{min-height:44px;padding:6px 16px;font-si
 .card{position:relative;border-radius:0 0 28px 28px;padding-top:12px;margin-top:14px;background:linear-gradient(#f3fcfc,#d3f1f3)}
 .card::before{content:"";position:absolute;inset:-13px 0 auto;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14'%3E%3Cpath d='M0 14V8Q12-6 24 6T48 8V14Z' fill='%23f3fcfc'/%3E%3C/svg%3E") 0 0/48px 14px round}
 .card.slim{padding:12px 18px;border-radius:999px;margin:0}.card.slim::before{display:none}
-.menu{width:100%;max-width:430px;display:grid;gap:12px;margin-top:-52px}.ttl{margin:0 56px 0 0}.logo{display:block;width:100%;height:auto}
+.tab :is(.card,.menu){max-width:480px}.menu{width:100%;max-width:430px;display:grid;gap:12px;margin-top:-52px}.ttl{margin:0 56px 0 0}.logo{display:block;width:100%;height:auto}
 #acct{margin:0;background:linear-gradient(#f3fcfc,#d3f1f3)}#acct .sm{background:var(--mari)}
 .more{display:flex;gap:10px;justify-content:center}.more .sm{flex:1;background:#e9f9fa}
 .made{color:#fff;margin:2px 0 0}#gate .made{color:inherit}
 .bar{display:flex;align-items:center;gap:10px;margin:0 0 10px}.bar h1{flex:1;margin:0;font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.bar h1{line-height:1.3}#acc .bar h1,#lob .bar h1{text-align:start}.bar .sm{padding:6px 14px;font-size:15px}
 #hud{top:env(safe-area-inset-top,0px)}
-#side{position:fixed;z-index:1;right:8px;top:calc(174px + var(--sat));display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}.atsea #side{top:calc(185px + var(--sat))}#slb{display:flex;align-items:center;gap:4px;height:32px;padding:0 12px 0 5px;border-radius:99px;color:#fff;background:linear-gradient(#b8701fd9,#7d430fe6);box-shadow:inset 0 0 0 1.5px #ffffff59;font-size:16px}#slb[hidden]{display:none}#slb b{font-weight:800;text-shadow:0 1px 2px #4a2606}#slc{width:40px;height:28px}#slb.pop{animation:gpop .7s ease-out;transform-origin:100% 50%}#ghb{display:flex;align-items:center;gap:3px;height:32px;padding:0 10px 0 6px;border-radius:99px;color:#fff;background:linear-gradient(#5c8a2ec9,#34581bd9);box-shadow:inset 0 0 0 1.5px #ffffff59;pointer-events:none;font-size:17px}#ghb b{font-weight:800;text-shadow:0 1px 2px #1d3310}#ghc{width:44px;height:28px}#ghb.pop{animation:gpop .7s ease-out}@keyframes gpop{0%{transform:scale(.2)}45%{transform:scale(1.5)}100%{transform:scale(1)}}#tip.small span{font-size:19px}.atsea:has(#side>:not([hidden])) #tip{top:calc(226px + var(--sat))}.atsea:has(#ghb:not([hidden])):has(#slb:not([hidden])) #tip{top:calc(264px + var(--sat))}
+#side{position:fixed;z-index:1;right:8px;top:calc(174px + var(--sat));display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}.atsea #side{top:calc(185px + var(--sat))}#slb{display:flex;flex-direction:column;align-items:center;padding:3px 9px 4px;border-radius:15px;color:#fff;background:linear-gradient(#b8701fd9,#7d430fe6);box-shadow:inset 0 0 0 1.5px #ffffff59;font-size:13px;line-height:1.15;white-space:nowrap}#slb[hidden]{display:none}#slb b{font-weight:800;text-shadow:0 1px 2px #4a2606}#slc{width:40px;height:28px;margin:-1px 0 -1px}#slb.pop{animation:gpop .7s ease-out;transform-origin:100% 50%}#ghb{display:flex;align-items:center;gap:3px;height:32px;padding:0 10px 0 6px;border-radius:99px;color:#fff;background:linear-gradient(#5c8a2ec9,#34581bd9);box-shadow:inset 0 0 0 1.5px #ffffff59;pointer-events:none;font-size:17px}#ghb b{font-weight:800;text-shadow:0 1px 2px #1d3310}#ghc{width:44px;height:28px}#ghb.pop{animation:gpop .7s ease-out}@keyframes gpop{0%{transform:scale(.2)}45%{transform:scale(1.5)}100%{transform:scale(1)}}#tip.small span{font-size:19px}.atsea:has(#side>:not([hidden])) #tip{top:calc(226px + var(--sat))}.atsea:has(#ghb:not([hidden])):has(#slb:not([hidden])) #tip{top:calc(284px + var(--sat))}
 #dis{position:fixed;z-index:1;left:14px;top:max(43%,calc(350px + var(--sat)));width:92px;min-height:0;padding:5px 5px 7px;border-radius:12px;background:#fff;transform:rotate(-5deg);box-shadow:0 5px 14px #02202c66;animation:disin .45s ease-out}#dis canvas{display:block;width:82px;height:102px;border-radius:8px}#dis b{display:block;margin-top:5px;padding:5px 0;border-radius:8px;background:var(--mari);font-size:16px;font-weight:800;line-height:1.1}@keyframes disin{0%{transform:translateX(-130px) rotate(-24deg)}70%{transform:translateX(6px) rotate(-1deg)}100%{transform:rotate(-5deg)}}body:has(.over:not([hidden])) #dis{visibility:hidden}
 #disE{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 14px;padding:8px 16px 8px 8px;background:#fff;text-align:left}#end #disE{border-radius:20px}#disE[hidden]{display:none}#disE canvas{flex:none;width:64px;height:80px;border-radius:10px}@media(prefers-reduced-motion:reduce){#dis{animation:none}}
 #seabar{position:fixed;left:0;right:0;top:calc(74px + var(--sat));height:0;pointer-events:none}#mug{position:absolute;right:4px;top:-16px;width:176px;height:124px}
@@ -293,6 +293,13 @@ if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('l
 <script>
 {
 const $=i=>document.getElementById(i), cv=$('c');let g=cv.getContext('2d');
+/* Tablets, held upright: the page is laid out as if on a large phone and the browser enlarges it to fill the glass, so
+ everything keeps its proportions. PX is how many real dots there are to one of ours. */
+const TAB=(()=>{const a=Math.min(screen.width,screen.height);return matchMedia('(pointer:coarse)').matches&&a>600&&a<=1150})(),
+ PX=()=>(devicePixelRatio||1)*(TAB?Math.max(1,Math.min(screen.width,screen.height)/innerWidth):1);
+if(TAB){const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);document.querySelector('meta[name=viewport]').content='width='+Math.max(500,Math.min(660,Math.round(860*a/b)))+',user-scalable=no,viewport-fit=cover';document.documentElement.classList.add('tab')}
+// a screen that has been turned, or a tablet whose own upright is sideways: how far the picture is turned from the sensors
+const turned=()=>{const o=screen.orientation;return((o&&o.angle!=null?o.angle:window.orientation||0)*Math.PI/180)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rnd=(a,b)=>a+Math.random()*(b-a);
 // n name, p points, po / oc how common in the pond / the ocean, s size, t seconds you get to pull,
@@ -419,7 +426,7 @@ const reachOf=new Map(),heavy=s=>s.k=='whale'||s.k=='merm';
 const DEX=[...SP].sort((a,b)=>{const g=s=>s.k=='whale'?4:s.tag?3:!s.p?2:s.p<0?1:0;return g(a)-g(b)||Math.abs(a.p)-Math.abs(b.p)}); // the order people see
 let world='pond',ocean=0;try{ocean=Math.round(+localStorage.getItem('wtf-ocean'))||0}catch{}
 const tally=()=>{$('tally').hidden=$('coin').hidden=$('seatxt').hidden=world!='ocean';$('goF').hidden=world=='ocean'; // parties are for the pond; the ocean is open to everyone
- $('lead').hidden=!ONLINE;$('tally').textContent='Your ocean tally: '+label(ocean)+(Math.abs(ocean)==1?' point':' points')+(ONLINE&&!U?', saved on this phone only':'')};
+ $('lead').hidden=!ONLINE;$('tally').textContent='Your ocean tally: '+label(ocean)+(Math.abs(ocean)==1?' point':' points')+(ONLINE&&!U?', saved on this '+(TAB?'tablet':'phone')+' only':'')};
 const val=s=>s.tag||(s.k=='ghar'?'Croc guard':sign(s.p)),yell=s=>s.yell?s.yell:s.p>99?'What a catch!':s.p>0?'Nice catch!':'Ouch! A crab!',isBad=s=>!!s.tag||s.p<0,dud=s=>!s.tag&&!s.p,twitch=s=>!!(s.crab||s.tw);
 const sign=p=>(p>0?'+':p?'\u2212':'')+Math.abs(p);
 
@@ -744,7 +751,7 @@ const shared=()=>party||sea;
 // the strip under the picture, by the home bar, goes dark with the dock
 let dockWas='';function dockAt(k){const c=css(mixc([165,98,51],[11,31,66],k));if(c!==dockWas)document.documentElement.style.setProperty('--dock',dockWas=c)}
 function resize(){
- const d=Math.min(devicePixelRatio||1,2);SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;W=innerWidth;H=cv.clientHeight||innerHeight;if(!W||!H)return;
+ const d=TAB?Math.min(2.5,PX(),Math.sqrt(4.2e6/(innerWidth*innerHeight||1))):Math.min(devicePixelRatio||1,2);SAT=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat'))||0;W=innerWidth;H=cv.clientHeight||innerHeight;if(!W||!H)return;
  cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
  back=document.createElement('canvas');back.width=W*d;back.height=H*d;const x=back.getContext('2d');x.scale(d,d);if(party){shown=decks();paintParty(x,shown)}else paint(x);
 }
@@ -1083,7 +1090,7 @@ if(window.WTF_ONLINE&&!window.wtfCount){window.wtfCount=true;const c=document.cr
 function tallyUp(path,title){try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'fish/'+path,title:'What the Fish!: '+title,event:true})}catch{}}
 function begin(){tipHold=0;egg=disNow=disLast=null;disDone=false;disTok++;const w=party?'party':world;tallyUp('start-'+w,{pond:'pond game started',ocean:'ocean trip started',party:'pond party joined'}[w]);unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=ink=null;soot.clear();frogT=9;shiver=0;slow=outT=0;dragging=false;bird=null;mend();fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
  $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready');takePen()}
-function finish(who,up){if(mode=='reel'&&caught)land(true);unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to phone motion';$('home').hidden=party;
+function finish(who,up){if(mode=='reel'&&caught)land(true);unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to '+(TAB?'tablet':'phone')+' motion';$('home').hidden=party;
  if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
  if(bag.length)endGame({score,party:false});
  $('endh').textContent=up?'Time’s up!':'';$('rank').replaceChildren();$('rank').dataset.k='';const nb=score>best;if(nb){best=score;try{localStorage.setItem('pond-best',best)}catch{}}
@@ -1229,25 +1236,26 @@ addEventListener('pointerup',()=>{if(!muted&&!ac)audio()}); // browsers only all
  unlike raw rotationRate axes. A straight shove or tug without rotation is picked up from acceleration. */
 let lean=0,lean0=0,swingH=null,nowH=null; // lean of the phone, its resting direction and its direction now
 const past=(a,n)=>Math.abs(a)<n?0:(Math.abs(a)-n)*Math.sign(a),aimed=()=>{const l=past(Math.abs(lean)>Math.abs(lean0)?lean:lean0,6)*1.3,w=swingH==null||nowH==null?0:past(wrap(nowH-swingH),9)*1.1;return l*w>0?(Math.abs(l)>Math.abs(w)?l:w):l+w};
-let tilt=0,ref=null,seen=0,pt=0,pp=0,rate=0,peak=0;
+const EASE=TAB?1.4:1;let tilt=0,ref=null,seen=0,pt=0,pp=0,rate=0,peak=0;
 const D=Math.PI/180,wrap=a=>((a+540)%360+360)%360-180;
 let oriT=-1e9,motN=0,oriN=0,gv=null;const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
 function onOri(e){
  if(e.beta==null||e.gamma==null)return;seen=1;oriN++;oriT=performance.now();if(!motion)return;
- const b=e.beta*D,c=e.gamma*D,a=(e.alpha||0)*D;held(-Math.cos(b)*Math.sin(c),Math.sin(b),Math.cos(b)*Math.cos(c),
-  -Math.sin(a)*Math.cos(b)-(Math.cos(a)*Math.sin(c)+Math.sin(a)*Math.sin(b)*Math.cos(c)),Math.cos(a)*Math.cos(b)-(Math.sin(a)*Math.sin(c)-Math.cos(a)*Math.sin(b)*Math.cos(c)));
+ const b=e.beta*D,c=e.gamma*D,a=(e.alpha||0)*D,q=turned(),sq=Math.sin(q),cq=Math.cos(q);held(-Math.cos(b)*Math.sin(c),Math.sin(b),Math.cos(b)*Math.cos(c),
+  sq*(Math.cos(a)*Math.cos(c)-Math.sin(a)*Math.sin(b)*Math.sin(c))-cq*Math.sin(a)*Math.cos(b)-(Math.cos(a)*Math.sin(c)+Math.sin(a)*Math.sin(b)*Math.cos(c)),sq*(Math.cos(c)*Math.sin(a)+Math.cos(a)*Math.sin(b)*Math.sin(c))+cq*Math.cos(a)*Math.cos(b)-(Math.sin(a)*Math.sin(c)-Math.cos(a)*Math.sin(b)*Math.cos(c)));
 }
 function gravity(e){ // the backup: which way is down, from the accelerometer
  const q=e.accelerationIncludingGravity;if(!q||q.x==null||q.y==null||q.z==null||performance.now()-oriT<700)return;
  const l=Math.hypot(q.x,q.y,q.z);if(l<2)return;seen=1;if(!motion)return;const k=IOS?-1/l:1/l,v=[q.x*k,q.y*k,q.z*k],w=Math.abs(l-9.8)<4?.5:.15;
  gv=gv?gv.map((a,i)=>lerp(a,v[i],w)):v;const n=Math.hypot(...gv)||1;held(gv[0]/n,gv[1]/n,gv[2]/n,0,0);
 }
-function held(ux,uy,uz,fx,fy){
+function held(vx,vy,uz,fx,fy){
+ const q=turned(),ux=vx*Math.cos(q)-vy*Math.sin(q),uy=vx*Math.sin(q)+vy*Math.cos(q);
  const now=performance.now(),dt=(now-pt)/1000;if(dt<.012)return;
  const pitch=Math.atan2(uy,uz)/D;
- if(dt<.2&&Math.hypot(uy,uz)>.3){rate=lerp(rate,wrap(pitch-pp)/dt,.6);
+ if(dt<.2&&Math.hypot(uy,uz)>.3){rate=lerp(rate,wrap(pitch-pp)*EASE/dt,.6);
   // where the phone rests is learnt while waiting; from the bite on, everything is measured from there
-  if(restP==null)restP=pitch;const away=wrap(pitch-restP);restP=wrap(restP+away*(1-Math.exp(-(mode=='bite'||mode=='reel'?away<0?7:.25:4)*dt)));if(motion&&(mode=='bite'||mode=='reel'))live=Math.max(0,wrap(pitch-restP)+clamp(rate,0,400)*.02);
+  if(restP==null)restP=pitch;const away=wrap(pitch-restP);restP=wrap(restP+away*(1-Math.exp(-(mode=='bite'||mode=='reel'?away<0?7:.25:4)*dt)));if(motion&&(mode=='bite'||mode=='reel'))live=Math.max(0,wrap(pitch-restP)*EASE+clamp(rate,0,400)*.02);
   gesture()}else{rate=0;if(dt>=.2)restP=pitch}
  pt=now;pp=pitch;
  const r=Math.asin(clamp(-ux,-1,1))/D,s=past(r,4);lean=lerp(lean,r,.35);if(rate>-60)lean0=lean; // the lean as the flick begins
@@ -1262,7 +1270,7 @@ function gesture(){
 }
 function onMot(e){
  motN++;gravity(e);
- const a=e.acceleration;if(!motion||!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);
+ const a=e.acceleration;if(!motion||!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z)*EASE;
  if(mode=='bite'&&heavy(bite.f.sp)){if(m>13)ha=Math.max(ha,m);if(ha&&m<ha*.6){const p=(ha-8)/22;ha=0;doPull(p)}}
  else if(mode=='bite'&&tMode>.25&&m>13)doPull();
  else if(mode=='ready'&&tMode>.6&&m>17&&Math.abs(rate)<50&&!peak)doCast((m-14)/22,aimed());
@@ -1289,7 +1297,7 @@ function noMotion(){
   :'This browser isn’t sharing your phone’s movement with the game. Try Chrome on Android, or Safari on iPhone.';
  $('nmc').hidden=!(dr&&oth);const v=u.match(/(SamsungBrowser|OPR|EdgA|Firefox|CriOS|Chrome|Version)\/(\d+)/);
  $('nmd').textContent='Still stuck? Send a screenshot of this: '+[v?v[1]+' '+v[2]:'unknown browser',app?'in app':'',navigator.brave?'Brave':'','answer: '+asked,'motion '+motN,'tilt '+oriN].filter(Boolean).join(', ')+'.';
- const from=[...document.querySelectorAll('.over')].find(o=>!o.hidden&&o.id!='nm');$('nm').from=from;if(from)from.hidden=true;$('nm').hidden=false;$('nm').scrollTop=0}
+ const from=[...document.querySelectorAll('.over')].find(o=>!o.hidden&&o.id!='nm');if(TAB)$('nmt').textContent=$('nmt').textContent.replace(/phone\u2019s/g,'tablet\u2019s').replace('phone motion','tablet motion').replace('Safari on iPhone','Safari on iPad');$('nm').from=from;if(from)from.hidden=true;$('nm').hidden=false;$('nm').scrollTop=0}
 const nmBack=()=>{$('nm').hidden=true;if($('nm').from)$('nm').from.hidden=false};
 $('nmb').onclick=nmBack;$('nmr').onclick=()=>location.reload();
 $('nmc').onclick=()=>{location.href='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end'};
@@ -1323,14 +1331,15 @@ document.addEventListener('visibilitychange',()=>{if(!shared()){if(document.hidd
 
 /* ---------- swipes (always on) ---------- */
 let d0=null;
-cv.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY,t:performance.now(),lx:e.clientX};try{cv.setPointerCapture(e.pointerId)}catch{}});
+const recent=e=>{const n=e.timeStamp,h=d0.h;h.push([n,e.clientX,e.clientY]);while(h.length>2&&n-h[0][0]>260)h.shift();return h[0]};
+cv.addEventListener('pointerdown',e=>{d0={h:[[e.timeStamp,e.clientX,e.clientY]],lx:e.clientX,s:[e.timeStamp,e.clientX,e.clientY],m:mode};try{cv.setPointerCapture(e.pointerId)}catch{}});
 cv.addEventListener('pointermove',e=>{if(!d0||paused)return;
  if(mode=='water')L.sx=clamp(L.sx+(e.clientX-d0.lx)/span()*1.25,-1,1);d0.lx=e.clientX;
- const dy=e.clientY-d0.y,dt=performance.now()-d0.t;if(dt>260){d0.t=performance.now();d0.y=e.clientY;d0.x=e.clientX}
+ const h=recent(e),dy=e.clientY-h[2],dt=e.timeStamp-h[0];
  if(mode=='bite')live=clamp(dy*.4,0,42);
  if(mode=='bite'&&heavy(bite.f.sp)){if(dy>100){d0=null;doPull((dy/Math.max(16,dt)-.2)/1.8)}}
  else if(dy>55&&(mode=='bite'||mode=='water'&&dy>90)){d0=null;doPull()}});
-cv.addEventListener('pointerup',e=>{if(!d0)return;const dy=d0.y-e.clientY,dx=e.clientX-d0.x,dt=Math.max(30,performance.now()-d0.t);d0=null;if(dy>30)doCast((Math.hypot(dx,dy)/dt-.25)/1.9,past(Math.atan2(dx,dy)/D,4)*1.08)});
+cv.addEventListener('pointerup',e=>{if(!d0)return;let h=recent(e);if(h[2]-e.clientY<=30&&d0.m=='ready'&&d0.s[2]-e.clientY>50)h=d0.s;const dy=h[2]-e.clientY,dx=e.clientX-h[1],dt=Math.max(30,e.timeStamp-h[0]);d0=null;if(dy>30)doCast((Math.hypot(dx,dy)/dt-.25)/1.9,past(Math.atan2(dx,dy)/D,4)*1.08)});
 cv.addEventListener('pointercancel',()=>d0=null);
 /* ---------- playing together ----------
  Everyone's page shares one small state object (name, seat, line, score). One player's page is the host: it moves the
@@ -1347,7 +1356,7 @@ if(window.claude&&claude.use)claude.use('room').then(r=>{room=r&&r.enter?r:null;
 /* Private parties: the host opens a pond and gets a 4-letter code, and friends type it in. An invite link only fills in the code. */
 const LETTERS='ABCDEFGHJKLMNPQRSTUVWXYZ',newCode=()=>[...crypto.getRandomValues(new Uint8Array(4))].map(b=>LETTERS[b%24]).join(''),rest=ms=>new Promise(r=>setTimeout(r,ms));
 let code='',ho=0,hoMax=0,hostName='',iHost=false,hostGone=0,finding=false,byMotion=true,saved={};
-try{byMotion=localStorage.getItem('wtf-by')!='swipe';saved=JSON.parse(localStorage.getItem('wtf-last'))||{}}catch{}
+try{byMotion=(localStorage.getItem('wtf-by')||(TAB?'swipe':''))!='swipe';saved=JSON.parse(localStorage.getItem('wtf-last'))||{}}catch{}
 const keep=()=>{try{localStorage.setItem('wtf-last',JSON.stringify(saved))}catch{}},note=t=>{$('lnote').textContent=t};
 function steer(how){byMotion=how!='swipe';$('byM').setAttribute('aria-pressed',byMotion);$('byT').setAttribute('aria-pressed',!byMotion);try{localStorage.setItem('wtf-by',how)}catch{}}
 function lobby(){
@@ -2315,6 +2324,11 @@ $('inst').onclick=async()=>{if(!inst)return;inst.prompt();try{await inst.userCho
 $('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'What the Fish!',text:'Your phone is the fishing rod. Come fish with me!',url});else{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}}catch(e){if(e.name!='AbortError')$('share').textContent='Couldn’t share'}};
 $('goF').onclick=()=>{audio();if(ONLINE&&!U)openAcc('Log in to fish with friends.',friends);else friends()};
 $('lback').onclick=()=>{$('lob').hidden=true;$('start').hidden=false};
+if(TAB){const m=$('goM'),t=$('goT');m.parentNode.prepend(t);m.parentNode.append(m);t.className='';m.className='alt';
+ const A=d=>'<svg viewBox="0 0 90 64"><rect x="24" y="4" width="42" height="56" rx="6" fill="#ffab1f" stroke="#06384f" stroke-width="4"/><path d="'+d+'" fill="none" stroke="#06384f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',L=document.querySelectorAll('.how li');
+ [['M45 47V17M45 17l-9 10M45 17l9 10','Swipe up','to cast'],['M33 32H57M33 32l6-6M33 32l6 6M57 32l-6-6M57 32l-6 6','Slide','left or right to steer'],['M45 17V47M45 47l-9-10M45 47l9-10','Swipe down','when it bites']].forEach(([d,a,b],i)=>{L[i].innerHTML=A(d)+'<b>'+a+'</b>'+b});
+ $('note').textContent=$('note').textContent.replace(' Hold the phone firmly.',' Swinging the tablet instead? Hold it firmly with both hands.');
+ document.querySelector('#start .how').parentNode.querySelectorAll('p').forEach(p=>{p.textContent=p.textContent.replace('Your phone is the rod.','Swipe to fish, or swing your tablet like a rod.')});const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode())if(!/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)&&/\bphone/i.test(n.data)&&!n.parentNode.closest('#gate'))n.data=n.data.replace(/any phone/g,'any device').replace(/\bphone/g,'tablet').replace(/\bPhone/g,'Tablet')}
 $('byM').onclick=()=>steer('motion');$('byT').onclick=()=>steer('swipe');steer(byMotion?'motion':'swipe');
 $('hostP').onclick=()=>hostParty();$('joinP').onclick=()=>joinCode($('code').value);
 $('code').oninput=e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');if(v!=e.target.value)e.target.value=v};$('code').onkeydown=e=>{if(e.key=='Enter'){e.target.blur();joinCode(e.target.value)}};
@@ -2366,7 +2380,7 @@ const pav=()=>{const u=LS.raw('sp-cur'),h=LS.raw('sp-ch');return u&&h&&/^[a-z0-9
 // the display name copies the username until the player types one of their own; emptied, it goes back to copying
 let ownName=false;const tidyName=n=>n.replace(/\s+/g,' ').trim().slice(0,14),sameName=()=>{if(!ownName)$('adn').value=tidyName($('au').value)};
 for(const e of['input','change'])$('au').addEventListener(e,sameName);$('adn').addEventListener('input',()=>{ownName=true});$('adn').addEventListener('blur',()=>{if(!tidyName($('adn').value)){ownName=false;sameName()}});
-function openAcc(why,then){after=then||null;$('start').hidden=true;$('acc').hidden=false;$('am').textContent='';$('awhy').textContent=why||'Keep your points, stats and character on any phone.';const p=pav();$('apav').hidden=!p;if(p)$('apav').textContent='Continue as '+p.u;setSign(signup)}
+function openAcc(why,then){after=then||null;$('start').hidden=true;$('acc').hidden=false;$('am').textContent='';$('awhy').textContent=why||'Keep your points, stats and character on any device.';const p=pav();$('apav').hidden=!p;if(p)$('apav').textContent='Continue as '+p.u;setSign(signup)}
 function setSign(v,f=false){
  forgot=f;$('acr').hidden=!f;$('afg').hidden=v||f;$('apl').textContent=f?'New password':'Password';$('apn').textContent=f?'The new password works in Straight to the Pavilion too. Your points and stats stay.':'Play Straight to the Pavilion? The same username and password work here.';
  if(f){$('adb').hidden=true;signup=false;$('ah').textContent='New password';$('ago').textContent='Save new password';$('asw').textContent='Back to log in';$('ap').autocomplete='new-password';$('awarn').hidden=false;$('apav').hidden=true;$('awhy').textContent='Ask abhibolega for a reset code. Then type it here and choose a new password.';return}
@@ -2544,7 +2558,7 @@ let optAt='';function partUI(){const px=$('pts').scrollLeft;
  const own=!PAL[ck].includes(lookNow()[ck].toLowerCase());
  $('cols').replaceChildren(...PAL[ck].map(h=>{const b=document.createElement('button');b.style.background=h;b.setAttribute('aria-label','Colour '+h);b.setAttribute('aria-pressed',lookNow()[ck].toLowerCase()==h);b.onclick=()=>setLook({[ck]:h});return b}),(()=>{const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');l.className='any'+(own?' on':'');s.style.background=own?lookNow()[ck]:'';s.textContent=own?'':'+';i.type='color';i.value=lookNow()[ck];i.setAttribute('aria-label','Any colour');i.oninput=()=>{myLook=okLook({...lookNow(),[ck]:i.value});s.style.background=i.value;s.textContent='';l.classList.add('on')};i.onchange=()=>setLook({[ck]:i.value});l.append(i,s);return l})())}
 function stage(){ // both sides at once: the face friends see, and the back you see while fishing
- const c=$('stg'),r=Math.min(3,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!=Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);lookT=T;
+ const c=$('stg'),r=Math.min(3,PX()),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!=Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);lookT=T;
  let G=x.createLinearGradient(0,0,0,h);G.addColorStop(0,'#7cc7f0');G.addColorStop(.36,'#c9ecfa');x.fillStyle=G;x.fillRect(0,0,w,h);G=x.createLinearGradient(0,h*.36,0,h);G.addColorStop(0,'#4fb0bd');G.addColorStop(1,'#1c7278');x.fillStyle=G;x.fillRect(0,h*.36,w,h);
  x.fillStyle='#3f8f63';x.beginPath();x.moveTo(0,h*.37);for(let i=0;i<=12;i++)x.lineTo(w*i/12,h*(.32-.035*Math.sin(i*2.1)-.015*(i%3)));x.lineTo(w,h*.37);x.fill();
  x.strokeStyle='#d9f7f4';x.lineCap='round';x.lineWidth=2;for(let i=0;i<9;i++){const X=((i*.377+T*.008*(1+i%3))%1.2-.1)*w,Y=h*(.42+.045*i);x.globalAlpha=.2+.16*Math.sin(T+i*2);x.beginPath();x.moveTo(X-9-i,Y);x.lineTo(X+9+i,Y);x.stroke()}x.globalAlpha=1;
@@ -2669,7 +2683,7 @@ let ghDrawn=false,slWas=0,slDrawn=false;
 function slowShow(){const n=mode=='menu'||mode=='over'?0:slow+(dragging&&mode!='ready'&&mode!='out'?1:0);if(n==slWas)return;const b=$('slb');b.hidden=!n;if(n){$('slt').textContent=n+(n==1?' slow throw':' slow throws');if(n>slWas){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
  if(!slDrawn){slDrawn=true;const x=$('slc').getContext('2d');x.translate(60,44);sprite(x,SP.find(s=>s.k=='turtle'),100,0)}}slWas=n}
 function mug(dt){slowShow();{const show=gh>0&&mode!='menu'&&mode!='over'&&!(outK==HELLO&&gh==1&&outT>HI.len-HI.go);if($('ghb').hidden==show)$('ghb').hidden=!show;if(show&&!ghDrawn){ghDrawn=true;const x=$('ghc').getContext('2d');x.translate(62,40);sprite(x,SP.find(s=>s.k=='ghar'),108,0)}}const on=world=='ocean'&&!party&&mode!='menu'&&mode!='over',B=$('seabar');if(B.hidden==on){B.hidden=!on;if(!on)topShut();document.body.classList.toggle('atsea',on)}fl.t+=dt;if(!on)return;
- const c=$('mug'),dpr=Math.min(3,devicePixelRatio||1),w=176,h=124;if(c.width!=w*dpr){c.width=w*dpr;c.height=h*dpr;mugC=c.getContext('2d')}const x=mugC,[e,o]=mood();
+ const c=$('mug'),dpr=Math.min(3,PX()),w=176,h=124;if(c.width!=w*dpr){c.width=w*dpr;c.height=h*dpr;mugC=c.getContext('2d')}const x=mugC,[e,o]=mood();
  // feelings slide into one another; only the odd eyes switch at once
  if(!F)F={...e,...o};const k=1-Math.exp(-15*dt),m={};for(const n of['ey','lx','ly','br','an','mc','mo','mw','bl'])m[n]=F[n]=lerp(F[n]??0,e[n],n=='ey'?1-Math.exp(-34*dt):k);m.gr=e.gr;m.eyes=e.eyes;m.t=e.t;for(const n of['tilt','bob','arms'])o[n]=F[n]=lerp(F[n]??0,o[n],k);
  const lk=myLook||{...LOOK0,tc:COL[skin]},S=80,X=o.x,p=pen(x,h=>h);o.pop=1;o.zoom=46;
@@ -2695,7 +2709,7 @@ function mug(dt){slowShow();{const show=gh>0&&mode!='menu'&&mode!='over'&&!(outK
   x.font='800 14.5px "Baloo 2",sans-serif';x.textAlign='center';x.textBaseline='middle';const pick=SYM.slice();for(let i=0;i<4;i++){const j=Math.floor(lookBy(n+i*31,i+3)*pick.length);x.fillStyle=['#d9402b','#06384f','#c25a00','#7a2fb0'][(i+n)%4];x.fillText(pick.splice(j,1)[0],-15+i*10,1.4+Math.sin(T*20+i*2)*1.1)}x.restore()}
  x.restore()}
 // a still cutout on its own small canvas
-function cutout(L,px,label){const c=document.createElement('canvas'),d=Math.min(3,devicePixelRatio||1);c.width=c.height=px*d;c.className='cut';c.style.width=c.style.height=px+'px';c.setAttribute('aria-hidden','true');const x=c.getContext('2d');x.scale(d,d);x.translate(px/2,px/2);bust(x,L||LOOK0,px,CALM,{low:61.5});return c}
+function cutout(L,px,label){const c=document.createElement('canvas'),d=Math.min(3,PX());c.width=c.height=px*d;c.className='cut';c.style.width=c.style.height=px+'px';c.setAttribute('aria-hidden','true');const x=c.getContext('2d');x.scale(d,d);x.translate(px/2,px/2);bust(x,L||LOOK0,px,CALM,{low:61.5});return c}
 /* the top three, on the left under the points: opens over a strip of the ocean and lets touches through */
 let topOn=0,topTok=0;
 const topShut=()=>{if(topOn){clearInterval(topOn);topOn=0}topTok++;$('top3').hidden=true;$('top3b').setAttribute('aria-expanded',false)};
@@ -2709,7 +2723,7 @@ $('top3b').onclick=()=>{if(topOn){topShut();return}$('top3').hidden=false;$('top
 let tap0=null;addEventListener('pointerdown',e=>{tap0=topOn&&e.isPrimary!==false?{x:e.clientX,y:e.clientY,t:performance.now()}:null},true);
 addEventListener('pointerup',e=>{const a=tap0;tap0=null;if(!a||!topOn||$('top3b').contains(e.target)||Math.hypot(e.clientX-a.x,e.clientY-a.y)>12||performance.now()-a.t>600)return;const r=$('top3').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)topShut()},true);
 // the face beside the greeting: tap it to dress up
-let hiAt=-1;function hiFace(){const c=$('hiC');if($('start').hidden||$('acct').hidden||T-hiAt>=0&&T-hiAt<.033)return;hiAt=T;const d=Math.min(3,devicePixelRatio||1),n=54;if(c.width!=n*d)c.width=c.height=n*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,n,n);x.translate(n/2,n/2);bust(x,lookNow(),n,idleFace(T),{low:61.5,tilt:Math.sin(T*.9)*.04,bob:Math.sin(T*2.1)*.5})}
+let hiAt=-1;function hiFace(){const c=$('hiC');if($('start').hidden||$('acct').hidden||T-hiAt>=0&&T-hiAt<.033)return;hiAt=T;const d=Math.min(3,PX()),n=54;if(c.width!=n*d)c.width=c.height=n*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,n,n);x.translate(n/2,n/2);bust(x,lookNow(),n,idleFace(T),{low:61.5,tilt:Math.sin(T*.9)*.04,bob:Math.sin(T*2.1)*.5})}
 $('hiF').onclick=()=>{const go=()=>{openStats();$('tabC').click()};U?go():openAcc('Make an account to dress up your fisher.',go)};
 
 /* ---------- update prompt ----------
@@ -2800,11 +2814,12 @@ if(location.search=='?pic'){let n=0;const go=setInterval(()=>{const on=window.go
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(shared())net(dt);if(!paused||party&&!hold)step(dt,paused);draw();mug(paused?0:dt);disShow();hiFace();if(!$('stats').hidden&&!$('pC').hidden)stage();requestAnimationFrame(loop)}
 /* phones only, held upright */
 function gate(){
- const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600,flat=phone&&innerWidth>innerHeight&&innerWidth>560,was=$('gate').hidden;
- $('gate').hidden=phone&&!flat;$('gh').textContent=phone?'Turn your phone upright':'Made for phones';$('gp').textContent=phone?'The game is played in portrait.':'Your phone is the fishing rod, so this game only runs on a phone. Open the same link there.';
+ const phone=TAB||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600,o=screen.orientation&&screen.orientation.type,
+  flat=TAB?(o?/^landscape/.test(o):innerWidth>innerHeight):phone&&innerWidth>innerHeight&&innerWidth>560,was=$('gate').hidden,it=TAB?'tablet':'phone';
+ $('gate').hidden=phone&&!flat;$('gh').textContent=phone?'Turn your '+it+' upright':'Made for phones and tablets';$('gp').textContent=phone?'The game is played in portrait.':'Your phone is the fishing rod, so this game only runs on a phone or tablet. Open the same link there.';
  if(was&&!$('gate').hidden&&!party&&!paused)pause();
 }
-addEventListener('resize',()=>{resize();gate()});resize();gate();requestAnimationFrame(loop);window.wtfUp=1;
+addEventListener('resize',()=>{resize();gate()});if(TAB&&screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',gate);resize();gate();requestAnimationFrame(loop);window.wtfUp=1;
 /* home screen on an iPhone: the page should have grown to the full screen by now; if not, let it be scrollable, which can set it off */
 if(navigator.standalone===true){document.documentElement.classList.add('app');
  const short=()=>innerHeight>innerWidth&&screen.height-innerHeight>20;

@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229141243">
+<meta name="wtf-build" content="20261229142510">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -164,7 +164,7 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <p id="seatxt" hidden>One ocean for everyone. You’ll fish beside up to 5 others.</p>
 <div class="row"><button id="goM">Play with phone motion</button><button id="goF" class="sea2">Play with friends</button><button id="goT" class="alt">Play with swipes</button></div>
 <div id="coin" hidden><b>Every catch counts</b><p>You’re not just passing time. These points are the currency of this ocean, and what you earn today will matter tomorrow.</p><p>Hold on to them to rule the leaderboard, or spend them in the shop. More is on its way to the shelves.</p></div>
-<p id="note">Look for bubbles and a shadow, then move your line there. You won’t know what it is until it’s out of the water. Hold the phone firmly.</p>
+<p id="note">Look for bubbles and a shadow, and watch how it moves. If the bite feels wrong, don’t pull. You won’t know what it is until it’s out of the water. Hold the phone firmly.</p>
 <h2>What’s in the water</h2>
 <ul class="sp" id="guide"></ul><p id="more16">…and much more waiting for you in the water!</p>
 </div>
@@ -1085,8 +1085,24 @@ let best=0;try{best=+localStorage.getItem('pond-best')||0}catch{}
 const lately=[],kindOf=s=>heavy(s)||s.k=='ghar'?9:s.out?7:Math.sign(s.p);
 function fresh(any){let s=pick(any);const k=kindOf(s);if(k<9)for(let i=0;i<60&&lately.includes(s);i++){const n=pick(any);if(kindOf(n)==k)s=n}lately.push(s);if(lately.length>18)lately.shift();return s}
 function pick(any){const k=world=='pond'?'po':'oc';for(;;){let n=Math.random()*SP.reduce((a,s)=>a+s[k],0);const s=SP.find(s=>(n-=s[k])<0)||SP[0];if(!heavy(s)||!any&&!fish.some(f=>f.sp.k==s.k))return s}}
-function spawn(any){if(party)return{id:++fid,sp:fresh(any),d:1,x:rnd(-.8,.8),z:rnd(.1,.9),a:rnd(-3.1,3.1),ph:rnd(0,9),nb:rnd(0,1),age:0,life:any?rnd(3,26):rnd(12,28)};
- const sp=fresh(any),d=Math.random()<.5?1:-1;return{id:++fid,sp,d,x:any?rnd(-1,1):-d*1.35,z:heavy(sp)?rnd(.4,.8):rnd(.12,.95),ph:rnd(0,9),nb:rnd(0,1)}}
+/* How a shadow moves: 0 glides (points), 1 circles (sharks and crocodiles), 2 jerks about (crabs and other pinchers), 3 comes to rest (not worth much).
+ One in five moves like something else. It all follows from the fish's number, so every phone sees the same. q: seconds since it came. */
+const ways=s=>heavy(s)?0:s.out>=10||s.k=='ghar'?1:s.p<0||s.out||s.k=='pir'?2:s.p>0?0:3,LIE=.2;
+const wayOf=f=>f.w??(f.w=heavy(f.sp)||dice(f.id,71)>=LIE?ways(f.sp):(ways(f.sp)+1+Math.floor(dice(f.id,72)*3))%4);
+// how the bite feels: 0 a firm pull, 1 quick nibbles, 2 a slow heavy tug. The lobster always fools you
+const tugs=s=>heavy(s)?0:s.out||s.k=='ghar'||s.k=='pir'?2:s.p<0||s.k=='lob'?1:0,tugOf=f=>heavy(f.sp)||f.sp.k=='lob'||dice(f.id,73)>=LIE?tugs(f.sp):(tugs(f.sp)+1+Math.floor(dice(f.id,74)*2))%3;
+const BT=s=>heavy(s)?s.t:s.t+.7; // seconds to decide
+// the further out, the bigger: more points, and more trouble
+const farOf=s=>s.p>0?s.p/60:s.p<0?-s.p/55:s.out>=15?1:s.k=='croc'||s.k=='ghar'?.8:s.out||s.k=='pir'?.55:.25,deep=s=>clamp(.17+.68*farOf(s)+(Math.random()+Math.random()+Math.random()-1.5)*.32,.12,.95);
+const jump=f=>{const n=Math.floor(f.q/.8),u=f.q/.8-n;return u<.26?[dice(f.id+n*31,75)<.22?-3.6:4.6,(dice(f.id+n*17,76)-.5)*.62]:[.12,0]};
+// one step of a shadow in the open pond or the ocean
+function drift(f,dt){const w=wayOf(f),v=pace(f)*f.d;f.q=(f.q||0)+dt;
+ if(w==1){const a=f.q*1.25+f.id;return[(v*.75-.2*Math.sin(a))*dt,.13*Math.cos(a)*dt]}
+ if(w==2){const j=jump(f);return[v*j[0]*dt,j[1]*dt]}
+ if(w==3){const at=(dice(f.id,77)-.5)*1.5,rest=(at-f.x)*f.d<=0;if(rest)f.r=(f.r||0)+dt;return[v*(rest&&f.r<9?.07:1.15)*dt,0]}
+ const go=1+.12*Math.sin(f.q*.9);return[v*go*dt,Math.sin(f.q*.5+f.ph)*.02*dt]}
+function spawn(any){if(party)return{id:++fid,w:undefined,q:0,r:0,sp:fresh(any),d:1,x:rnd(-.8,.8),z:rnd(.1,.9),a:rnd(-3.1,3.1),ph:rnd(0,9),nb:rnd(0,1),age:0,life:any?rnd(3,26):rnd(12,28)};
+ const sp=fresh(any),d=Math.random()<.5?1:-1;return{id:++fid,w:undefined,q:0,r:0,sp,d,x:any?rnd(-1,1):-d*1.35,z:heavy(sp)?rnd(.4,.8):deep(sp),ph:rnd(0,9),nb:rnd(0,1)}}
 const TIP={bite:()=>bite&&heavy(bite.f.sp)?'So heavy! Keep pulling hard!':motion?'Pull back!':'Swipe down!'}; // no other hints while playing
 let tipHold=0;let spat=0;const holdTip=(s,k,secs)=>{tip(s);$('tip').className=k;tipHold=T+secs};
 function tip(s,hot){if(!s&&T<tipHold&&mode!='over'&&mode!='menu')return;tipHold=0;$('tipt').textContent=s;$('tip').className=hot?'hot':'';$('tip').hidden=!s}
@@ -1148,9 +1164,9 @@ function step(dt,still){ // still: this player is paused while the shared pond m
  skip.t-=dt;const own=!shared()||R||!play;if(shared()&&R&&play)while(fish.length<shoal())fish.push(spawn());
  for(const f of fish){if(bite&&bite.f==f)continue;if(f.by){f.x=f.by.x;f.z=f.by.z;f.tx=f.x;f.tz=f.z;continue}
   f.age=(f.age||0)+dt;if(party)swim(f,dt,own);else{
-  const go=1+.35*Math.sin(T*1.3+f.ph);
-  if(own){f.x+=f.d*pace(f)*go*dt;f.z=clamp(f.z+Math.sin(T*.6+f.ph)*.03*dt,.08,.97)}
-  else{f.tx??=f.x;f.tz??=f.z;const k=1-Math.exp(-8*dt);f.tx+=f.d*pace(f)*dt;f.x=lerp(f.x,f.tx,k);f.z=lerp(f.z,f.tz,k)}
+  const go=drift(f,dt);
+  if(own){f.x+=go[0];f.z=clamp(f.z+go[1],.08,.97)}
+  else{f.tx??=f.x;f.tz??=f.z;const k=1-Math.exp(-8*dt);f.tx+=go[0];f.tz=clamp(f.tz+go[1],.08,.97);f.x=lerp(f.x,f.tx,k);f.z=lerp(f.z,f.tz,k)}
   if(own&&f.x*f.d>1.4){if(sea){f.gone=1}else Object.assign(f,spawn())}}
   if((f.nb-=dt)<0){f.nb=rnd(.5,1.3);bub.push({x:f.x+rnd(-.04,.04),z:f.z,t:0,r:rnd(2.5,5)})}}
  if(sea)fish=fish.filter(f=>!f.gone);
@@ -1168,11 +1184,11 @@ function step(dt,still){ // still: this player is paused while the shared pond m
   L.sx=clamp(L.sx+tilt*1.9*dt,-1,1);const o=L.x;L.x=lerp(L.x,L.sx,1-Math.exp(-9*dt));L.vx=(L.x-o)/dt;
   L.z-=.055*dt;if(Math.abs(L.vx)>.5&&Math.random()<dt*7)rings.push({x:L.x,z:L.z,t:.3});
   if(L.z<.06){caught=null;set('reel');return}
-  if(tMode>.35)for(const f of fish){if(f.by||f.id==skip.id&&skip.t>0||party&&f.age<.9)continue;if(Math.hypot(f.x-L.x,(f.z-L.z)*(party?2:1.25))<(party?.12:.11)){bite={f,t:f.sp.t,n:0};set('bite');splash(L.x,L.z,5);tone(twitch(f.sp)?[500,420,500,420]:[260,200],twitch(f.sp)?.045:.12,'square');buzz(twitch(f.sp)?[30,40,30,40,30,40,30,40,30,40]:[160,170,160,170,160]);break}}
+  if(tMode>.35)for(const f of fish){if(f.by||f.id==skip.id&&skip.t>0||party&&f.age<.9)continue;if(Math.hypot(f.x-L.x,(f.z-L.z)*(party?2:1.25))<(party?.12:.11)){{const k=tugOf(f);bite={f,k,t:BT(f.sp),n:0};set('bite');splash(L.x,L.z,k==2?12:5);k==2?tone([116,92,116],.26,'triangle'):tone(k?[500,420,500,420]:[260,200],k?.045:.12,'square');buzz(k==2?[420,260,420,260,420]:k?[30,40,30,40,30,40,30,40,30,40]:[160,170,160,170,160])}break}}
  }
- if(mode=='bite'){const f=bite.f;f.x=L.x;f.z=L.z;bite.t-=dt;if(bite.pw)bite.pw=Math.max(0,bite.pw-.03*dt);if((bite.n-=dt)<0){bite.n=twitch(f.sp)?.2:.45;rings.push({x:L.x,z:L.z,t:0})}
+ if(mode=='bite'){const f=bite.f;f.x=L.x;f.z=L.z;bite.t-=dt;if(bite.pw)bite.pw=Math.max(0,bite.pw-.03*dt);if((bite.n-=dt)<0){bite.n=[.45,.2,.95][bite.k];rings.push({x:L.x,z:L.z,t:0})}
   if(bite.t<=0&&f.sp.k=='whale'){got.push(f.id);fish=fish.filter(x=>x!==f);bite=cast=null;outK=TOWED;outT=TOW.len;set('out');tip('The whale is pulling you!');$('tip').className='meh';quake=.2;noise(.5,220);tone([140,90],.2,'sawtooth');buzz([250,60,250]);if(!shared())setTimeout(()=>{if(!shared())fish.push(spawn())},900)}
-  else if(bite.t<=0){f.d*=-1;if(party)f.a+=Math.PI;f.x=clamp(f.x+f.d*.16,-1.4,1.4);f.tx=f.x;f.tz=f.z;skip={id:f.id,t:1.2};bite=null;feel('lost');msgs.push({s:'It got away',t:0,x:L.x,z:L.z});set('water')}}
+  else if(bite.t<=0){f.d*=-1;if(party)f.a+=Math.PI;f.x=clamp(f.x+f.d*.16,-1.4,1.4);f.tx=f.x;f.tz=f.z;skip={id:f.id,t:7};bite=null;{const ok=isBad(f.sp);feel(ok?'good':'lost',5);msgs.push({s:ok?'Phew!':'It got away',t:0,x:L.x,z:L.z});if(ok)tone([392,523],.08,'sine')}set('water')}}
  if(mode=='reel'){const R=RT(),h=haul+dt/(R*1.2),f=motion?clamp((live-hook)/44,0,1):0;haul=Math.min(1,f>h?Math.min(f,haul+dt/(R*.5)):h);if(haul>=1)land()}
  if(mode=='show'&&tMode>(caught?SHOW(caught.sp):1.7)){const s=caught&&caught.sp;caught=null;if(s&&s.k=='squid'){ink={t:0,b:[[.26,.37],[.7,.43],[.42,.55],[.84,.62],[.16,.65]].map(([x,y])=>[x+rnd(-.06,.06),y+rnd(-.03,.03),rnd(.1,.16),rnd(0,6)])};noise(.35,500)}if(s&&EGG[s.k])hatch(s.k);if(s&&s.out){outK=s;outT=s.out;set('out');noise(.5,300);buzz([300,100,300])}else if(s&&s.joy){outK=s;outT=s.joy;set('out');tip('');noise(.5,420)}else set('ready')}
  if(egg)eggStep(dt);if(ink&&(ink.t+=dt)>3.6)ink=null;if(frogT<FROG.end){const a=frogT,n=frogT+=dt,hit=b=>a<b&&n>=b;if(hit(FROG.croak))tone([150,190],.07,'sawtooth');if(hit(FROG.grab))tone([260,330],.05,'sawtooth');if(hit(FROG.off))noise(.1,1300);if(hit(FROG.in)){tone([420,170],.05,'sine');noise(.22,620)}}
@@ -1188,7 +1204,7 @@ function step(dt,still){ // still: this player is paused while the shared pond m
   if(spat&&eaten(outK)&&t0>SPIT.from-.1){if($('tipt').textContent!=SPIT.say)tip(SPIT.say);$('tip').className='win small';if(hit(SPIT.from+.35)){noise(.3,300);tone([150,110,170,120],.07,'sawtooth')}if(hit(SPIT.from+.55)){noise(.4,900);buzz([60,40,120])}}else if(!outK.joy){const n=Math.max(1,Math.ceil(outT)),w=outK.k=='octo'?'Octopus on your face! Free in ':'Eaten by a '+outK.n.toLowerCase()+'! '+'Back in ',m=w+n;if($('tipt').textContent!=m)tip(m,1);}if(outT<=0){if(outK==ZAPPED)shiver=ZAP.shake;outK=null;keepPen();set('ready');tone([392,523],.1)}}
  }
  {const to=mode=='bite'?clamp(live/42,0,1):mode=='reel'?Math.max(clamp(live/42,0,1),Math.sin(Math.min(1,haul*1.25)*1.571)*.85):mode=='show'&&tMode<.25?lift:0;lift=lerp(lift,to,1-Math.exp(-(to>lift?20:6)*dt))}
- const bt=mode=='bite'?1:mode=='reel'?.7:mode=='fly'&&tMode<.2?-.6:0;bend=lerp(bend,bt,1-Math.exp(-12*dt));
+ const bt=mode=='bite'?[1,.7,1.3][bite.k]:mode=='reel'?.7:mode=='fly'&&tMode<.2?-.6:0;bend=lerp(bend,bt,1-Math.exp(-12*dt));
  for(const r of rings)r.t+=dt;rings=rings.filter(r=>r.t<1.2);for(const b of bub)b.t+=dt;bub=bub.filter(b=>b.t<1.3);for(const m of msgs)m.t+=dt;msgs=msgs.filter(m=>m.t<1.2);
  for(const d of drops){d.t+=dt;d.vy+=620*d.s*dt;d.x+=d.vx*dt;d.y+=d.vy*dt}drops=drops.filter(d=>d.t<.75);
 }
@@ -1465,7 +1481,7 @@ function net(dt){
   if(!v){v={peer,x,z,cnt:d.c,pop:null,tm:0};views.set(peer,v)}
   if(v.mode!=m){if(m=='water'&&v.mode=='fly'||m=='reel')splash(x,z,8);v.mode=m;v.tm=0;if(m=='water'){v.x=x;v.z=z}}else v.tm+=dt;
   const ez=1-Math.exp(-(crowd()>10?6:crowd()>5?9:14)*dt);v.x=lerp(v.x,x,ez);v.z=lerp(v.z,z,ez);v.cz=num(d.cz,0,1,.5);v.cx=typeof d.cx=='number'?num(d.cx,-1,1):null;
-  v.name=String(d.n||'Friend').slice(0,10);v.seat=st;v.s=Math.round(num(d.s,-1e9,1e9));v.r=d.r;v.aw=d.aw===1;v.pa=d.pa===1;v.crab=d.k===1;v.ci=SP[d.ci]?d.ci:-1;v.sl=d.sl===1;v.ou=Array.isArray(d.ou)&&SP[d.ou[0]]?[d.tw===1?TOWED:d.tw===2?ZAPPED:d.tw===3?SLAPPED:d.tw===4?HELLO:d.tw===5?GUARD:SP[d.ou[0]],Math.round(num(d.ou[1],0,99))]:null;v.h=d.h||0;v.sv=d.sh===1?v.sv>0?Math.max(.4,v.sv-dt):ZAP.shake:0;v.bk=d.bk===1?(v.bk||0)+dt:0;if(d.lk!==v.lks){v.lks=d.lk;v.lk=readLook(d.lk)}if(v.bird&&(v.bird.t+=dt)>=(v.bird.shoo?SHOO.end:KF.gone))v.bird=null;{const e=Array.isArray(d.sc)&&SP[d.sc[0]]?d.sc:null,b=Array.isArray(d.th)&&SP[d.th[0]]?d.th:e,h=b?1:0;if(h&&!v.th){v.bird=newBird(SP[b[0]],b[1]<0?-1:1);if(b==e)v.bird.shoo=1}v.th=h}{const o=v.rod||(v.rod=newRod());if(o.gn>=0){if((o.gn+=dt)>=PIR.end)o.gn=-1}else if(d.br===2&&o.was!==2){o.gn=0;o.sp=0}else o.fx+=dt;if(!d.br&&o.br)o.fx=0;o.br=d.br===1||d.br===2;o.was=d.br}v.g=Array.isArray(d.g)?d.g:[];
+  v.name=String(d.n||'Friend').slice(0,10);v.seat=st;v.s=Math.round(num(d.s,-1e9,1e9));v.r=d.r;v.aw=d.aw===1;v.pa=d.pa===1;v.crab=d.k===1?1:d.k===2?2:0;v.ci=SP[d.ci]?d.ci:-1;v.sl=d.sl===1;v.ou=Array.isArray(d.ou)&&SP[d.ou[0]]?[d.tw===1?TOWED:d.tw===2?ZAPPED:d.tw===3?SLAPPED:d.tw===4?HELLO:d.tw===5?GUARD:SP[d.ou[0]],Math.round(num(d.ou[1],0,99))]:null;v.h=d.h||0;v.sv=d.sh===1?v.sv>0?Math.max(.4,v.sv-dt):ZAP.shake:0;v.bk=d.bk===1?(v.bk||0)+dt:0;if(d.lk!==v.lks){v.lks=d.lk;v.lk=readLook(d.lk)}if(v.bird&&(v.bird.t+=dt)>=(v.bird.shoo?SHOO.end:KF.gone))v.bird=null;{const e=Array.isArray(d.sc)&&SP[d.sc[0]]?d.sc:null,b=Array.isArray(d.th)&&SP[d.th[0]]?d.th:e,h=b?1:0;if(h&&!v.th){v.bird=newBird(SP[b[0]],b[1]<0?-1:1);if(b==e)v.bird.shoo=1}v.th=h}{const o=v.rod||(v.rod=newRod());if(o.gn>=0){if((o.gn+=dt)>=PIR.end)o.gn=-1}else if(d.br===2&&o.was!==2){o.gn=0;o.sp=0}else o.fx+=dt;if(!d.br&&o.br)o.fx=0;o.br=d.br===1||d.br===2;o.was=d.br}v.g=Array.isArray(d.g)?d.g:[];
   if(d.c!==v.cnt){v.cnt=d.c;if(SP[d.li])v.pop={t:0,i:d.li}}if(v.pop&&(v.pop.t+=dt)>(SP[v.pop.i].k=='frog'?FROG.end:1.9))v.pop=null;
   if(v.seat==seat&&peer<me){const used=list.map(o=>o[1].st);const free=freeSeats(used);if(free.length){seat=free[Math.floor(Math.random()*Math.min(2,free.length))];resize()}}
   const q=d.z2;if(party&&q&&typeof q=='object'){const k=num(q.k,0,1e9),w=q.v===2?2:q.v?1:0;if(k*3+w>pz.k*3+pz.v){pz={k,v:w,n:String(q.n||'').slice(0,10)};if(mode!='menu'&&mode!='over'){if(w==2)finish('',true)}}}
@@ -1489,12 +1505,12 @@ function net(dt){
  if((sendAge+=dt)>(mode=='menu'||mode=='over'?.4:sea?(mode=='water'||mode=='bite'?.2:.5):.09*Math.max(1,crowd()/4.5))||mode!=sentMode||!dt){sendAge=0;sentMode=mode;if(R){R={...R,left:r3(left),t:R.t+1}}
   const at=toPond(L.x,L.z),turn=TURN[deckOf(seat)]*Math.PI/2;
   if(party&&(saved.rid!==rid||saved.s!==score||Date.now()-saved.t>60000)){saved={code,host:iHost,rid,s:score,t:Date.now()};keep()}
-  room.presence({in:1,ho,n:nick,st:seat,lk:packLook(myLook),m:mode=='gnaw'||mode=='snatch'?'ready':mode,th:bird&&!bird.shoo?[SP.indexOf(bird.sp),bird.d]:0,sc:bird&&bird.shoo?[SP.indexOf(bird.sp),bird.d]:0,br:mode=='gnaw'?2:rodMe.br?1:0,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,cx:cast?r3(cast.x):null,s:score,r:rid,k:bite&&twitch(bite.f.sp)?1:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,sh:shiver>0?1:0,tw:mode!='out'?0:outK==TOWED?1:outK==ZAPPED?2:outK==SLAPPED?3:outK==HELLO?4:outK==GUARD?5:0,ou:mode=='out'?[outK==TOWED?SP.findIndex(s=>s.k=='whale'):outK==ZAPPED?SP.findIndex(s=>s.k=='zap'):Math.max(0,SP.findIndex(s=>s.n==outK.n)),Math.ceil(outT)]:null,bk:climb()?1:0,aw:document.hidden?1:0,pa:paused&&!hold?1:0,z2:pz,
-   R:R||null,F:R?fish.map(f=>[f.id,SP.indexOf(f.sp),...(sea?[f.x,f.z*2-1]:toPond(f.x,f.z)).map(r3),sea?f.d:Math.round((f.a+turn)*100)/100,f.life<1?1:0]):null}).catch(()=>{});
+  room.presence({in:1,ho,n:nick,st:seat,lk:packLook(myLook),m:mode=='gnaw'||mode=='snatch'?'ready':mode,th:bird&&!bird.shoo?[SP.indexOf(bird.sp),bird.d]:0,sc:bird&&bird.shoo?[SP.indexOf(bird.sp),bird.d]:0,br:mode=='gnaw'?2:rodMe.br?1:0,x:r3(at[0]),z:r3(at[1]),cz:cast?r3(cast.z):.5,cx:cast?r3(cast.x):null,s:score,r:rid,k:bite?bite.k:0,ci:caught?SP.indexOf(caught.sp):-1,h:bite?bite.f.id:0,g:got.slice(-12),c:nc,li,sl:dragging?1:0,sh:shiver>0?1:0,tw:mode!='out'?0:outK==TOWED?1:outK==ZAPPED?2:outK==SLAPPED?3:outK==HELLO?4:outK==GUARD?5:0,ou:mode=='out'?[outK==TOWED?SP.findIndex(s=>s.k=='whale'):outK==ZAPPED?SP.findIndex(s=>s.k=='zap'):Math.max(0,SP.findIndex(s=>s.n==outK.n)),Math.ceil(outT)]:null,bk:climb()?1:0,aw:document.hidden?1:0,pa:paused&&!hold?1:0,z2:pz,
+   R:R||null,F:R?fish.map(f=>[f.id,SP.indexOf(f.sp),...(sea?[f.x,f.z*2-1]:toPond(f.x,f.z)).map(r3),sea?f.d:Math.round((f.a+turn)*100)/100,f.life<1?1:0,r3(f.q||0),r3(f.r||0)]):null}).catch(()=>{});
   if(mode=='menu')lobby();if(mode=='over')ranks()}
 }
 function syncFish(F){const old=new Map(fish.map(f=>[f.id,f])),out=[];
- for(const a of F.slice(0,26)){if(!Array.isArray(a)||!SP[a[1]])continue;const [x,z]=sea?[num(a[2],-1.6,1.6),(num(a[3],-1,1)+1)/2]:fromPond(num(a[2],-1,1),num(a[3],-1,1));let f=old.get(a[0]);if(!f)f={id:a[0],sp:SP[a[1]],x,z,ph:rnd(0,9),nb:rnd(0,1),age:0,d:1};if(sea)f.d=a[4]<0?-1:1;else f.a=num(a[4],-1e4,1e4)-TURN[deckOf(seat)]*Math.PI/2;f.life=a[5]?Math.min(f.life??1,1)*.8:undefined;f.tx=x;f.tz=z;out.push(f)}
+ for(const a of F.slice(0,26)){if(!Array.isArray(a)||!SP[a[1]])continue;const [x,z]=sea?[num(a[2],-1.6,1.6),(num(a[3],-1,1)+1)/2]:fromPond(num(a[2],-1,1),num(a[3],-1,1));let f=old.get(a[0]);if(!f)f={id:a[0],sp:SP[a[1]],x,z,ph:rnd(0,9),nb:rnd(0,1),age:0,d:1};if(sea)f.d=a[4]<0?-1:1;else f.a=num(a[4],-1e4,1e4)-TURN[deckOf(seat)]*Math.PI/2;f.life=a[5]?Math.min(f.life??1,1)*.8:undefined;f.tx=x;f.tz=z;if(a.length>6){const q=num(a[6],0,1e5,0);if(Math.abs(q-(f.q||0))>.25)f.q=q;f.r=num(a[7],0,1e5,0)}out.push(f)}
  if(bite&&!out.includes(bite.f))out.push(bite.f);fish=out}
 function ranks(){
  const a=[[seat,nick+' (you)',score,1],...[...views.values()].filter(v=>v.r===rid).map(v=>[v.seat,v.name,v.s,0])].sort((x,y)=>y[2]-x[2]);
@@ -1537,10 +1553,10 @@ function paintParty(x,m){
 }
 /* fish in the shared pond wander about and turn back at the banks */
 function swim(f,dt,own){
- const go=pace(f)*(1+.35*Math.sin(T*1.3+f.ph))*dt;
+ const w=wayOf(f),jp=w==2?jump(f):0;f.q=(f.q||0)+dt;const go=pace(f)*(w==2?Math.abs(jp[0]):w==3&&f.q%16>4?.08:1+.12*Math.sin(f.q*.9))*dt;
  if(!own){f.tx+=Math.cos(f.a)*go;f.tz+=Math.sin(f.a)*go/2;const k=1-Math.exp(-7*dt);f.x=lerp(f.x,f.tx,k);f.z=lerp(f.z,f.tz,k);return}
  f.life=(f.life??rnd(10,25))-dt;if(f.life<0){Object.assign(f,spawn());return}
- f.a+=Math.sin(T*.5+f.ph)*.5*dt;const y=f.z*2-1;if(Math.abs(f.x)>.8||Math.abs(y)>.78){const w=Math.atan2(-y,-f.x)-f.a;f.a+=clamp(Math.atan2(Math.sin(w),Math.cos(w)),-1,1)*2.4*dt}
+ f.a+=(w==1?1.15*(f.id%2?1:-1):w==2?jp[1]*9:Math.sin(T*.5+f.ph)*.4)*dt;const y=f.z*2-1;if(Math.abs(f.x)>.8||Math.abs(y)>.78){const w=Math.atan2(-y,-f.x)-f.a;f.a+=clamp(Math.atan2(Math.sin(w),Math.cos(w)),-1,1)*2.4*dt}
  f.x=clamp(f.x+Math.cos(f.a)*go,-.94,.94);f.z=clamp(f.z+Math.sin(f.a)*go/2,.04,.96)}
 /* ---------- the angler's looks ----------
  A look is a small object: g male or female, then a number for each choice and a colour for each part. Everything is drawn
@@ -2278,14 +2294,14 @@ const smoke=(x,y,t,k)=>{const a0=g.globalAlpha;g.fillStyle='#59636b';for(let i=0
 // afterwards: still fishing, still buzzing
 function buzzing(L,left,t){const k=clamp(left/ZAP.shake,0,1);if(left>ZAP.shake-4)smoke(0,loose(L)?-80:-70,t,(left-ZAP.shake+4)/4);const s=Math.floor(t*13);if(s%5<2||k>.75&&s%3==0)for(let i=0;i<2;i++){const a=(s*2.4+i*2.6)%6.283;bolt(Math.cos(a)*17,-36+Math.sin(a)*27,Math.cos(a)*29,-36+Math.sin(a)*39,4,3.4,s+i);glow(.62)}}
 function anglers(){
- const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,cx:cast?cast.x:null,ci:caught?SP.indexOf(caught.sp):-1,crab:bite&&twitch(bite.f.sp),sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null,bk:climb()});
+ const q0=Math.min(W,520)/390,busy2=crowd()>4,all=[...views.values()],pops=[],put=[];all.push({me:1,seat,name:'You',s:score,mode,tm:tMode,x:L.x,z:L.z,cz:cast?cast.z:.5,cx:cast?cast.x:null,ci:caught?SP.indexOf(caught.sp):-1,crab:bite?bite.k:0,sl:dragging,ou:mode=='out'?[outK,Math.ceil(outT)]:null,bk:climb()});
  for(const v of all){v.k=side(v.seat);const [sx,sz]=asSeen(v.seat,shared()?seatX(v.seat):0,0);v.sx=sx;v.sz=sz}
  const rank=v=>v.k==2?0:v.k?1+(1-v.sz):v.me?9:8;all.sort((a,b)=>rank(a)-rank(b));
  for(const v of all){
   const k0=v.k,inw=k0==1?-1:1,q=q0*(k0==0?(party?.92:sea&&!v.me?.84:1):k0==2?.6:.58),px=k0==0||k0==2?X(v.sx,v.sz):X(v.sx,v.sz)-inw*24*q0,fy=k0==0?H-52:k0==2?Y(1)-9:Y(v.sz)+16,
    key=v.me?'me':v.peer,ez=k=>k*k*(3-2*k),up=m2=>m2=='reel'?v.me?ez(haul):ez(Math.min(1,v.tm/(v.ci>=0&&SP[v.ci].reel||(v.sl?1.35:.55)))):0,lk=v.L=(v.me?myLook:v.lk)||{...LOOK0,tc:COL[party?v.seat:v.me?skin:v.seat==skin?seat:v.seat]},c=lk.tc,m=v.mode,water=m=='water'||m=='bite',lx=X(v.x,v.z),ly=Y(v.z);
   const dim=v.aw||v.pa||v.me&&paused&&!hold||rid&&v.r===rid&&v.mode=='over'?.45:1;g.globalAlpha=dim;
-  const jit=m=='bite'?(v.crab?Math.sin(T*55)*3:Math.sin(T*13)*8):0,back2=m=='fly'&&v.tm<.2;
+  const jit=m=='bite'?(v.crab==2?Math.max(-4,Math.sin(T*4.6)*19):v.crab?Math.sin(T*55)*3:Math.sin(T*13)*8):0,back2=m=='fly'&&v.tm<.2;
   const [cx,cz]=asSeen(v.seat,v.cx??(shared()?seatX(v.seat):0),v.cz),ax=X(cx,cz),ay=Y(cz),out2=m=='fly'&&!back2;
   let hx=px+17*q,hy=fy-40*q,tx,ty;
   if(k0==0){tx=px+12*q+(water?(lx-px)*.22:out2?(ax-px)*.22:back2?-14*q-(ax-px)*.08:0);ty=fy-138*q+(m=='bite'?14*q:0)}
@@ -2332,7 +2348,7 @@ function anglers(){
   else if(v.ci>=0&&(m=='reel'||m=='show'&&(!v.me||SP[v.ci].k=='whale'))){g.save();g.translate(bx,by+8);g.rotate(m=='reel'?lerp(-.35,-1.2,Math.min(1,up(m)*2.2))+Math.sin(T*24)*.16*(1-up(m)*.6):-1.2+Math.sin(T*5)*.06);sprite(g,SP[v.ci],onLine(SP[v.ci],q,q0),T);g.restore()}
   else{const s=(water?S(v.z)*(shared()&&!v.me?.8:1):q)*1.15;g.fillStyle='#fff';g.beginPath();g.ellipse(bx,by,6*s,8*s,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(bx,by,6*s,8*s,0,Math.PI,0);g.fill();
    if(v.me&&water){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(bx,by+5*s,15*s,6*s,0,0,7);g.stroke()}
-   if(v.me&&bite){g.strokeStyle='#ffab1f';g.lineWidth=6;g.beginPath();g.arc(bx,by,32*q,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(bite.t/bite.f.sp.t,0,1));g.stroke();if(heavy(bite.f.sp)){const w=150*q,x0=clamp(bx-w/2,12,W-w-12),y0=by+44*q;g.fillStyle='#06384f';g.fillRect(x0-4,y0-4,w+8,22);g.fillStyle='#ffe14d';g.fillRect(x0,y0,w*Math.min(1,bite.pw||0),14)}}}
+   if(v.me&&bite){g.strokeStyle='#ffab1f';g.lineWidth=6;g.beginPath();g.arc(bx,by,32*q,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(bite.t/BT(bite.f.sp),0,1));g.stroke();if(heavy(bite.f.sp)){const w=150*q,x0=clamp(bx-w/2,12,W-w-12),y0=by+44*q;g.fillStyle='#06384f';g.fillRect(x0-4,y0-4,w+8,22);g.fillStyle='#ffe14d';g.fillRect(x0,y0,w*Math.min(1,bite.pw||0),14)}}}
   }
   }
   if(th&&th.at)thief(th,q,q0,dim);

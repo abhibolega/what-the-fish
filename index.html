@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229172817">
+<meta name="wtf-build" content="20261229173220">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -2826,7 +2826,7 @@ let chOn=false,chOk=false,chMsgs=[],chLast=0,chSeen=+LS.g('wtf-chat-seen',0)||0,
 const typing=()=>chOn&&document.activeElement===$('cht'),chShown=()=>chMsgs.filter(m=>!chHide.includes(m.who)),atSea=()=>!$('seabar').hidden;
 function chDraw(){const n=chOn?0:chShown().filter(m=>m.id>chSeen&&!m.me).length;$('chb').hidden=!chOk||chOn||emOn||topOn>0;$('emb').hidden=chOn||emOn||topOn>0;$('seabar').classList.toggle('one',!chOk);$('chn').hidden=!n;$('chn').textContent=n>9?'9+':n;if(!chOn)return;
  const L=$('chl'),low=L.scrollHeight-L.scrollTop-L.clientHeight<30,row=(face,name,text,cls)=>{const d=document.createElement('div'),s=document.createElement('span');d.className=cls;if(name){const b=document.createElement('b');b.textContent=name;s.append(b)}s.append(text);d.append(face,s);return d},
-  otterRow=()=>{const c=document.createElement('canvas');c.width=c.height=84;c.className='cut';c.style.width=c.style.height='28px';if(SHOP)SHOP.otterFace(c);return row(c,'Otter',(party?'My pond, my rules: ':'My ocean, my rules: ')+CHAT.rule,'rule')},out=[];let ruled=false;
+  otterRow=()=>{const c=document.createElement('canvas');c.width=c.height=84;c.className='cut';c.style.width=c.style.height='28px';if(SHOP)SHOP.otterFace(c);return row(c,'Otter',(party?'My pond, my rules: ':'Psst! Global chat: the whole ocean reads every message, so gossip wisely. My rules: ')+CHAT.rule,'rule')},out=[];let ruled=false;
  for(const m of chShown()){if(!ruled&&m.id>chRule){out.push(otterRow());ruled=true}const d=row(cutout(m.me?lookNow():readLook(m.look),28),m.me?'You':m.name,m.text,m.me?'me':'');
   if(!m.me){d.onclick=()=>{chPick=chPick==m.id?0:m.id;chDraw()};if(chPick==m.id){const p=document.createElement('p'),a=document.createElement('button'),b=document.createElement('button');a.textContent='Report';b.textContent='Hide '+m.name;p.append(a,b);d.classList.add('pick');d.append(p);
    a.onclick=e=>{e.stopPropagation();chPick=0;chMsgs=chMsgs.filter(x=>x!=m);chDraw();if(U)rpc('wtf_report',{p_username:U.u,p_hash:U.h,p_id:m.id}).catch(()=>{});chSay('Thanks. The otter will look into it.')};b.onclick=e=>{e.stopPropagation();chPick=0;chHide=[...chHide,m.who].slice(-200);LS.s('wtf-chat-hide',chHide);chDraw()}}}out.push(d)}

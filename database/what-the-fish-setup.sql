@@ -193,7 +193,7 @@ alter table public.wtf_stats add column if not exists last_buy text;            
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
-           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag)
+           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent)
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
 

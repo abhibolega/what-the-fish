@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229230055">
+<meta name="wtf-build" content="20261229230915">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -3363,7 +3363,7 @@ async function catDo(d,a=''){const u=U;try{const r=await rpc('wtf_cat',{p_userna
 async function catFeed(){if(catFeeding||!catOf()||catFed()||own.food<1||Date.now()-catTry<60000||navigator.onLine===false)return;catTry=Date.now();catFeeding=true;const r=await catDo('feed');catFeeding=false;if(r.ok&&mode!='menu'&&mode!='over')holdTip(catName(catOf())+' had breakfast. '+(own.food?own.food+(own.food==1?' meal':' meals')+' left':'That was the last meal'),'win small',3)}
 
 // ---- what the cat is doing. st: 0 sitting, 1 fishing, 3 shaking the water off, 4 hungry
-const POUNCE={go:.55,at:.95,back:1.6,len:3.5},SHAKE=2.1,RS={leap:.5,at:.9,pull:1.3,jump:1.9,wet:2.4,there:4.3,turn:4.8,edge:6.7,up:7.3,len:7.9},RESCUE={n:'Rescue',k:'resc',joy:RS.len},HEIST={go:.45,back:1.35,len:3};
+const POUNCE={go:.55,at:1,turn:1.4,back:2.2,len:3.9},SHAKE=2.1,RS={leap:.5,at:.9,pull:1.3,jump:1.9,wet:2.4,there:4.3,turn:4.8,edge:6.7,up:7.3,len:7.9},RESCUE={n:'Rescue',k:'resc',joy:RS.len},HEIST={go:.6,back:1.7,len:3.3};
 let kt={st:0,t:0,n:0,sp:-1,next:0,sad:0},castT=-99,robAt=-999,tryAt=-999,csMine=null,csN=0;const heists=[],stood=new Map();
 const SMALL=()=>SP.filter(s=>s.p>0&&s.p<=15&&s[world=='ocean'&&!party?'oc':'po']>0),catSet=(st,sp=-1)=>{kt.lost=0;kt.st=st;kt.t=0;kt.n++;kt.sp=sp;sendAge=9},catWait=()=>kt.next=T+(catFull()?rnd(60,120):rnd(130,230));
 function catGain(s,how){score+=s.p;record(s,'cat');bag.push(s);$('score').textContent=label(score);catJoy=T+3.5;kt.pop={s:'+'+s.p,t:T};tone([660,880],.07,'triangle')}
@@ -3409,20 +3409,26 @@ function catMug(x,dt){const K=catOf();if(!K)return;const m=catMood();if(m!=catM)
  if(tear||sweat)for(let i=0;i<2;i++){const u=(T*1.1+i*.5)%1;x.fillStyle='#bfeeff';x.globalAlpha=(1-u*.6)*(tear||1);x.beginPath();x.ellipse((i?1:-1)*(sweat?14:9),(sweat?-14:3)+u*11,1.3,2,0,0,7);x.fill()}x.globalAlpha=1;
  if(spark)for(let i=0;i<5;i++){const u=(T*1.1+i*.2)%1,a=i*1.26-.4,r=R+1+u*5,X0=Math.cos(a)*r,Y0=sn(a)*r,z=3.4*sn(u*3.14);x.fillStyle=i%2?'#ffd23f':'#fff';x.beginPath();x.moveTo(X0,Y0-z);x.quadraticCurveTo(X0,Y0,X0+z,Y0);x.quadraticCurveTo(X0,Y0,X0,Y0+z);x.quadraticCurveTo(X0,Y0,X0-z,Y0);x.quadraticCurveTo(X0,Y0,X0,Y0-z);x.fill()}x.restore()}
 // she trots in beside her owner, half a step behind, and leaves the same way
-function catWalk(v,w1,wn,px,fy,q,q0){const K=v.me?catOf():v.cat&&CATK[v.cat.k]?v.cat.k:'';if(!K)return;const s=stride({d:w1.d,t:Math.max(0,w1.t-.13)});if(!s)return;const k=CATK[K],w=v.me?catLook():v.cat.w,qq=q/wn.z*s.z,[x,y]=catSpot(v,px+(s.x-wn.x)*q0,fy+(s.y-wn.y)*q0,qq),a=s.go,p=Math.sin(s.w*1.35),z=CATZ*qq;
+function catWalk(v,w1,wn,px,fy,q,q0){const K=v.me?catOf():v.cat&&CATK[v.cat.k]?v.cat.k:'';if(!K)return;const s=stride({d:w1.d,t:w1.d<0?w1.t:Math.max(0,w1.t-.08)});if(!s)return;const k=CATK[K],w=v.me?catLook():v.cat.w,qq=q/wn.z*s.z,[x,y]=catSpot(v,px+(s.x-wn.x)*q0-3*qq,fy+(s.y-wn.y)*q0-1.5*qq,qq),a=s.go,p=Math.sin(s.w*1.35),z=CATZ*qq;
  g.save();g.translate(x,y);g.scale(z*(s.wide||1),z);g.fillStyle='#00000030';g.beginPath();g.ellipse(0,1,23,4.5,0,0,7);g.fill();g.translate(0,-Math.abs(p)*4*a);g.rotate(p*.05*a);
  if(s.f)catFront(g,k,w,{shadow:false,tail:p*5,nod:Math.abs(p)*1.5,shut:0});else{for(const e of[-1,1])catPen(g).E(e*8,-1.5+Math.max(0,p*e)*-5*a,6.5,4.5,k.tx?'#fff':k.st?k.w:k.d);catBack(g,k,w,T*4)}g.restore()}
 
 // ---- drawing it on the dock
 const wetDrops=(x,q,t,n,r)=>{x.fillStyle='#d5f4ff';for(let i=0;i<n;i++){const u=(t*2.1+i*.37)%1,a=i*2.4+Math.floor(t*2.1+i*.37)*1.7;x.globalAlpha=(1-u)*.95;x.beginPath();x.ellipse(Math.cos(a)*r*(.5+u),-34+Math.sin(a)*r*.7*(.5+u)+u*u*18,2.1,3.2,a,0,7);x.fill()}x.globalAlpha=1};
+const catStride=(x,y,z,t,f)=>{const p=Math.sin(t*19);g.save();g.translate(x,y);g.scale(z,z);g.fillStyle='#00000030';g.beginPath();g.ellipse(0,1,23,4.5,0,0,7);g.fill();g.translate(0,-Math.abs(p)*3.2);g.rotate(p*.055);f();g.restore()};
 const catSpot=(v,px,fy,q)=>{const k=v.k,inw=k==1?-1:1;return k%2?[px+inw*25*q,fy+9*q]:[px-26*q,fy+4*q]};
 function dockCat(v,px,fy,q,wy){const me2=v.me,K=me2?catOf():v.cat&&CATK[v.cat.k]?v.cat.k:'';if(!K)return;const k=CATK[K],w=me2?catLook():v.cat.w,st=me2?kt.st:v.cat.st,t=me2?kt.t:v.cat.t,si=me2?kt.sp:v.cat.sp,id=me2?'me':v.peer;if(heists.some(h=>h.a==id&&h.t<HEIST.back))return;
- const[hx,hy]=catSpot(v,px,fy,q),z=CATZ*q,cl=u=>clamp(u,0,1),ex=v.k%2?px+(v.k==1?-1:1)*66*q:hx-3*q,ey=v.k%2?hy:wy+(v.k?-2:5)*q,held=heists.find(h=>h.a==id&&h.ok);
+ const[hx,hy]=catSpot(v,px,fy,q),z=CATZ*q,cl=u=>clamp(u,0,1),ex=v.k%2?px+(v.k==1?-1:1)*38*q:hx-3*q,ey=v.k%2?hy:v.k?fy+13*q:H*.875+4*q,held=heists.find(h=>h.a==id&&h.ok);
  const put=(x,y,f,s=1)=>{g.save();g.translate(x,y);g.scale(z*s,z);f();g.restore()},fishAt=(s,n)=>{g.save();g.translate(0,-39);g.rotate(-.12+Math.sin(T*9)*.08);sprite(g,s,46,T);g.restore()};
  if(held){put(hx,hy,()=>{catFront(g,k,w,{lx:Math.sin(T*2)*1.5});fishAt(held.sp)});return}
  if(st==1){const s=SP[si]||SP[1];if(t<POUNCE.go)put(hx,hy,()=>{g.translate(Math.sin(t*26)*1.6,0);g.scale(1.08,.84);catBack(g,k,w,T*3)});
-  else if(t<POUNCE.back){const u=t<POUNCE.at?cl((t-POUNCE.go)/(POUNCE.at-POUNCE.go)):1-cl((t-POUNCE.at-.15)/(POUNCE.back-POUNCE.at-.15)),up=Math.sin(u*3.1416)*24*q;if(t>POUNCE.at&&!spot.has(id+'p')){spot.set(id+'p',1);for(let i=0;i<9;i++)drops.push({x:ex+rnd(-8,8)*q,y:ey,vx:rnd(-70,70)*q,vy:rnd(-200,-70)*q,t:0,s:.7*q})}put(lerp(hx,ex,u),lerp(hy,ey,u)-up,()=>{catBack(g,k,w,T*2);if(t>POUNCE.at)fishAt(s)})}
-  else{spot.delete(id+'p');put(hx,hy,()=>{catFront(g,k,w,{shut:t>2.4?1:0,nod:Math.sin(t*7)*1.2,tail:Math.sin(t*5)*3});if(t<POUNCE.len-.4&&!(me2&&kt.lost))fishAt(s)})}return}
+  else if(t<POUNCE.at){const u=cl((t-POUNCE.go)/(POUNCE.at-POUNCE.go));catStride(lerp(hx,ex,u),lerp(hy,ey,u),z,t,()=>catBack(g,k,w,T*3,{turn:Math.sin(t*20)*.05}))}
+  else if(t<POUNCE.turn){ // over the edge with one paw
+   const u=Math.sin(cl((t-POUNCE.at)/(POUNCE.turn-POUNCE.at))*3.1416),sx=v.k%2?(v.k==1?-1:1):0,wx=ex+sx*20*q,wY=v.k%2?ey-2*q:v.k?ey+13*q:ey-30*q;if(t>POUNCE.at+.1&&!spot.has(id+'p')){spot.set(id+'p',1);for(let i=0;i<10;i++)drops.push({x:wx+rnd(-7,7)*q,y:wY,vx:rnd(-60,60)*q,vy:rnd(-190,-70)*q,t:0,s:.7*q})}
+   g.strokeStyle='#eafcff';g.lineWidth=1.8;if(v.k&&u>.05){const A=g.globalAlpha;g.globalAlpha=A*.8*u;g.beginPath();g.ellipse(wx,wY,(5+9*u)*q,(1.8+3*u)*q,0,0,7);g.stroke();g.globalAlpha=A}
+   put(ex,ey,()=>{g.translate(sx*7*u,v.k%2?0:v.k?5*u:-5*u);g.rotate(sx*.22*u);g.scale(1+.06*u,1-.1*u);catBack(g,k,w,T*4);if(!v.k||v.k==2){catPen(g).P(`M9 -30Q${15} ${-42-10*u} ${9} ${-48-16*u}`,0,8,k.cal?'#4a4550':k.b)}if(t>POUNCE.at+.2)fishAt(s)})}
+  else if(t<POUNCE.back){const u=cl((t-POUNCE.turn)/(POUNCE.back-POUNCE.turn)),e=u*u*(3-2*u);catStride(lerp(ex,hx,e),lerp(ey,hy,e),z,t,()=>{catFront(g,k,w,{shadow:false,tail:Math.sin(t*9)*4,nod:Math.sin(t*18)*.8});if(!(me2&&kt.lost))fishAt(s)})}
+  else{spot.delete(id+'p');put(hx,hy,()=>{catFront(g,k,w,{shut:t>2.7?1:0,nod:Math.sin(t*7)*1.2,tail:Math.sin(t*5)*3});if(t<POUNCE.len-.4&&!(me2&&kt.lost))fishAt(s)})}return}
  spot.delete(id+'p');
  if(st==3){put(hx,hy,()=>{const j=t<SHAKE-.4?Math.sin(t*62):0;g.transform(1,0,j*.10,1,0,0);catFront(g,k,w,{shut:-1,tilt:j*.16,tail:j*5})});g.save();g.translate(hx,hy);g.scale(z,z);if(t<SHAKE-.3)wetDrops(g,q,t,14,46);g.restore();return}
  if(st==4){put(hx,hy,()=>catFront(g,k,w,{shut:T%7<4.5?-1:0,ly:1.5,tilt:.10,nod:2}));if(me2&&T%9<2.6){const u=Math.min(1,(T%9)*6,(2.6-T%9)*6);g.save();g.translate(hx-3*q,hy-44*q);g.scale(u*q*.5,u*q*.5);g.fillStyle='#06384f';g.beginPath();g.arc(0,-12,20,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,-12,17.5,0,7);g.fill();g.beginPath();g.moveTo(-5,4);g.lineTo(6,4);g.lineTo(3,13);g.fill();g.fillStyle='#e5432d';g.beginPath();g.moveTo(-13,-12);g.lineTo(13,-12);g.lineTo(9,-1);g.lineTo(-9,-1);g.fill();g.fillStyle='#c98f60';g.beginPath();g.ellipse(0,-13,11,4.5,0,0,7);g.fill();g.restore()}return}
@@ -3431,8 +3437,7 @@ function dockCat(v,px,fy,q,wy){const me2=v.me,K=me2?catOf():v.cat&&CATK[v.cat.k]
  put(hx,hy,()=>catBack(g,k,w,T+px,{turn:Math.sin((T+px)*.5)*.09}))}
 function catPop(){const a=stood.get('me'),p=kt.pop;if(!a||!p||T-p.t>1.5)return;const u=T-p.t;g.globalAlpha=Math.min(1,(1.5-u)*3);g.font=`800 ${19*Math.min(1.2,a.q)}px "Baloo 2",sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#06384f';const y=a.hy-(38+u*12)*a.q;g.strokeText(p.s,a.hx,y);g.fillStyle='#ffd27a';g.fillText(p.s,a.hx,y);g.globalAlpha=1}
 // one that runs to a neighbour, takes the fish and runs back
-function catHeists(){for(const h of heists){if(h.t>=HEIST.back)continue;const A=stood.get(h.a),B=stood.get(h.b),K=h.a=='me'?catOf():(views.get(h.a)||{}).cat&&views.get(h.a).cat.k;if(!A||!B||!CATK[K])continue;const w=h.a=='me'?catLook():views.get(h.a).cat.w,out=h.t<HEIST.go+.12,u=out?clamp(h.t/HEIST.go,0,1):1-clamp((h.t-HEIST.go-.12)/(HEIST.back-HEIST.go-.12),0,1),tx=B.px+(A.hx<B.px?-14:14)*B.q,x=lerp(A.hx,tx,u),y=lerp(A.hy,B.fy+3*B.q,u)-Math.abs(Math.sin(u*3.1416*2))*16*A.q;
- g.save();g.translate(x,y);g.scale(CATZ*A.q,CATZ*A.q);catFront(g,CATK[K],w,{lx:out===(A.hx<B.px)?2:-2,tail:Math.sin(h.t*20)*5});if(!out&&h.ok){g.translate(0,-39);sprite(g,h.sp,46,T)}g.restore()}}
+function catHeists(){for(const h of heists){if(h.t>=HEIST.back)continue;const A=stood.get(h.a),B=stood.get(h.b),K=h.a=='me'?catOf():(views.get(h.a)||{}).cat&&views.get(h.a).cat.k;if(!A||!B||!CATK[K])continue;const w=h.a=='me'?catLook():views.get(h.a).cat.w,out=h.t<HEIST.go+.12,u=out?clamp(h.t/HEIST.go,0,1):1-clamp((h.t-HEIST.go-.12)/(HEIST.back-HEIST.go-.12),0,1),tx=B.px+(A.hx<B.px?-14:14)*B.q,x=lerp(A.hx,tx,u),y=lerp(A.hy,B.fy+7*B.q,Math.min(1,u*1.6));catStride(x,y,CATZ*A.q,h.t,()=>{g.rotate((out===(A.hx<B.px)?1:-1)*.07);catFront(g,CATK[K],w,{shadow:false,lx:out===(A.hx<B.px)?2:-2,tail:Math.sin(h.t*20)*5});if(!out&&h.ok){g.translate(0,-39);sprite(g,h.sp,46,T)}})}}
 
 // ---- the rescue: too big a fish, a wet cat, and a swim. t runs from 0
 function catRescue(v,key,px,fy,q,c,t,wy){const L=v.L,K0=v.me?catOf():v.cat&&v.cat.k,k=CATK[K0]||CATK.masala,w=v.me?catLook():v.cat&&v.cat.w||{},cl=u=>clamp(u,0,1),ez=u=>u*u*(3-2*u),KK=h=>h,sd=v.k==1?-1:1,z=CATZ*q,[hx,hy]=catSpot(v,px,fy,q),

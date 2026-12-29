@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229224327">
+<meta name="wtf-build" content="20261229230055">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -3189,7 +3189,12 @@ $('ord').onclick=()=>SHOP&&SHOP.open('start');$('ordE').onclick=()=>SHOP&&SHOP.o
 
 /* what falls, drifts and rises with it */
 let fogBand=null,fogKey='',puffPic=null,boomAt=0,boomN=-1;
+// winter: soft snow lying along the far edge of the dock and in small heaps on the boards, always behind the people
+function dockSnow(){const u=unit(),y=H*.875-2,n=Math.ceil(W/(26*u)),c=q=>css(mixc(q,[132,158,200],pal.dark*.42)),edge=(o,k)=>{g.beginPath();g.moveTo(-10,y+5*u);g.lineTo(-10,y-2*u);for(let i=0;i<=n;i++){const x=i*26*u-6,t=(2+3.4*dice(i,241))*u*k;g.quadraticCurveTo(x+6.5*u,y-t*1.7+o,x+13*u,y-t*.7+o);g.quadraticCurveTo(x+19.500*u,y-t*.1+o,x+26*u,y-t*.6+o)}g.lineTo(W+30,y+3*u);for(let i=n;i>=0;i--){const x=i*26*u-6,t=(1.5+4*dice(i,242))*u;g.quadraticCurveTo(x+13*u,y+4*u+t,x,y+3.5*u)}g.closePath();g.fill()};
+ g.fillStyle='#04182a';g.globalAlpha=.16;g.save();g.translate(0,2.5*u);edge(0,1);g.restore();g.globalAlpha=1;g.fillStyle=c([214,228,240]);edge(0,1);g.save();g.translate(0,-1.2*u);g.fillStyle=c([252,254,255]);edge(0,.8);g.restore();
+ for(let i=0;i<7;i++){const x=(i+.2+.6*dice(i,243))/7*W,Y0=H*.875+(20+dice(i,244)*34)*u,w=(8+11*dice(i,245))*u;g.fillStyle=c([206,221,235]);g.beginPath();g.ellipse(x,Y0+1.2*u,w,w*.22,0,0,7);g.fill();g.fillStyle=c([250,253,255]);g.beginPath();g.ellipse(x,Y0,w*.94,w*.19,0,0,7);g.ellipse(x-w*.15,Y0-w*.1,w*.5,w*.16,0,0,7);g.fill()}}
 function wxUnder(){ // on the water, behind the people
+ if(wxNow().s==3&&!party)dockSnow();
  const a=wxNow(),h=hz(),u=unit(),live=!party,oc=world=='ocean'&&live,rn=wxAmt('rain')+wxAmt('storm'),t=calm?2:T;
  if(oc){const lo=clamp((-a.lv-.1)/.9,0,1); // rocks that only a low tide shows
   if(lo>.02){g.save();g.beginPath();g.rect(0,0,W,h+7*u);g.clip();for(const[x,s,q]of[[.29,1,0],[.34,.7,1],[.375,.5,0]]){g.fillStyle=css(mixc(mixc([74,82,88],pal.low,.18),[14,24,44],pal.dark*.6));g.beginPath();const Y0=h+8*u+(1-lo)*13*u,X0=W*x;g.moveTo(X0-13*u*s,Y0);g.quadraticCurveTo(X0-9*u*s,Y0-15*u*s,X0+(q?3:-2)*u*s,Y0-15*u*s);g.quadraticCurveTo(X0+11*u*s,Y0-10*u*s,X0+14*u*s,Y0);g.fill()}g.restore();g.strokeStyle='#ffffff';g.globalAlpha=.5*lo;g.lineWidth=1.4;g.beginPath();g.moveTo(W*.255,h+7*u);g.lineTo(W*.4,h+7*u);g.stroke();g.globalAlpha=1}
@@ -3202,7 +3207,6 @@ function wxUnder(){ // on the water, behind the people
   for(let i=0;i<3;i++){const w=W*(.7+.5*dice(i,231)),x=((dice(i,232)+t*(.006+.004*dice(i,233)))%1)*(W+w)-w,y=lerp(y1+20,y2-30,.25+.65*dice(i,234));g.globalAlpha=f*fq*lerp(.6,.13,pal.dark);g.drawImage(puffPic,x,y-26*u,w,58*u)}g.globalAlpha=1}}
 function wxOver(){ // in front of everything
  const a=wxNow(),rn=wxAmt('rain')+wxAmt('storm'),st=wxAmt('storm'),sn=wxAmt('snow'),t=calm?1:T,u=unit();
- if(a.s==3&&!party){const y=H*.875-3;g.fillStyle=css(mixc([250,253,255],[70,92,130],pal.dark*.6));g.beginPath();g.moveTo(-5,y+3);for(let i=0;i<=26;i++)g.lineTo(i/26*W,y-(1.5+3*dice(i,241))*u);g.lineTo(W+5,y+3);for(let i=26;i>=0;i--)g.lineTo(i/26*W,y+(1.5+2.5*dice(i,242))*u);g.fill()}
  if(rn>.03){const sl=st>.3?.34:.16;g.strokeStyle='#dff3ff';g.lineCap='round';g.lineWidth=1.3;g.globalAlpha=.34*Math.min(1,rn);g.beginPath();const n=Math.round((st>.3?95:62)*Math.min(1,rn));for(let i=0;i<n;i++){const v=1.5+.9*dice(i,251),k=(t*v+dice(i,252))%1,c=Math.floor(t*v+dice(i,252)),x=dice(i*13+c%983,253)*W*1.35-k*H*sl,y=k*H*1.08-30,l=(13+13*dice(i,254))*u;g.moveTo(x,y);g.lineTo(x-l*sl,y+l)}g.stroke();g.globalAlpha=1}
  if(sn>.03){g.fillStyle='#ffffff';for(let i=0;i<46;i++){const v=.055+.05*dice(i,261),k=(t*v+dice(i,262))%1;g.globalAlpha=sn*(.55+.4*dice(i,263));g.beginPath();g.arc(((dice(i,264)+Math.sin(t*.5+i)*.03+t*.008)%1+1)%1*W,k*H*1.04-10,(1.2+2.1*dice(i,265))*u,0,7);g.fill()}g.globalAlpha=1}
  if(a.s==0&&!calm){for(let i=0;i<9;i++){const v=.034+.03*dice(i,271),k=(t*v+dice(i,272))%1;g.save();g.globalAlpha=.85*Math.min(1,(1-k)*6)*lerp(1,.55,pal.dark);g.fillStyle=i%3?'#ffc1d6':'#ffe3ec';g.translate(((dice(i,273)+k*.5+Math.sin(t*.8+i)*.03)%1)*W,k*H-8);g.rotate(t*(.6+dice(i,274))+i);g.scale(1,.5+.45*Math.sin(t*1.4+i));g.beginPath();g.ellipse(0,0,5*u,3*u,0,0,7);g.fill();g.restore()}}

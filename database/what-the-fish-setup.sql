@@ -181,7 +181,11 @@ create table if not exists public.wtf_goods (
 insert into public.wtf_goods (item, price, uses) values
   ('syrup', 300, 1),                                   -- Shark antidote
   ('mitt',  600, 5),                                   -- Crab mitts
-  ('crow', 3000, 50)                                   -- Scarecrow
+  ('crow', 3000, 50),                                  -- Scarecrow
+  ('food',  150, 3),                                   -- Cat food: 3 meals, one a day
+  ('cat_masala', 25000, 1), ('cat_malai', 25000, 1), ('cat_koyla', 25000, 1), ('cat_tux', 25000, 1), ('cat_chutney', 25000, 1),
+  ('bell_gold', 200, 1), ('bell_silver', 200, 1), ('bell_blue', 200, 1),
+  ('wear_bow', 400, 1), ('wear_scarf', 400, 1), ('wear_sailor', 600, 1), ('wear_rain', 800, 1)
 on conflict (item) do update set price = excluded.price, uses = excluded.uses;
 alter table public.wtf_goods enable row level security;
 revoke all on public.wtf_goods from public, anon, authenticated;
@@ -190,11 +194,32 @@ alter table public.wtf_stats add column if not exists spent bigint not null defa
 alter table public.wtf_stats add column if not exists order_day date;                           -- the last daily order collected
 alter table public.wtf_stats add column if not exists last_buy text;                            -- so a retry never pays twice
 
+-- Cats. have: the ones he owns, "on": the one that comes along, names, things: bells and clothes, wear: what is on, fed: when it last ate.
+alter table public.wtf_stats add column if not exists cat jsonb not null default '{}'::jsonb;
+-- The people who tested the game choose a cat for free, once. To give one to somebody else:
+--     insert into wtf_gifts (username) values ('their_username');
+create table if not exists public.wtf_gifts (
+  username text primary key,
+  claimed  timestamptz
+);
+insert into public.wtf_gifts (username) values ('abhinav'), ('uday1'), ('bond'), ('don69'), ('marcos'), ('rahul'), ('sadhna')
+on conflict do nothing;
+alter table public.wtf_gifts enable row level security;
+revoke all on public.wtf_gifts from public, anon, authenticated;
+
+create or replace function public.wtf_cat_add(c jsonb, p_kind text)
+returns jsonb language sql stable set search_path = public as $$
+  select jsonb_build_object('have', coalesce(c -> 'have', '[]'::jsonb) || to_jsonb(p_kind), 'on', p_kind, 'names', coalesce(c -> 'names', '{}'::jsonb),
+    'things', coalesce(c -> 'things', '[]'::jsonb), 'wear', coalesce(c -> 'wear', '{}'::jsonb), 'fed', floor(extract(epoch from now())))
+$$;
+revoke all on function public.wtf_cat_add(jsonb,text) from public, anon, authenticated;
+
 -- What the game shows a player about themselves (internal helper).
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
-           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent, 'order_day', s.order_day)
+           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent, 'order_day', s.order_day,
+           'cat', s.cat, 'now', floor(extract(epoch from now())), 'gift', exists (select 1 from public.wtf_gifts g where g.username = s.username and g.claimed is null))
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
 
@@ -246,6 +271,31 @@ begin
 end $$;
 revoke all on function public.wtf_name(text,text,text) from public, anon, authenticated;
 grant execute on function public.wtf_name(text,text,text) to anon;
+
+-- What logged-in players really did, for the line in the menu: whales, rare catches and round numbers of points.
+create table if not exists public.wtf_feed (
+  id       bigserial primary key,
+  username text not null references public.players (username) on update cascade on delete cascade,
+  kind     text not null,                               -- whale, catch or mark
+  what     text not null default '',
+  num      int not null default 1,
+  at       timestamptz not null default now()
+);
+create unique index if not exists wtf_feed_marks on public.wtf_feed (username, num) where kind = 'mark';
+create index if not exists wtf_feed_at on public.wtf_feed (at desc);
+alter table public.wtf_feed enable row level security;
+revoke all on public.wtf_feed from public, anon, authenticated;
+
+create or replace function public.wtf_news()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('ok', true,
+    'day', (select count(*) from public.wtf_stats where seen > now() - interval '24 hours' and catches <> '{}'::jsonb),
+    'items', coalesce((select jsonb_agg(jsonb_build_object('name', x.name, 'kind', x.kind, 'what', x.what, 'n', x.num, 'ago', floor(extract(epoch from now() - x.at))) order by x.at desc)
+      from (select p.display_name as name, f.kind, f.what, f.num, f.at from public.wtf_feed f join public.players p using (username)
+            where f.at > now() - interval '4 days' order by f.at desc limit 6) x), '[]'::jsonb))
+$$;
+revoke all on function public.wtf_news() from public, anon, authenticated;
+grant execute on function public.wtf_news() to anon;
 
 -- Record a batch of catches, for example {"Hilsa": 1, "Red crab": 2}, and maybe a finished pond game.
 -- p_used says which shop items helped, for example {"mitt": {"Red crab": 1}, "syrup": 1, "crow": 3}. Nothing counts
@@ -335,13 +385,64 @@ begin
     insert into public.wtf_weeks (week, username, points) values (date_trunc('week', now() at time zone 'utc')::date, u, gained)
     on conflict (week, username) do update set points = public.wtf_weeks.points + excluded.points;
   end if;
+  if whales > 0 then insert into public.wtf_feed (username, kind, num) values (u, 'whale', whales); end if;
+  insert into public.wtf_feed (username, kind, what)
+    select u, 'catch', q.name from public.wtf_species q where q.points between 55 and 199 and p_catches ? q.name limit 1;
+  if p_world = 'ocean' then
+    insert into public.wtf_feed (username, kind, num)
+      select u, 'mark', m from unnest(array[1000, 2500, 5000, 10000, 25000, 50000, 100000]) m where s.ocean < m and s.ocean + gained >= m
+      on conflict do nothing;
+  end if;
+  delete from public.wtf_feed where kind <> 'mark' and at < now() - interval '14 days';
   return public.wtf_view(u);
 end $$;
+
+-- Everything else about a cat: claim the testers' gift, name it, choose which one comes along, dress it, feed it.
+create or replace function public.wtf_cat(p_username text, p_hash text, p_do text, p_arg text default '')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); s public.wtf_stats; v text := btrim(regexp_replace(coalesce(p_arg, ''), '\s+', ' ', 'g')); slot text; n int;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  insert into public.wtf_stats (username) values (u) on conflict (username) do nothing;
+  select * into s from public.wtf_stats where username = u for update;
+  if p_do = 'claim' then
+    if v not in ('masala', 'malai', 'koyla', 'tux', 'chutney') then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+    update public.wtf_gifts set claimed = now() where username = u and claimed is null;
+    get diagnostics n = row_count;
+    if n = 0 then return jsonb_build_object('ok', false, 'why', 'gone'); end if;
+    update public.wtf_stats set cat = public.wtf_cat_add(s.cat, v), bag = jsonb_set(bag, '{food}', to_jsonb(coalesce((s.bag ->> 'food')::int, 0) + 2)) where username = u;
+    insert into public.wtf_feed (username, kind, what) values (u, 'cat', v);
+    return public.wtf_view(u);
+  end if;
+  if s.cat -> 'on' is null then return jsonb_build_object('ok', false, 'why', 'nocat'); end if;
+  if p_do = 'name' then
+    if length(v) not between 1 and 12 or v !~ '^[[:alnum:]][[:alnum:] .''_-]*$' or public.wtf_is_rude(v) then return jsonb_build_object('ok', false, 'why', 'name'); end if;
+    update public.wtf_stats set cat = jsonb_set(s.cat, '{names}', coalesce(s.cat -> 'names', '{}'::jsonb) || jsonb_build_object(s.cat ->> 'on', v)) where username = u;
+  elsif p_do = 'on' then
+    if not (s.cat -> 'have' ? v) then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+    update public.wtf_stats set cat = jsonb_set(s.cat, '{on}', to_jsonb(v)) where username = u;
+  elsif p_do = 'wear' then                              -- tapping what is on takes it off
+    if not (coalesce(s.cat -> 'things', '[]'::jsonb) ? v) then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+    slot := split_part(v, '_', 1);
+    update public.wtf_stats set cat = jsonb_set(s.cat, '{wear}', case when s.cat -> 'wear' ->> slot = v then (s.cat -> 'wear') - slot
+      else coalesce(s.cat -> 'wear', '{}'::jsonb) || jsonb_build_object(slot, v) end) where username = u;
+  elsif p_do = 'feed' then                              -- one meal lasts a day, and the first 12 hours are the busy ones
+    n := coalesce((s.bag ->> 'food')::int, 0);
+    if n < 1 then return public.wtf_view(u) || jsonb_build_object('ok', false, 'why', 'nofood'); end if;
+    if (s.cat ->> 'fed')::numeric > extract(epoch from now()) - 36000 then return public.wtf_view(u); end if;  -- not again within 10 hours
+    update public.wtf_stats set bag = jsonb_set(bag, '{food}', to_jsonb(n - 1)), cat = jsonb_set(s.cat, '{fed}', to_jsonb(floor(extract(epoch from now())))) where username = u;
+  else return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+  return public.wtf_view(u);
+end $$;
+revoke all on function public.wtf_cat(text,text,text,text) from public, anon, authenticated;
+grant execute on function public.wtf_cat(text,text,text,text) to anon;
 
 -- Buy one item. The points leave the All time tally and the item goes into the player's bag, together or not at all.
 create or replace function public.wtf_buy(p_username text, p_hash text, p_id text, p_item text)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare u text := lower(p_username); s public.wtf_stats; o public.wtf_goods; have int;
+declare u text := lower(p_username); s public.wtf_stats; o public.wtf_goods; have int; kind text;
 begin
   if not exists (select 1 from public.players where username = u and hash = p_hash) then
     return jsonb_build_object('ok', false, 'why', 'login');
@@ -352,6 +453,22 @@ begin
   select * into s from public.wtf_stats where username = u for update;
   if s.last_buy = p_id then return public.wtf_view(u); end if;
   if s.ocean < o.price then return public.wtf_view(u) || jsonb_build_object('ok', false, 'why', 'poor', 'price', o.price); end if;
+  if p_item like 'cat\_%' then                          -- a cat stays for good
+    kind := substr(p_item, 5);
+    if coalesce(s.cat -> 'have', '[]'::jsonb) ? kind then return jsonb_build_object('ok', false, 'why', 'have'); end if;
+    update public.wtf_stats set ocean = ocean - o.price, spent = spent + o.price, last_buy = p_id, cat = public.wtf_cat_add(s.cat, kind),
+      bag = jsonb_set(bag, '{food}', to_jsonb(coalesce((s.bag ->> 'food')::int, 0) + 2)) where username = u;
+    insert into public.wtf_feed (username, kind, what) values (u, 'cat', kind);
+    return public.wtf_view(u);
+  end if;
+  if p_item ~ '^(bell|wear)_' then                      -- things for the cat to wear, and it puts them on at once
+    if s.cat -> 'on' is null then return jsonb_build_object('ok', false, 'why', 'nocat'); end if;
+    if coalesce(s.cat -> 'things', '[]'::jsonb) ? p_item then return jsonb_build_object('ok', false, 'why', 'have'); end if;
+    update public.wtf_stats set ocean = ocean - o.price, spent = spent + o.price, last_buy = p_id,
+      cat = s.cat || jsonb_build_object('things', coalesce(s.cat -> 'things', '[]'::jsonb) || to_jsonb(p_item),
+                                        'wear', coalesce(s.cat -> 'wear', '{}'::jsonb) || jsonb_build_object(split_part(p_item, '_', 1), p_item)) where username = u;
+    return public.wtf_view(u);
+  end if;
   have := coalesce((s.bag ->> p_item)::int, 0);
   if have + o.uses > 999 then return jsonb_build_object('ok', false, 'why', 'full'); end if;
   update public.wtf_stats set ocean = ocean - o.price, spent = spent + o.price, last_buy = p_id,

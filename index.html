@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229184848">
+<meta name="wtf-build" content="20261229200933">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -140,7 +140,8 @@ button.alt{background:#c3ebee}button.sm{min-height:44px;padding:6px 16px;font-si
 .snd svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.snd .mut,.quiet .snd .wav{display:none}.quiet .snd .mut{display:block}
 #snd2{display:none;position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top,0px));right:14px;width:48px;min-height:48px;padding:11px;background:#e9f9fa;transition:opacity .15s,visibility .15s}#snd2.off{opacity:0;visibility:hidden}
 body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) :is(#hud,#tip){visibility:hidden}#tip span{border-radius:999px}
-#top3b,#chb,#emb{background:linear-gradient(#5fd0ea99,#1583aea6);box-shadow:inset 0 0 0 1.5px #ffffff66;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}#top3b{width:104px;height:52px;border-radius:14px}#top3b[aria-expanded=true]{background:linear-gradient(#ffd98ab3,#ffb52eb3)}#chb,#emb{left:12px;width:58px;height:58px;min-height:58px;border-radius:50%}#chb{top:70px}#emb{top:136px}#seabar.one #emb{top:70px}#chb svg{width:45px;height:28px}#emb canvas{width:46px;height:46px}#chat,#emo,#seabar #top3{top:70px}#seabar.inparty #emb{top:74px}#seabar.inparty.one #emb{top:8px}#chn{right:-5px;top:-5px}@media(max-height:760px){#seabar.inparty:not(.one) #emb{left:78px;top:8px}}</style></head><body>
+#top3b,#chb,#emb{background:linear-gradient(#5fd0ea99,#1583aea6);box-shadow:inset 0 0 0 1.5px #ffffff66;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}#top3b{width:104px;height:52px;border-radius:14px}#top3b[aria-expanded=true]{background:linear-gradient(#ffd98ab3,#ffb52eb3)}#chb,#emb{left:12px;width:58px;height:58px;min-height:58px;border-radius:50%}#chb{top:70px}#emb{top:136px}#seabar.one #emb{top:70px}#chb svg{width:45px;height:28px}#emb canvas{width:46px;height:46px}#chat,#emo,#seabar #top3{top:70px}#seabar.inparty #emb{top:74px}#seabar.inparty.one #emb{top:8px}#chn{right:-5px;top:-5px}@media(max-height:760px){#seabar.inparty:not(.one) #emb{left:78px;top:8px}}#gdp{z-index:6}#gdp .card{max-width:380px;text-align:center}#gdt{margin:14px 0 16px;font-size:20px;font-weight:600;line-height:1.3}#gdr{display:block;margin:12px auto 16px;background:#c3ebee}#offl{margin:0 0 12px;padding:9px 14px;border-radius:14px;background:#ffe2a8;text-align:center;font-weight:700}#offl[hidden]{display:none}
+#gdb{position:fixed;z-index:2;left:14px;right:14px;top:calc(14px + var(--sat));max-width:460px;margin:0 auto;padding:14px 18px 16px;border-radius:24px;color:#fff;text-align:center;background:linear-gradient(#1a93b8b3,#07405fcc);box-shadow:inset 0 0 0 1.5px #ffffff66;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}#gdb[hidden]{display:none}#gdb small{display:block;font-size:15px;font-weight:700;color:#ffd27a}#gdb b{display:block;margin:2px 0 0;font-size:25px;line-height:1.15;font-weight:800}#gds{position:absolute;right:10px;top:9px;min-height:34px;padding:2px 13px;font-size:15px;background:#ffffff33;color:#fff;box-shadow:none}body.guiding :is(#hud,#tip){visibility:hidden}body:has(.over:not([hidden])) #gdb{visibility:hidden}</style></head><body>
 <canvas id="c" aria-label="Pond with fish shadows"></canvas>
 <div id="hud" hidden><span><b id="score">0</b>points</span><span id="near" hidden><b id="online">1</b>online</span><span id="clock"><b id="time">5:00</b>left</span><div id="ctl"><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.5"/></svg></button><button id="snd" class="snd"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="wav" d="M15.5 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="mut" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></div><button id="stop">End</button><button id="exit">Leave</button></div>
 <button id="snd2" class="snd"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/><path class="wav" d="M15.5 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="mut" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -160,6 +161,8 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <li><svg viewBox="0 0 90 64"><g fill="none" stroke="#06384f" stroke-width="4" stroke-linecap="round"><rect x="33" y="10" width="24" height="42" rx="5" fill="#ffab1f"/><path d="M22 32H6M6 32l7-6M6 32l7 6M68 32h16M84 32l-7-6M84 32l-7 6"/></g></svg><b>Tilt</b>left or right to steer</li>
 <li><svg viewBox="0 0 90 64"><g fill="none" stroke="#06384f" stroke-width="4" stroke-linecap="round"><rect x="38" y="12" width="24" height="42" rx="5" fill="#ffab1f" transform="rotate(-20 50 33)"/><path d="M68 10Q46-4 24 14M24 14l2-10M24 14l10-1"/></g></svg><b>Pull back</b>when it bites</li>
 </ul>
+<button id="gdr" class="sm">Practice one catch</button>
+<p id="offl" hidden>No internet? The pond still works.</p>
 <div class="seg" role="group" aria-label="Where to fish"><button id="wP" aria-pressed="true">Pond</button><button id="wO" aria-pressed="false">Ocean</button></div>
 <p id="tally" hidden></p>
 <p id="seatxt" hidden>One ocean for everyone. You’ll fish beside up to 5 others.</p>
@@ -231,6 +234,8 @@ body:has(.over:not([hidden])) #snd2{display:block}body:has(.over:not([hidden])) 
 <div class="row"><button id="again">New game</button><button id="vsb" class="sea2" hidden></button><button id="shE" class="sea2" hidden>Shop</button><button id="menu" class="alt">Change controls</button><button id="home" class="alt">Main menu</button></div>
 </div></div>
 
+<div class="over" id="gdp" role="dialog" aria-label="Learn to fish" hidden><div class="card"><div class="ordph"><canvas id="gdo" width="168" height="168"></canvas><h1>First time here?</h1></div><p id="gdt"></p><div class="row"><button id="gdy">Show me</button><button id="gdn" class="alt">Skip</button></div></div></div>
+<div id="gdb" role="status" hidden><small id="gdk"></small><b id="gdm"></b><button id="gds" class="sm">Skip</button></div>
 <div class="over" id="ordp" role="dialog" aria-label="Today’s order" hidden><div class="card"><div class="ordph"><canvas id="ordpo" width="168" height="168"></canvas><h1>Today’s order</h1></div><p id="ordpt"></p><div class="ordpg"><canvas id="ordpi" width="112" height="112"></canvas><span id="ordpg"></span></div><button id="ordpy">Let’s fish!</button></div></div>
 <div class="over" id="upd" hidden><div class="card"><h1>New version ready!</h1><p>What the Fish! has been updated. Update now to get the latest version. Your points and stats are safe.</p>
 <div class="row"><button id="updgo">Update now</button><button id="updno" class="alt">Later</button></div></div></div>
@@ -340,7 +345,7 @@ const SP=[
  {n:'Crocodile',p:0,po:2.4,oc:2,s:1.3,t:2,k:'croc',out:10,c:'#5d8a3a',b:'#d6d58c',f:'#395a22',tag:'10s out',yell:'A crocodile! It ate you!'},
  {n:'Octopus',p:0,po:2,oc:2.4,s:1.05,t:2,k:'octo',out:5,c:'#c8457e',b:'#ffc2d6',f:'#8f2758',tag:'5s stuck',yell:'An octopus! It’s on your face!'},
  {n:'Shark',p:0,po:0.8,oc:0.5,s:1.6,t:2,k:'shark',out:15,c:'#7d95a6',b:'#eef3f5',f:'#566c7d',tag:'15s out',yell:'A shark! It ate you!'},
- {n:'Whale',p:200,po:0.42,oc:0.42,s:2.7,t:12,k:'whale',joy:6,c:'#3f6fa8',b:'#dcebf5',f:'#28507f'},
+ {n:'Whale',p:500,po:0.42,oc:0.42,s:2.7,t:12,k:'whale',joy:6,c:'#3f6fa8',b:'#dcebf5',f:'#28507f'},
  // added later: always add at the end, because phones tell each other a creature by its place in this list
  {n:'Chital',p:25,po:1.78,oc:0,s:1.1,t:1.5,c:'#b9c2bd',b:'#f4f6ee',f:'#6f7f7c',d:.46,spots:1},
  {n:'Boal',p:40,po:1.14,oc:0,s:1.4,t:1.25,c:'#8b93a0',b:'#eceae0',f:'#575f70',d:.27,wh:1},
@@ -895,11 +900,47 @@ function shipPic(){
  x.globalCompositeOperation='source-atop';x.fillStyle=css(pal.haze);x.globalAlpha=lerp(.26,.12,pal.dark);x.fillRect(0,0,640,240);x.globalAlpha=pal.dark*.66;x.fillStyle='#0c1c3c';x.fillRect(0,0,640,240);x.globalCompositeOperation='source-over';
  if(pal.lamp){x.globalAlpha=pal.lamp;for(let j=0;j<4;j++)for(let i=0;i<4;i++)if((i*7+j*5)%4)b('#ffdf8c',71+i*9,71+j*18,7,8);b('#ffe9ae',60,50,70,7);const lamp=(q,X,Y,r)=>{const G=x.createRadialGradient(X,Y,1,X,Y,r);G.addColorStop(0,q);G.addColorStop(1,q+'00');x.fillStyle=G;x.fillRect(X-r,Y-r,2*r,2*r)};lamp('#ffffff',93,18,16);lamp('#ffffff',568,98,16);lamp('#5dff9a',604,142,14);lamp('#ffd98a',345,40,14)}
  x.globalAlpha=1;return c}
-function ship(h){
- shipArt=shipArt||shipPic();const w=Math.min(W,520)*.4,k=w/640,t=calm?0:T,way=W+w*1.3,px=((W*.47+w*.65+t*W/75)%way)-w*.65,y=h+3-216*k+Math.sin(t*.55)*.7;
- g.fillStyle=pal.dark>.5?'#3a4a68':'#6b5a5a';for(let i=0;i<7;i++){const a=(i+(t*.22)%1)/7;g.globalAlpha=.17*(1-a);g.beginPath();g.ellipse(px-w/2+48*k-a*w*.34,y+76*k-a*h*.13-Math.sin(a*5+t*.3)*2,(5+a*26)*k*2.1,(4+a*16)*k*1.8,0,0,7);g.fill()}g.globalAlpha=1;
- g.save();g.translate(px,y+216*k);g.rotate(Math.sin(t*.42)*.006);g.drawImage(shipArt,-w/2,-216*k,w,240*k);g.restore();
- g.strokeStyle='#ffffff';g.lineCap='round';g.lineWidth=1.3;g.globalAlpha=.6;g.beginPath();g.moveTo(px-w*.47,h+1.5);g.lineTo(px+w*.42,h+1.5);g.stroke();g.globalAlpha=.3;g.beginPath();g.moveTo(px-w*.85,h+2);g.lineTo(px-w*.5,h+2);g.stroke();g.globalAlpha=1}
+/* The other boats, drawn in small units: the waterline is y 0 and the bow points right. L is the length, w how wide it looks
+ beside a 430 px screen, sm where smoke comes out, li the lamps at night, wn rows of windows. */
+const BOATS={
+ cargo:{w:172},
+ cruise:{L:312,w:214,h:118,sm:[-46,-112],li:[['#ffffff',-46,-114],['#5dff9a',150,-36]],d(P,E,W){P('M-150-26H128C142-26 150-34 158-40L140 0H-138z','#f4f1ea');P('M-141-8H143L140 0H-138z','#2a6f9e');for(let i=0;i<4;i++){P(`M${-128+i*7}-${27+i*15}V-${42+i*15}H${98-i*15}V-${27+i*15}z`,i%2?'#e9e6df':'#faf8f3');W(-118+i*7,-37-i*15,22-i*2,9.6,5.4,6,'#4b8bae')}W(-130,-20,27,9.8,5,5,'#7fa9bd');P('M-60-87L-54-112H-34L-38-87z','#d0523f');P('M-57-100H-36',0,4,'#f4f1ea');for(let i=0;i<5;i++)E(-100+i*42,-28,8,3,'#e8923a')}},
+ ferry:{L:178,w:118,h:92,sm:[-13,-84],li:[['#ffd98a',-13,-88],['#5dff9a',84,-28]],d(P,E,W){P('M-84-20H78L92-32L78 0H-74z','#2f8f92');P('M-76-44H66V-20H-76z','#f6f2e9');P('M-66-64H50V-44H-66z','#fbf9f4');W(-68,-38,12,11,7,10,'#4b8bae');W(-58,-58,9,11,7,9,'#4b8bae');P('M-70-64H54L50-70H-66z','#e8a23a');P('M-20-70V-86H-6V-70z','#d0523f')}},
+ trawler:{L:142,w:76,h:98,li:[['#ffffff',-34,-90],['#ffd98a',28,-58]],d(P,E,W){P('M-70-22H40C56-24 64-34 72-44L62 0H-58z','#3a8468');P('M-66-8H64L62 0H-58z','#a5483c');P('M10-22V-56H46V-24z','#f6f2e9');P('M6-56H50L46-64H12z','#d0523f');W(16,-50,3,10,8,9,'#4b8bae');P('M-34-22V-92M-34-88L-64-30M-34-88L4-56',0,3,'#5b4032');P('M-62-32C-52-22-44-24-36-34',0,2.5,'#e0b45a');for(let i=0;i<4;i++)E(-52+i*13,-26,6,6,['#e8923a','#e8c23a','#e0674a','#e8c23a'][i])}},
+ dhow:{L:138,w:74,h:132,li:[['#ffd98a',-44,-24]],d(P,E){P('M-62-16C-30-4 30-6 74-30L54 0H-46z','#8a4b26');P('M-60-12C-28 0 30-2 70-24',0,3,'#e0b45a');P('M0-8L-6-108',0,4,'#5b3018');P('M-46-34C-30-80 10-116 62-128 50-86 40-50 34-26-0-22-26-26-46-34z','#f7ecd2');P('M-46-34L62-128',0,4,'#5b3018');P('M-24-52C0-44 26-46 40-54',0,3,'#d0523f')}},
+ yacht:{L:114,w:58,h:126,li:[['#ffffff',0,-122]],d(P){P('M-52-14H60L44 0H-40z','#fbf9f4');P('M-50-8H54L50-3H-46z','#2a6f9e');P('M0-14V-124',0,3,'#6b7f8c');P('M5-120C36-84 48-50 50-22H5z','#fbf9f4');P('M5-80C24-76 36-72 41-66L46-44C32-50 18-52 5-52z','#e0674a');P('M-5-112C-26-80-38-48-42-22H-5z','#e6f0f2')}},
+ tug:{L:106,w:52,h:78,sm:[-28,-58],li:[['#ffffff',4,-76],['#ff6b5a',-28,-60]],d(P,E,W){P('M-46-24H34C46-24 54-34 58-40L50 0H-40z','#b5452f');P('M-46-24H40L42-18H-45z','#e0b45a');P('M-20-24V-50H22V-24z','#f6f2e9');P('M-8-50V-68H20V-50z','#f6f2e9');P('M-12-68H24V-74H-10z','#2f5f7c');W(-2,-64,2,10,8,9,'#4b8bae');W(-14,-44,3,11,7,8,'#4b8bae');P('M-34-24V-60H-22V-24z','#33424f');P('M-34-52H-22',0,5,'#e0b45a');for(let i=0;i<4;i++){E(-30+i*20,-8,6,6,'#2b2f36');E(-30+i*20,-8,2.5,2.5,'#b5452f')}}}};
+const FLEET=Object.keys(BOATS);
+/* People fishing from the small boats: where they stand (x, height of the deck, which way they face). Who they are and when they
+ cast comes from the boat's number, so everyone sees the same crew. */
+const CREW={trawler:[[-8,-22,-1],[55,-30,1]],dhow:[[46,-19,1],[-34,-15,-1]],yacht:[[-34,-14,-1],[52,-14,1]]},
+ WEAR=['#e0674a','#2f8fb0','#e8b23a','#6f9f4a','#8a6bd0','#d65a8a','#f2ede2','#3f6fb0'],SKIN=['#f0c49a','#c98f60','#8d5a3a','#5e3a26'],HATS=['#ecc474','#d0523f','#2f5f7c','#3a3030',''];
+function crew(k,n,q){const P=CREW[k];if(!P)return;const N=c=>css(mixc(mixc(rgb(c),pal.low,.12),[14,28,50],pal.dark*.6)),two=dice(n,96)<.6,first=dice(n,97)<.5?0:1;
+ for(let i=0;i<(two?2:1);i++){const j=(first+i)%2,[x,y,f]=P[j],v=m=>dice(n*3+j,101+m),t=calm?3:(T+v(0)*11)%11,sh=N(WEAR[Math.floor(v(1)*8)]),sk=N(SKIN[Math.floor(v(2)*4)]),hat=HATS[Math.floor(v(3)*5)],
+  cast=t<1?Math.sin(t*3.1416):0,pull=t>8&&t<9.8?Math.min(1,(t-8)*3)*Math.min(1,(9.8-t)*4):0,fish=t>8.4&&t<9.8,wave=t>10&&v(4)<.5?Math.sin((t-10)*3.1416):0,ln=(c,w,...p)=>{g.strokeStyle=N(c);g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let a=2;a<p.length;a+=2)g.lineTo(p[a],p[a+1]);g.stroke()};
+  g.save();g.translate(x,y);g.scale(f,1);g.lineCap=g.lineJoin='round';
+  ln('#2c3a48',4.6,0,0,0,-9);g.fillStyle=sh;g.beginPath();g.roundRect(-5.4,-22,10.8,14.5,4.6);g.fill(); // legs and shirt
+  const a=.5+pull*.75+cast*1.0,hx=8.5,hy=-16-pull*3,tx=hx+Math.cos(a)*25,ty=hy-Math.sin(a)*25;ln('#6b4328',1.7,hx-2,hy+1,tx,ty);
+  if(t>1||calm){const wy=-y+1,bx=tx+5-pull*3,by=fish?ty+15+Math.sin(T*9)*.8:wy;g.globalAlpha*=.75;ln('#ffffff',.8,tx,ty,bx,by);g.globalAlpha/=.75;if(fish){g.fillStyle=N(['#f0a51c','#8fb0c4','#e0674a'][Math.floor(v(5)*3)]);g.beginPath();g.ellipse(bx,by+4,2.7,5.2,0,0,7);g.fill();g.beginPath();g.moveTo(bx,by+8);g.lineTo(bx-3,by+12.5);g.lineTo(bx+3,by+12.5);g.fill()}else{g.fillStyle=N('#ff6b4a');g.beginPath();g.arc(bx,by-1.4,1.7,0,7);g.fill()}}
+  g.strokeStyle=sh;g.lineWidth=3.6;g.beginPath();g.moveTo(2,-19);g.lineTo(hx-1,hy);g.stroke();if(wave>.05){g.beginPath();g.moveTo(-3,-19);g.lineTo(-9,-25-wave*4);g.lineTo(-10+Math.sin(T*12)*2.4,-32);g.stroke()}
+  g.fillStyle=sk;g.beginPath();g.arc(.6,-27,5.6,0,7);g.fill();if(hat){g.fillStyle=N(hat);g.beginPath();g.ellipse(.6,-30,hat=='#ecc474'?9.2:6.2,1.9,0,0,7);g.fill();g.beginPath();g.ellipse(.6,-30.5,4.9,4.4,0,3.1416,0);g.fill()}else{g.fillStyle=N('#2a2024');g.beginPath();g.ellipse(0,-29,5.9,4.8,-.15,3.0,6.4);g.fill()}
+  g.restore()}}
+function boatPic(k){if(k=='cargo')return shipPic();const b=BOATS[k],z=Math.min(5,b.w*Math.min(W,520)/430*3.2/b.L),c=document.createElement('canvas');c.width=Math.ceil((b.L+16)*z);c.height=Math.ceil((b.h+10)*z);const x=c.getContext('2d'),wn=[];x.setTransform(z,0,0,z,c.width/2,c.height-3*z);x.lineCap=x.lineJoin='round';
+ b.d((d,f,w,st)=>{const p=new Path2D(d);if(f){x.fillStyle=f;x.fill(p)}if(w){x.strokeStyle=st;x.lineWidth=w;x.stroke(p)}},(X,Y,a,q,f)=>{x.fillStyle=f;x.beginPath();x.ellipse(X,Y,a,q,0,0,7);x.fill()},(X,Y,n,s,w,h,f)=>{wn.push([X,Y,n,s,w,h]);x.fillStyle=f;for(let i=0;i<n;i++)x.fillRect(X+i*s,Y,w,h)});
+ // the same evening haze and lamps as the container ship
+ x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=css(pal.haze);x.globalAlpha=lerp(.2,.12,pal.dark);x.fillRect(0,0,c.width,c.height);x.globalAlpha=pal.dark*.66;x.fillStyle='#0c1c3c';x.fillRect(0,0,c.width,c.height);x.restore();
+ if(pal.lamp){x.globalAlpha=pal.lamp;x.fillStyle='#ffdf8c';wn.forEach(([X,Y,n,s,w,h],r)=>{for(let i=0;i<n;i++)if((i*7+r*5)%4)x.fillRect(X+i*s,Y,w,h)});for(const [q,X,Y] of b.li){const G=x.createRadialGradient(X,Y,.5,X,Y,11);G.addColorStop(0,q);G.addColorStop(1,q+'00');x.fillStyle=G;x.fillRect(X-11,Y-11,22,22)}x.globalAlpha=1}
+ return c}
+/* Two lanes of traffic, worked out from the clock, so everyone at the dock sees the same boats. A new boat enters each lane
+ every couple of minutes, and all seven kinds come by before one repeats. */
+const kindAt=(n,l)=>{const b=Math.floor(n/7),o=FLEET.map((k,i)=>[dice(b*7+i,81+l),k]).sort((p,q)=>p[0]-q[0]).map(a=>a[1]),i=n-b*7;if(!l)return o[i];
+ const t=n*151-47,no=['cruise'];for(let m=Math.floor(t/133);m<=Math.floor((t+128)/133);m++)no.push(kindAt(m,0));for(let j=0;j<7;j++)if(!no.includes(o[(i+j)%7]))return o[(i+j)%7]}; // the far lane never shows what the near one does
+function ship(h){const now=window.DRIFT_T??Date.now()/1000;for(const [l,P,C,s,up] of[[1,151,128,.62,1.6],[0,133,118,1,-3]]){const t=now+l*47,n=Math.floor(t/P),u=(t-n*P)/C;if(calm){if(!l)vessel(h,'cargo',.5,1,1,-3,0);continue}if(u<1)vessel(h,kindAt(n,l),u,dice(n,91+l)<.5?-1:1,s,up,n*2+l)}}
+function vessel(h,k,u,d,s,up,n){
+ shipArt=shipArt||{};const A=shipArt[k]=shipArt[k]||boatPic(k),b=BOATS[k],big=k=='cargo',w=b.w*Math.min(W,520)/430*s,q=big?w/640:w/b.L,aw=big?w:(b.L+16)*q,ah=big?240*q:(b.h+10)*q,t=calm?0:T,way=W+w*1.4,px=d>0?u*way-w*.7:W+w*.7-u*way,y=h-up+Math.sin(t*.55+w)*.7*s,low=big?24*q:3*q;
+ const sm=big?[-272,-140]:b.sm;if(sm){g.fillStyle=pal.dark>.5?'#3a4a68':'#6b5a5a';const f=big?1:1.5;for(let i=0;i<7;i++){const a=(i+(t*.22)%1)/7;g.globalAlpha=.17*(1-a);g.beginPath();g.ellipse(px+d*(sm[0]*q-a*w*.34),y+sm[1]*q-a*h*.13*s-Math.sin(a*5+t*.3)*2,(5+a*26)*w/300*f,(4+a*16)*w/350*f,0,0,7);g.fill()}g.globalAlpha=1}
+ g.save();g.translate(px,y);g.scale(d,1);g.rotate(Math.sin(t*(big||w>90?.42:.9)+w)*(w>90?.006:.022));g.globalAlpha=s<1?.86:1;g.drawImage(A,-aw/2,low-ah,aw,ah);if(CREW[k]){g.scale(q,q);crew(k,n,q)}g.restore();
+ g.strokeStyle='#ffffff';g.lineCap='round';g.lineWidth=1.3*Math.max(.75,s);const Y=y+(s<1?.6:-1.4);g.globalAlpha=.6*s;g.beginPath();g.moveTo(px-w*.46,Y);g.lineTo(px+w*.44,Y);g.stroke();g.globalAlpha=.3*s;g.beginPath();g.moveTo(px-d*w*.85,Y+.5);g.lineTo(px-d*w*.5,Y+.5);g.stroke();g.globalAlpha=1}
 /* Now and then something drifts by. It is only scenery: it can't be caught. Worked out from the clock, so everyone in the
  ocean sees the same bottle at about the same time. */
 const DRIFT=['letter','coconut','log','weed'],SLOT=80,CROSS=55; // clean water: at most one thing, and often nothing at all
@@ -1141,8 +1182,21 @@ function walkStep(dt){for(const v of views.values())if(v.walk){v.walk.t+=dt;if(v
  if(walk.d<0&&n>=WK.off&&walk.then){const f=walk.then;walk=null;f()}}
 $('end').addEventListener('animationend',e=>{if(e.target==$('end'))$('end').classList.remove('late')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&walk&&walk.then){const f=walk.then;walk=null;f()}});
+/* The guide is a practice round of one catch in the pond: the shadow waits, the bite never runs out, and nothing is counted. */
+let gd=0,gdWant=false,gdW='pond',gdF=null,gdX=0,gdZ=.5,gdR=0;
+const gdText=()=>{const m=motion,[a,b]=[[],['1 of 3',m?'Flick your '+(TAB?'tablet':'phone')+' forward to cast':'Swipe up to cast'],['2 of 3',m?'Tilt to steer onto the shadow':'Slide left or right to reach the shadow'],['3 of 3',m?'It\u2019s biting! Pull back':'It\u2019s biting! Swipe down'],['Well done!','You\u2019ve got it.']][gd];$('gdk').textContent=a;if($('gdm').textContent!=b)$('gdm').textContent=b};
+function gdBegin(){const on=gdWant&&!party;gdWant=false;gd=on?1:0;document.body.classList.toggle('guiding',on);$('gdb').hidden=!on;if(!on)return;gdF={...fish[0],sp:SP.find(s=>s.n=='Golden mahseer'),w:0,age:2,nb:.3};fish=[gdF];gdText()}
+function gdStep(){left=GAME;const f=gdF;if(gd==4){if(mode=='ready')gdDone();return}if(!fish.includes(f)&&mode!='reel')fish=[f];else if(fish.length>1)fish=fish.filter(x=>x==f);skip.t=0;
+ const k=mode=='bite'||mode=='reel'&&caught?3:mode=='water'?2:1;if(k!=gd){if(k==2){gdZ=clamp(L.z,.3,.62);gdX=L.x>0?L.x-.52:L.x+.52;gdR=0}gd=k;gdText()}
+ f.x=k==1?.05+.05*Math.sin(T):gdX;f.z=k==1?.5:gdZ;if(k==2){L.z=gdZ;if(T-gdR>.9){gdR=T;rings.push({x:f.x,z:f.z,t:0})}}if(mode=='bite'&&bite){bite.t=3;bite.k=0}}
+function gdStop(){gd=0;gdF=null;document.body.classList.remove('guiding');$('gdb').hidden=true;LS.s('wtf-guide',1)}
+function gdDone(){gdStop();tallyUp('guide-done','finished the practice catch');mode='menu';fish=[];$('gdo').dataset.k='';gdCard('Nice catch!','That\u2019s all there is to it. One tip: if a bite feels wrong, don\u2019t pull. Some things are better left in the water.','Start fishing','Main menu',1)}
+let gdEnd=0;function gdCard(h,p,y,n,e){gdEnd=e;$('gdp').querySelector('h1').textContent=h;$('gdt').textContent=p;$('gdy').textContent=y;$('gdn').textContent=n;if(SHOP)SHOP.otterFace($('gdo'));$('gdo').hidden=!SHOP;$('hud').hidden=true;$('gdp').hidden=false}
+const gdAsk=()=>gdCard('First time here?','Let me show you how to fish. One easy catch, about 20 seconds.','Show me','Skip',0);
+async function gdGo(){$('gdp').hidden=true;gdW=world;gdWant=true;setWorld('pond');if(TAB)return $('goT').click();const p=enableMotion($('goM'));awake(true);if(await p)begin();else if($('nm').hidden)gdWant=false}
+function gdPop(){if(LS.g('wtf-guide',0)||LS.g('wtf-played',0)||U||party||location.hash||mode!='menu'||document.hidden||$('start').hidden||document.querySelector('.over:not([hidden]):not(#start)'))return;LS.s('wtf-guide',1);gdAsk()}
 function begin(){seaT=T;walk=calm?null:{d:1,t:0};$('end').classList.remove('late');pay();spat=0;tipHold=0;egg=disNow=disLast=null;disDone=false;disTok++;const w=party?'party':world;tallyUp('start-'+w,{pond:'pond game started',ocean:'ocean trip started',party:'pond party joined'}[w]);unpause();skin=seat;score=world=='ocean'?ocean:0;left=GAME;clock();bag=[];msgs=[];rings=[];bub=[];bite=caught=cast=outK=ink=null;soot.clear();frogT=9;shiver=0;slow=outT=0;dragging=false;bird=null;mend();fish=[];fish=Array.from({length:party?shoal():9},()=>spawn(1));
- $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready');takePen()}
+ $('start').hidden=$('end').hidden=true;$('hud').hidden=false;$('score').textContent=label(score);set('ready');takePen();gdBegin()}
 function finish(who,up){walk=calm?null:{d:-1,t:0};$('end').classList.toggle('late',!calm);pay();spat=0;if(mode=='reel'&&caught)land(true);unpause();bite=caught=null;set('over');$('hud').hidden=true;tip('');$('menu').textContent=party?'Leave':motion?'Change to swipes':'Change to '+(TAB?'tablet':'phone')+' motion';$('home').hidden=party;$('shE').hidden=party||!ONLINE;vsEnd();
  if(party){$('endh').textContent=up?'Time’s up!':'You ended your game.';$('big').textContent=label(score);ranks();$('end').hidden=false;tone([523,392,330],.16);myEnd={score,id:rid,t:0};if(!up){R=null;sendAge=9}return}
  if(bag.length)endGame({score,party:false});
@@ -1156,7 +1210,7 @@ function doCast(p,aim=0){if(typing()||walk&&(walk.d<0||walk.t<1.15)||paused||sha
 function heave(p){ // a whale only gives way to several hard pulls
  if(T-(bite.h??-9)<.35)return false;
  if(p<.42){if(T-(bite.w??-9)>.8){bite.w=T;msgs.push({s:'Pull harder!',t:0,x:L.x,z:L.z})}bite.pw=(bite.pw||0)+(bite.f.sp.k=='merm'?.06:.03);return false}
- bite.h=T;bite.pw=(bite.pw||0)+(.2+.25*Math.min(1,p))*(bite.f.sp.k=='merm'?2:1);splash(L.x,L.z,18);noise(.3,600);buzz(120);return bite.pw>=1}
+ bite.h=T;if(bite.f.sp.k=='merm')bite.pw=(bite.pw||0)+(.4+.5*Math.min(1,p));else{bite.pw=(bite.pw||0)+.12+.15*Math.min(1,p);if(bite.pw>.62&&!bite.dv){bite.dv=1;bite.pw-=.24;msgs.push({s:'It dives!',t:0,x:L.x,z:L.z});tone([150,95],.22,'triangle');bub.push(...Array.from({length:7},()=>({x:L.x+rnd(-.09,.09),z:L.z,t:rnd(0,.4),r:rnd(3,7)})))}}splash(L.x,L.z,18);noise(.3,600);buzz(120);return bite.pw>=1}
 function doPull(p=1){if(sharing||typing())return;
  if(paused)return;
  if(mode=='bite'&&heavy(bite.f.sp)&&!heave(p))return;
@@ -1168,6 +1222,7 @@ const SHOW=s=>s.p>99?2:s.k=='puff'?2.4:1.7;
 function pay(){if(mode=='snatch'&&caught){bird=null;land(true)}if(!owed)return;score+=owed;if(world=='ocean')ocean+=owed;owed=0;$('score').textContent=label(score)}
 function spitHome(){pay();spat=0;outK=null;outT=0;keepPen();set('ready');holdTip(SPIT.say,'win small',1.6);msgs.push({s:'+40',x:shared()?seatX(seat):0,z:.02,t:0});feel('good',40);tone([392,523,659],.08);buzz(80)}
 function land(last){ // last: the game is ending, so nobody steals it
+ if(gd&&caught){set('show');gd=4;gdText();feel('good',50);tone([523,659,784,1047],.09);buzz(80);return}
  if(caught&&caught.sp.k=='zap'){const s=caught.sp;score+=s.p;record(s);bag.push(s);$('score').textContent=String(score).replace('-','\u2212');caught=cast=null;outK=ZAPPED;outT=ZAP.len;set('out');tip('Bzzzt! Electric eel! \u2212'+(-s.p));$('tip').className='';if(!shared())setTimeout(()=>{if(!shared())fish.push(spawn())},900);return}
  if(caught&&caught.sp.k=='merm'){const s=caught.sp;record(s);bag.push(s);caught=cast=null;harsh=harsh<0?0:(harsh+1+Math.floor(Math.random()*(HARSH.length-1)))%HARSH.length;outK=SLAPPED;outT=SL.len;set('out');if(!shared())setTimeout(()=>{if(!shared())fish.push(spawn())},900);return}
  if(caught&&(caught.sp.k=='ghar'||caught.sp.k=='croc'&&gh>0)){const s=caught.sp,c2=s.k=='croc';record(s);bag.push(s);caught=cast=null;if(c2){gh--;backN=another(backN,BACKOFF);outK=GUARD;outT=GD.len;ghSave()}else{gh=Math.min(99,gh+1);shyN=another(shyN,SHY);outK=HELLO;outT=HI.len;LS.s('wtf-gh',{u:ghKey(),n:gh})}set('out');if(!shared())setTimeout(()=>{if(!shared())fish.push(spawn())},900);return}
@@ -1181,7 +1236,7 @@ function land(last){ // last: the game is ending, so nobody steals it
  else set('ready');
 }
 function step(dt,still){ // still: this player is paused while the shared pond moves on
- T+=dt;disStep(mode=='out'&&outK?(outK.out||outK.joy)-outT:-1);if(tipHold&&T>=tipHold)tip('');if(!still)tMode+=dt;const play=mode!='menu'&&mode!='over';
+ T+=dt;if(gd)gdStep();disStep(mode=='out'&&outK?(outK.out||outK.joy)-outT:-1);if(tipHold&&T>=tipHold)tip('');if(!still)tMode+=dt;const play=mode!='menu'&&mode!='over';
  if(play&&world=='pond'){if(party||!walk)left-=dt;clock();if(left<=0){if(R){pz={k:pz.k+1,v:2,n:''};sendAge=9}return finish('',true)}}
  if(party&&decks()!=shown)resize();
  skip.t-=dt;const own=!shared()||R||!play;if(shared()&&R&&play)while(fish.length<shoal())fish.push(spawn());
@@ -1242,6 +1297,7 @@ function draw(){
  g.strokeStyle='#eafff6';
  for(const r of rings){const k=r.t/1.2,s=S(r.z);g.globalAlpha=(1-k)*.8;g.lineWidth=2.2;g.beginPath();g.ellipse(X(r.x,r.z),Y(r.z),(6+46*k)*s,(2.4+18*k)*s,0,0,7);g.stroke()}
  for(const b of bub){const k=b.t/1.3,s=S(b.z);g.globalAlpha=1-k*k;g.lineWidth=1.6;g.beginPath();g.arc(X(b.x,b.z)+Math.sin(b.t*9)*2,Y(b.z)-k*16*s,b.r*s*1.2,0,7);g.stroke()}
+ if(gd==2&&gdF){const q=S(gdF.z),k=.5+.5*Math.sin(T*5);g.globalAlpha=.65+.35*k;g.strokeStyle='#ffc93d';g.lineWidth=3;g.beginPath();g.ellipse(X(gdF.x,gdF.z),Y(gdF.z)+8*q,(50+7*k)*q,(20+3*k)*q,0,0,7);g.stroke()}
  g.globalAlpha=1;g.fillStyle='#eafff6';for(const d of drops){g.beginPath();g.arc(d.x,d.y,3*d.s,0,7);g.fill()}
  if(party||mode!='menu'&&(mode!='over'||walk))anglers();
  g.textAlign='center';for(const m of msgs){g.globalAlpha=1-m.t/1.2;g.font='800 20px "Baloo 2",sans-serif';g.fillStyle='#fff';g.fillText(m.s,clamp(X(m.x,m.z),70,W-70),Y(m.z)-24-m.t*24)}g.globalAlpha=1;
@@ -2415,6 +2471,7 @@ const friends=()=>{$('start').hidden=true;$('lob').hidden=false;note('');
  lobby()};
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>{tallyUp('installed','app installed');inst=null;$('inst').hidden=true});
 $('inst').onclick=async()=>{if(!inst)return;inst.prompt();try{await inst.userChoice}catch{}inst=null;$('inst').hidden=true};
+function offNow(){const o=navigator.onLine===false;$('offl').hidden=!o;$('wO').disabled=$('goF').disabled=o;if(o&&world!='pond'&&mode=='menu')setWorld('pond')}addEventListener('online',offNow);addEventListener('offline',offNow);setTimeout(offNow,0);
 $('share').onclick=async()=>{const url=location.href.split(/[?#]/)[0];try{if(navigator.share)await navigator.share({title:'What the Fish!',text:'Your phone is the fishing rod. Come fish with me!',url});else{await navigator.clipboard.writeText(url);$('share').textContent='Link copied'}}catch(e){if(e.name!='AbortError')$('share').textContent='Couldn’t share'}};
 $('goF').onclick=()=>{audio();if(ONLINE&&!U)openAcc('Log in to fish with friends.',friends);else friends()};
 $('lback').onclick=()=>{$('lob').hidden=true;$('start').hidden=false};
@@ -3006,6 +3063,8 @@ $('ordb').onclick=()=>{ordNews=0;$('ordb').hidden=true};
 function ordPop(){const o=ORD.o;if(!o||!SHOP||o.day!=istDay()||ORD.got||ordDone()||U&&!ordMe||document.hidden||mode!='menu'||$('start').hidden||!$('ordp').hidden||LS.g('wtf-order-seen','')==o.day)return;
  if(document.querySelector('.over:not([hidden]):not(#start)')||SHOP.on||location.hash||party||VS)return;if(!U&&!LS.g('wtf-played',0))return;
  LS.s('wtf-order-seen',o.day);SHOP.otterFace($('ordpo'));SHOP.icon($('ordpi'),o.gift,.94);$('ordpt').textContent=ORDERS[o.k].t+'.';$('ordpg').textContent='You get '+giftOf(o)+'.';$('ordp').hidden=false}
+$('gdy').onclick=()=>{if(!gdEnd){tallyUp('guide-start','started the practice catch');return gdGo()}$('gdp').hidden=true;setWorld(gdW);begin();seaGo()};$('gdn').onclick=()=>{$('gdp').hidden=true;if(gdEnd){setWorld(gdW);$('home').click()}else tallyUp('guide-skip','skipped the practice catch')};
+$('gdr').onclick=()=>gdGo();$('gds').onclick=()=>{gdStop();bite=caught=cast=null;walk=null;tip('');$('hud').hidden=true;setWorld(gdW);$('home').click()};setTimeout(()=>setInterval(gdPop,700),900);
 $('ordpy').onclick=()=>{$('ordp').hidden=true};$('ordp').onclick=e=>{if(e.target==$('ordp'))$('ordp').hidden=true};setInterval(ordPop,700);
 ordShow();ordLoad();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ordLoad()});
 $('ord').onclick=()=>SHOP&&SHOP.open('start');$('ordE').onclick=()=>SHOP&&SHOP.open('end');

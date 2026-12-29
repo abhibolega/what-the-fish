@@ -536,6 +536,192 @@ end $$;
 revoke all on function public.wtf_reset_code(text), public.wtf_reset(text,text,text,text) from public, anon, authenticated;
 grant execute on function public.wtf_reset(text,text,text,text) to anon;
 
+-- ------------------------------------------------------------------ chat in the ocean
+-- Everyone fishing in the ocean shares one chat. Only a logged-in player can write, under their own display name.
+-- Messages show for an hour and are deleted after a day. Players, hidden messages and reports are never sent out.
+create table if not exists public.wtf_chat (
+  id bigserial primary key,
+  username text not null references public.players(username) on delete cascade,
+  body text not null,
+  sent timestamptz not null default now(),
+  hidden boolean not null default false
+);
+create index if not exists wtf_chat_sent on public.wtf_chat (sent);
+create table if not exists public.wtf_chat_reports (
+  id bigint not null references public.wtf_chat(id) on delete cascade,
+  by_user text not null references public.players(username) on delete cascade,
+  primary key (id, by_user)
+);
+create table if not exists public.wtf_chat_mutes (username text primary key references public.players(username) on delete cascade, until timestamptz not null);
+-- Words that are refused, kept as fingerprints so that this file stays clean. inside: also refused within a longer word.
+create table if not exists public.wtf_rude (h text primary key, inside boolean not null default false);
+alter table public.wtf_chat enable row level security;
+alter table public.wtf_chat_reports enable row level security;
+alter table public.wtf_chat_mutes enable row level security;
+alter table public.wtf_rude enable row level security;
+revoke all on public.wtf_chat, public.wtf_chat_reports, public.wtf_chat_mutes, public.wtf_rude from public, anon, authenticated;
+revoke all on sequence public.wtf_chat_id_seq from public, anon, authenticated;
+insert into public.wtf_rude (h, inside) values
+  ('00da35e3e57a20f7',false), ('031fae973ad356fe',false), ('035dfd8fb7d5ed22',false), ('043069d023e4b7b2',false), ('04a9747eca3f2bdf',false),
+  ('060cb5d9ad3d9c4a',false), ('0750063c7df0b6cd',false), ('0a534214f0eac455',false), ('0b3bb3bc6a7c7715',false), ('0bd698f410ecf788',true),
+  ('0d6de63e3aee6df8',true), ('0dee18adda1bf647',false), ('0f36e11eb27663ee',false), ('10993aee820a8c8a',true), ('11ab13e2da506260',false),
+  ('128a9808b4d2b8d1',false), ('133bf11b1a7451cf',false), ('13daa6ebee21061c',false), ('1588d8ea52e5559c',false), ('161d597bb055f83e',true),
+  ('18a1288d70987b5e',true), ('19475da0148244c1',false), ('1a3ea53b30d71fe2',false), ('1af0d200362e4484',true), ('1b91ca1b3c2e948e',false),
+  ('1b95b01d5be34f41',false), ('1bf7c294f8a6c8ec',false), ('1c548d2ed84d964f',false), ('1cae1858b2585d41',false), ('1dc130a73adc3130',false),
+  ('20ef8ef3fa654c21',false), ('213d8a9e88fef756',true), ('21e902bd44315f28',false), ('21f3c0c08edff176',false), ('221e5ad7cafc5b3d',true),
+  ('244cfc997d782b9b',false), ('26c758bfc6768f1a',true), ('2773c0c709f6800e',false), ('277f9b94d4adb9c9',true), ('28085ea9f7ef2972',false),
+  ('288ae79732bedeb7',false), ('2c78e5feb90057c0',true), ('2cee2ef50dda5e28',false), ('2d4c9980f817a17e',false), ('2d988df0dfeea118',false),
+  ('3194e9eb1b55e80d',true), ('32294513463a42b2',true), ('3233f39025baf29d',false), ('3239bb213c965f14',true), ('338c3cbd3dc2f5b6',false),
+  ('347be5a52b192e06',false), ('349e5aac4b8fbc21',false), ('366957bda9120c38',false), ('38636b8371cecb1e',true), ('3a525b986aad458d',true),
+  ('3aea7b54fce8cdad',false), ('3b111a3e3ba55427',true), ('3b877c3a8ad79f42',true), ('3b8bc00419d2763f',false), ('3bed9f00be16510d',false),
+  ('3c546c9dc52e345a',true), ('3cdbeaa16d475806',false), ('3fe83173047b0dff',false), ('4051319c101f8360',false), ('40983972a9d3c046',false),
+  ('4256413726e01638',false), ('45ccbfb863d388ba',false), ('46b5e01d34f0bea3',true), ('470822101fcb855e',false), ('47a48a65bbd5dbaa',true),
+  ('48310181165c2f16',false), ('4a75ad452b4b970d',false), ('4b11d0f11f4c25f0',false), ('4b23a68441e271f0',false), ('4b8e6f1c1f58f70e',false),
+  ('4c2ef866bd0f84df',false), ('4df41a44fa7cc09a',false), ('4e0bc5ea7016f991',true), ('4f81877f8159139f',false), ('504081a2ee8dbe95',false),
+  ('50575e115a621ca4',false), ('520822f8e3d15ee9',false), ('52b3be3fa40707f0',false), ('54f070dc0b822805',false), ('56a1977cb375ac9d',false),
+  ('56d61e85c36ace50',true), ('5b193caca893f526',false), ('5b40dbdfbc7063d3',false), ('5b47af5a626af994',false), ('5c1676e6c68823ee',false),
+  ('5fd9318f48fd3a1a',false), ('6045c94606857d85',false), ('611dec18d442bd78',false), ('61dddff24b13d8ea',false), ('62216c8a81750483',true),
+  ('627711968a353b89',false), ('633121084999a0f9',false), ('644b4ec14fc7f901',false), ('65cc135b829c2a91',true), ('67bcd50672c3f20a',false),
+  ('68af6d566518108c',false), ('6a500d9d78d17a94',false), ('6a6f10263c6145ab',true), ('6c7fee7efeacaf2b',false), ('6ca1456a45c6f294',false),
+  ('6d18ccffa60ed292',true), ('6ee29604a1ac16d2',true), ('704a71e4499ee364',true), ('7053a0b359ede895',false), ('70bfa8734ba27c3c',false),
+  ('72ab9908b182dfc6',true), ('757b90e027ce93e0',true), ('75831f409f397975',false), ('75b5b281dfd81d65',false), ('75e0f3c14a16369c',true),
+  ('79718f5861693809',false), ('7bd57f557370aaba',true), ('7bf806598b6988c5',false), ('7e9058b2a585d435',false), ('80572876fb387ef1',true),
+  ('80cf68bf2aebd72a',false), ('8122eaaa873d8d94',false), ('8203b7b88f117b9f',false), ('83fe33424a55fd6c',false), ('85e1e8588d19c76e',false),
+  ('8834f328d7699e97',false), ('8aff56f7e942422d',false), ('8bfea892bea360bf',false), ('8ccfbe9a1881da08',true), ('8d9cc3d538ef3866',true),
+  ('8e8daf1f022048c3',true), ('9083fe4cb2750790',false), ('91d722b8a3c09958',true), ('92e9c12260539293',true), ('935d47fb47c3e3dd',false),
+  ('94bd3966e4a9a16a',true), ('94eefc3e432b900e',true), ('987ca1bdcb472a96',false), ('9b0fefd6502d8a3b',false), ('9ca77ee0aade78d7',false),
+  ('9cf3c8c8c9449f74',true), ('9dde284dba0467f6',false), ('9eb7f4a8effb9b80',false), ('9f66154e2b557b1c',false), ('a1a79b4aa77ddc16',false),
+  ('a1dddd8de9f942f3',true), ('a3cc9d4e2fc7b359',false), ('a40975f22c4deb81',false), ('a44cd00a60b21011',false), ('a4bed42251647bff',false),
+  ('aaaba79b78bec4f0',false), ('ab084f2cf1ab1a6f',false), ('adaf4a26dfda8eaf',false), ('ae73c24e1db4e7aa',false), ('aedccd53179470a1',false),
+  ('af016711f9481db8',true), ('b0bfb6691c89757a',false), ('b15c04ad3aa5bd4e',false), ('b34a653ce80f7dd8',true), ('b39b108c01ece21b',false),
+  ('b4bf42c5346bebcb',true), ('b7155af29c0015a4',false), ('b827eb0fd9a90d4e',false), ('b9e3988ad2450fb6',true), ('c0561297b5f40d9b',true),
+  ('c0b969430d8949e5',true), ('c5848be029dd7e00',false), ('c59f080d6153ade7',true), ('c83e42cb12c64579',true), ('c8d49a94d24f232d',false),
+  ('c8ff0b44e698e6c2',true), ('c945663eb2f04ab7',false), ('c95e8e5ad644bc46',true), ('c962dade43afb98e',true), ('ca52b3a72ed80006',true),
+  ('cc1dba69d1ae0c48',true), ('cc9463c5295e395f',true), ('cd11156f40e1c08a',false), ('cd8f0157a831f8b3',false), ('cdadbf36e298361b',false),
+  ('cde37c88d7a2ae2a',false), ('ce74d1bc91b9d741',false), ('ce75ef0c9864686f',true), ('ce95c0a6125040a0',true), ('d0303b155923f535',false),
+  ('d03b6bea754bb1d5',false), ('d04f6b3dccbfc53b',false), ('d0da05f3489f487e',false), ('d1e82848c3b13692',true), ('d24777531ec2a672',true),
+  ('d65f169d99817c0d',true), ('d80c25027c19c5d2',true), ('d99389a0cd0e4d81',false), ('da00d7b0ef1cfcd9',false), ('da50f31e9caf69a0',true),
+  ('da76f079f580eb71',false), ('dba6be0d9d65912e',false), ('dd0dcf6334d0bb28',false), ('de3a32426cfb25b9',false), ('e1f8f257d440e92d',true),
+  ('e1ff0c19e067baf2',true), ('e340eb7301880686',false), ('e55a2005fe645d31',false), ('e9e0e2e9a4561a3c',false), ('ea7c364b124651b7',true),
+  ('eafde3cfa0f12aa0',true), ('eb1943b7430f779c',false), ('ebbdc8652e902a4c',false), ('ec1ce79149e2fb68',false), ('ed435b14eec774d5',false),
+  ('edf74b7219bdda9d',false), ('ee32bb493e249ee9',false), ('f2737a3a71ca7af1',true), ('f32e27dda423692a',false), ('f402b819620d2a97',true),
+  ('f46df7bacaff6487',false), ('f5891d786328db46',false), ('f7cf3ee4a4f5789a',false), ('f972ab1fc480317b',true), ('f98fd6815a45b180',false),
+  ('f9db519b79691bdf',true), ('fbb468eb44cf9aef',false), ('fd80d02016e98b26',true)
+on conflict (h) do nothing;
+
+-- For you, in the SQL editor:  select wtf_ban_word('word');            refuse one more word
+--                              select wtf_mute('Display name', 24);    no chat for that player for 24 hours (0 lifts it)
+--                              select * from wtf_chat_log;             the last day, with who wrote what and how often it was reported
+create or replace function public.wtf_ban_word(p_word text, p_inside boolean default false)
+returns text language sql security definer set search_path = public as $$
+  insert into public.wtf_rude (h, inside) values (left(md5('wtf:' || lower(btrim(p_word))), 16), p_inside)
+  on conflict (h) do update set inside = excluded.inside returning 'added'
+$$;
+create or replace function public.wtf_mute(p_name text, p_hours int default 24)
+returns text language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if p_hours <= 0 then
+    delete from public.wtf_chat_mutes where username in (select username from public.players where lower(display_name) = lower(p_name) or username = lower(p_name));
+  else
+    insert into public.wtf_chat_mutes select username, now() + make_interval(hours => p_hours) from public.players
+      where lower(display_name) = lower(p_name) or username = lower(p_name)
+    on conflict (username) do update set until = excluded.until;
+  end if;
+  get diagnostics n = row_count;
+  return n || ' player(s)';
+end $$;
+create or replace view public.wtf_chat_log with (security_invoker = true) as
+  select c.id, c.sent at time zone 'Asia/Kolkata' as sent, p.display_name, c.username, c.body, c.hidden,
+         (select count(*) from public.wtf_chat_reports r where r.id = c.id) as reports
+  from public.wtf_chat c join public.players p using (username) order by c.id desc;
+revoke all on public.wtf_chat_log from public, anon, authenticated;
+
+-- Is there a refused word in it? Sees through capitals, st@rs, l e t t e r s and strettttched words (internal helper).
+create or replace function public.wtf_is_rude(p_text text)
+returns boolean language plpgsql stable security definer set search_path = public as $$
+declare s text := lower(normalize(p_text, NFC)); w text; v text; t text;
+begin
+  s := translate(s, '@$!013457|', 'asioieastl');
+  s := regexp_replace(s, '[*._''’`~^-]+', '', 'g');
+  s := btrim(regexp_replace(s, '[^a-z\u0900-\u097f]+', ' ', 'g'));
+  t := regexp_replace(' ' || s || ' ', '(?<= [a-z]) (?=[a-z] )', '', 'g');       -- single letters in a row become one word
+  foreach w in array string_to_array(btrim(s || ' ' || btrim(t)), ' ') loop
+    continue when w = '';
+    foreach v in array array[w, regexp_replace(w, '(.)\1{2,}', '\1', 'g'), regexp_replace(w, '(.)\1{2,}', '\1\1', 'g'), regexp_replace(w, '(.)\1+', '\1', 'g')] loop
+      if exists (select 1 from public.wtf_rude r where r.h = left(md5('wtf:' || v), 16)
+                 and (r.inside or v = w or length(v) > 3)) then return true; end if;
+      if length(v) > 4 and exists (
+        select 1 from generate_series(1, length(v) - 3) a(i) cross join generate_series(4, least(13, length(v))) n(l)
+        join public.wtf_rude r on r.inside and r.h = left(md5('wtf:' || substr(v, a.i, n.l)), 16) where a.i + n.l - 1 <= length(v)) then return true; end if;
+    end loop;
+  end loop;
+  return false;
+end $$;
+
+-- Say something. why: login, muted, empty, long, private (links, phone numbers, addresses), rude, slow, again
+create or replace function public.wtf_say(p_username text, p_hash text, p_text text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); s text; d text; last_at timestamptz; last_body text; n int; v_id bigint;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  if exists (select 1 from public.wtf_chat_mutes where username = u and until > now()) then return jsonb_build_object('ok', false, 'why', 'muted'); end if;
+  s := btrim(regexp_replace(regexp_replace(coalesce(p_text, ''), '[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]', '', 'g'), '[[:space:][:cntrl:]]+', ' ', 'g'));
+  if s = '' then return jsonb_build_object('ok', false, 'why', 'empty'); end if;
+  if length(s) > 100 then return jsonb_build_object('ok', false, 'why', 'long'); end if;
+  d := regexp_replace(translate(s, '०१२३४५६७८९', '0123456789'), '[^0-9]', '', 'g');
+  if length(d) >= 7 or s ~* '(https?:|www\.|wa\.me|t\.me|[a-z0-9]\.(com|in|net|org|io|me|gg|ly|co|app|xyz|info|link|site|shop|online)([^a-z]|$)|@[a-z0-9_.]{3,}|[a-z0-9_.]{2,}@)' then
+    return jsonb_build_object('ok', false, 'why', 'private');
+  end if;
+  if public.wtf_is_rude(s) then return jsonb_build_object('ok', false, 'why', 'rude'); end if;
+  perform pg_advisory_xact_lock(hashtext('wtf_say:' || u));
+  select sent, body into last_at, last_body from public.wtf_chat where username = u order by id desc limit 1;
+  select count(*) into n from public.wtf_chat where username = u and sent > now() - interval '1 minute';
+  if n >= 10 or last_at > now() - interval '1.5 seconds' then return jsonb_build_object('ok', false, 'why', 'slow'); end if;
+  if lower(last_body) = lower(s) and last_at > now() - interval '30 seconds' then return jsonb_build_object('ok', false, 'why', 'again'); end if;
+  delete from public.wtf_chat where sent < now() - interval '1 day';
+  insert into public.wtf_chat (username, body) values (u, s) returning id into v_id;
+  return jsonb_build_object('ok', true, 'id', v_id);
+end $$;
+
+-- What was said after message p_after, during the last hour, the newest 20 at most. who: a stable tag for "hide this player", not the username.
+create or replace function public.wtf_talk(p_after bigint default 0, p_username text default null, p_hash text default null)
+returns jsonb language sql stable security definer set search_path = public as $$
+  with me as (select username from public.players where username = lower(p_username) and hash = p_hash),
+  m as (select c.* from public.wtf_chat c where c.sent > now() - interval '1 hour' and not c.hidden and c.id > coalesce(p_after, 0) order by c.id desc limit 20)
+  select jsonb_build_object('ok', true,
+    'last', coalesce((select max(id) from public.wtf_chat), 0),
+    'gone', coalesce((select jsonb_agg(id) from public.wtf_chat where hidden and sent > now() - interval '1 hour'), '[]'::jsonb),
+    'msgs', coalesce((select jsonb_agg(jsonb_build_object('id', m.id, 'name', p.display_name, 'text', m.body, 'look', s.look,
+              'who', left(md5('who:' || p.salt || m.username), 12), 'me', m.username = (select username from me)) order by m.id)
+            from m join public.players p using (username) left join public.wtf_stats s using (username)), '[]'::jsonb))
+$$;
+
+-- Report a message. Two different players hide it for everyone; three hidden messages in a day and the writer is muted for a day.
+create or replace function public.wtf_report(p_username text, p_hash text, p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); w text;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  select username into w from public.wtf_chat where id = p_id;
+  if w is null or w = u then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+  insert into public.wtf_chat_reports values (p_id, u) on conflict do nothing;
+  if (select count(*) from public.wtf_chat_reports where id = p_id) >= 2 then
+    update public.wtf_chat set hidden = true where id = p_id;
+    if (select count(*) from public.wtf_chat where username = w and hidden) >= 3 then
+      insert into public.wtf_chat_mutes values (w, now() + interval '1 day') on conflict (username) do update set until = greatest(public.wtf_chat_mutes.until, excluded.until);
+    end if;
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+revoke all on function public.wtf_ban_word(text,boolean), public.wtf_mute(text,int), public.wtf_is_rude(text), public.wtf_say(text,text,text),
+  public.wtf_talk(bigint,text,text), public.wtf_report(text,text,bigint) from public, anon, authenticated;
+grant execute on function public.wtf_say(text,text,text), public.wtf_talk(bigint,text,text), public.wtf_report(text,text,bigint) to anon;
+
 notify pgrst, 'reload schema';
 
 select 'What the Fish is ready' as result, count(*) as creatures, (select count(*) from public.wtf_goods) as shop_items from public.wtf_species;

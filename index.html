@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261229074935">
+<meta name="wtf-build" content="20261229080358">
 <meta name="claude:search" content="A five-minute fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time and weekly leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -1204,24 +1204,40 @@ function draw(){
 /* ---------- sound and vibration ---------- */
 let ac=null,sfx=null;
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!sfx){sfx=ac.createGain();sfx.gain.value=.32;sfx.connect(ac.destination)}if(!amb)ambience()}catch{}}
-/* Calm background, made in code so there is no file to load: water lapping, a low drone and slow pentatonic bells. */
+/* Calm backgrounds, made in code so there is no file to load. The pond: water lapping, a thumb piano, birds by day and
+ crickets and a frog by night. The ocean: long swells with foam, a deep hum, slow airy chords and now and then a gull.
+ Both run all the time and only their loudness changes, so swapping fades from one to the other. */
 let amb=null,bellAt=0;
 function ambience(){
  const n=ac.sampleRate,len=n*8,fade=n,buf=ac.createBuffer(1,len,n),d=buf.getChannelData(0),raw=new Float32Array(len+fade);let b=0;
  for(let i=0;i<raw.length;i++){b=(b+.02*(Math.random()*2-1))/1.02;raw[i]=b*3.5}
  for(let i=0;i<len;i++){const k=i<fade?i/fade:1;d[i]=raw[i]*Math.sqrt(k)+(i<fade?raw[len+i]*Math.sqrt(1-k):0)} // joins its own end without a click
- amb=ac.createGain();amb.gain.value=0;amb.connect(ac.destination);
- const water=(f,q,v,rate,deep)=>{const s=ac.createBufferSource(),l=ac.createBiquadFilter(),a=ac.createGain(),o=ac.createOscillator(),m=ac.createGain();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;l.type=q?'bandpass':'lowpass';l.frequency.value=f;if(q)l.Q.value=q;a.gain.value=v;o.frequency.value=deep;m.gain.value=v*.7;o.connect(m).connect(a.gain);s.connect(l).connect(a).connect(amb);s.start(0,Math.random()*4);o.start()};
- water(420,0,.5,1,.11);water(950,.7,.55,1.5,.17);water(2100,.9,.35,2,.07);
- for(const [f,v] of[[130.81,.035],[196,.022],[261.9,.012]]){const o=ac.createOscillator(),a=ac.createGain(),l=ac.createOscillator(),m=ac.createGain();o.frequency.value=f;a.gain.value=v;l.frequency.value=.04+Math.random()*.05;m.gain.value=v*.6;l.connect(m).connect(a.gain);o.connect(a).connect(amb);o.start();l.start()}
- const echo=ac.createDelay(2),back=ac.createGain(),soft=ac.createBiquadFilter();echo.delayTime.value=.62;back.gain.value=.42;soft.type='lowpass';soft.frequency.value=1400;amb.bell=ac.createGain();amb.bell.connect(amb);amb.bell.connect(echo);echo.connect(soft).connect(back).connect(echo);soft.connect(amb);
- let at=4;const scale=[261.63,293.66,329.63,392,440,523.25,587.33,659.25];
- setInterval(()=>{if(!ac||ac.state!='running'||muted||ac.currentTime<bellAt)return;const now=ac.currentTime+.05;bellAt=now+2.4+Math.random()*3.2;at=clamp(at+Math.floor(Math.random()*5)-2,0,7);
-  const ring=(f,t,v)=>{for(const [k,a] of[[1,1],[2.01,.22],[3.02,.06]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+3.6/k);o.connect(g).connect(amb.bell);o.start(t);o.stop(t+3.8)}};
-  ring(scale[at],now,.07);if(Math.random()<.35)ring(scale[clamp(at+2,0,7)],now+.45,.045)},300);
+ const N=(v,to)=>{const a=ac.createGain();a.gain.value=v;a.connect(to);return a};
+ amb=N(0,ac.destination);const P=amb.pond=N(0,amb),O=amb.ocean=N(0,amb);
+ const water=(to,f,q,v,rate,slow,deep,ph)=>{const s=ac.createBufferSource(),l=ac.createBiquadFilter(),a=N(v,to),o=ac.createOscillator(),m=ac.createGain();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;l.type=q?'bandpass':'lowpass';l.frequency.value=f;if(q)l.Q.value=q;o.frequency.value=slow;m.gain.value=v*deep;o.connect(m).connect(a.gain);s.connect(l).connect(a);s.start(0,Math.random()*4);o.start(ac.currentTime+(ph||0))};
+ water(P,950,.7,.42,1.5,.31,.6);water(P,2300,1.1,.3,2,.23,.8);water(P,420,0,.2,1,.17,.5);
+ water(O,300,0,.95,.8,.085,.75);water(O,700,.5,.75,1.1,.085,.95,.9);water(O,2600,.6,.42,2,.085,1,2.1);water(O,1500,.6,.3,1.7,.061,1,5);
+ const hum=(to,L)=>{for(const [f,v] of L){const o=ac.createOscillator(),a=N(v,to),l=ac.createOscillator(),m=ac.createGain();o.frequency.value=f;l.frequency.value=.04+Math.random()*.05;m.gain.value=v*.6;l.connect(m).connect(a.gain);o.connect(a);o.start();l.start()}};
+ hum(P,[[196,.012],[261.6,.008]]);hum(O,[[73.42,.09],[110,.045],[146.8,.022]]);
+ const echo=(to,time,fb,lp)=>{const i=N(1,to),e=ac.createDelay(2),k=ac.createGain(),s=ac.createBiquadFilter();e.delayTime.value=time;k.gain.value=fb;s.type='lowpass';s.frequency.value=lp;i.connect(e);e.connect(s).connect(k).connect(e);s.connect(to);return i},pe=echo(P,.38,.3,1800),oe=echo(O,.84,.5,1100);
+ const osc=(to,f,t,up,hold,down,v,type)=>{const o=ac.createOscillator(),g=ac.createGain();if(type)o.type=type;Array.isArray(f)?(o.frequency.setValueAtTime(f[0],t),o.frequency.exponentialRampToValueAtTime(f[1],t+up+hold+down)):o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+up+hold);g.gain.exponentialRampToValueAtTime(.0001,t+up+hold+down);o.connect(g).connect(to);o.start(t);o.stop(t+up+hold+down+.05)};
+ let at=5,wild=0;const S=[261.63,293.66,329.63,392,440,523.25,587.33,659.25,783.99,880],dark=()=>typeof pal=='object'&&pal&&pal.dark>.5,R=Math.random;
+ const pluck=(f,t,v)=>{osc(pe,f,t,.006,0,1.5,v);osc(pe,f*2,t,.004,0,.5,v*.22);osc(pe,f*5.4,t,.002,0,.09,v*.16)};
+ const pond=t=>{const k=2+Math.floor(R()*3);for(let i=0;i<k;i++){at=clamp(at+[-2,-1,-1,1,1,2,3][Math.floor(R()*7)],0,9);pluck(S[at],t+i*.36,.085-(i%2)*.02)}if(R()<.5)pluck(S[at%5]/2,t,.07);
+  if(t>wild){wild=t+3+R()*5;const w=t+.9;if(dark()){for(let i=0;i<9;i++)osc(P,4150+R()*40,w+i*.062+(i>4?.25:0),.012,.012,.03,.011);if(R()<.3)for(const u of[0,.28])osc(P,[170,118],w+1.4+u,.03,.04,.12,.05,'sawtooth')}
+   else{const f=2300+R()*900;for(let i=0;i<2+Math.floor(R()*3);i++)osc(pe,[f*(1+R()*.12),f*(R()<.5?1.28:.84)],w+i*.17,.015,.02,.07,.013)}}
+  return k*.36+1.5+R()*2.2};
+ const chords=[[146.83,220,293.66,349.23],[130.81,196,261.63,329.63],[116.54,174.61,233.08,293.66],[110,164.81,220,329.63]];let ch=0;
+ const sea2=t=>{const c=chords[ch=(ch+1)%4];c.forEach((f,i)=>{osc(oe,f*1.002,t+i*.35,2.2,1.6,4.6,.03-i*.003);osc(oe,f*.998,t+i*.35,2.4,1.4,4.4,.022-i*.003,'triangle')});if(R()<.6){const f=[587.33,698.46,880,1046.5][Math.floor(R()*4)];osc(oe,f,t+2.6,.05,0,3.4,.022)}
+  if(t>wild&&!dark()){wild=t+16+R()*22;for(let i=0;i<3;i++)osc(oe,[1450-i*60,980-i*40],t+3+i*.42,.05,.06,.2,.011,'triangle')}
+  return 6.4+R()*1.8};
+ amb.next=t=>world=='ocean'&&!party?sea2(t):pond(t);
+ setInterval(()=>{if(!ac||ac.state!='running'||muted||ac.currentTime<bellAt)return;const now=ac.currentTime+.05;bellAt=now+amb.next(now)},250);
  level();
 }
-function level(){if(amb){const t=ac.currentTime;amb.gain.cancelScheduledValues(t);amb.gain.setTargetAtTime(muted?0:.2,t,muted?.08:1.2)}}
+let bgm='';const LOUD={pond:1.75,ocean:.52};
+function level(){if(!amb)return;const t=ac.currentTime,w=world=='ocean'&&!party?'ocean':'pond',to=(p,v,s)=>{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,s)};to(amb.gain,muted?0:.2,muted?.08:1.2);
+ if(w!=bgm){const first=!bgm;bgm=w;to(amb.pond.gain,w=='pond'?LOUD.pond:0,first?.01:.7);to(amb.ocean.gain,w=='ocean'?LOUD.ocean:0,first?.01:.7);bellAt=Math.min(bellAt,t+1)}}
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 function tone(a,d,type='triangle'){if(!ac||muted)return;a.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*d;o.type=type;o.frequency.value=f;v.gain.setValueAtTime(type=='triangle'||type=='sine'?.22:.07,t);v.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.connect(v).connect(sfx);o.start(t);o.stop(t+d*2)})}
 function noise(d,f){if(!ac||muted)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;v.gain.value=.25;s.connect(q).connect(v).connect(sfx);s.start()}
@@ -2312,7 +2328,7 @@ function partyWater(){ // the shared pond from above: moving water inside the ba
 }
 function partyFront(){
  for(const [i,q] of PADS16.entries())lotus(X(q[0],q[1]),Y(q[1]),q[2]*unit(),q[3],i);if(shown&4){g.fillStyle='#063f45';g.fillRect(X(-1.06,1),Y(1)-6,X(1.06,1)-X(-1.06,1),4)}}
-function setWorld(w){if(w!=world){world=w;fish=[];guide();resize()}document.body.classList.toggle('sea',w=='ocean');tally();$('wP').setAttribute('aria-pressed',w=='pond');$('wO').setAttribute('aria-pressed',w=='ocean')}
+function setWorld(w){if(w!=world){world=w;fish=[];guide();resize()}document.body.classList.toggle('sea',w=='ocean');level();tally();$('wP').setAttribute('aria-pressed',w=='pond');$('wO').setAttribute('aria-pressed',w=='ocean')}
 $('wP').onclick=()=>setWorld('pond');$('wO').onclick=()=>setWorld('ocean');
 const friends=()=>{$('start').hidden=true;$('lob').hidden=false;note('');
  const h=(location.hash.match(/^#([a-z]{4})$/i)||[])[1],back=saved.code&&Date.now()-saved.t<1800000;
@@ -2811,7 +2827,7 @@ $('dis').onclick=()=>disSend(disNow);$('disE').onclick=()=>disSend(disLast);
 // someone who came from such a picture: counted once, then the address goes back to normal
 if(location.search=='?pic'){let n=0;const go=setInterval(()=>{const on=window.goatcounter&&goatcounter.count;if(!on&&++n<20)return;clearInterval(go);if(on)tallyUp('from-picture','came from a shared picture');history.replaceState(null,'',location.pathname+location.hash)},500)}
 /* ---------- loop ---------- */
-let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(shared())net(dt);if(!paused||party&&!hold)step(dt,paused);draw();mug(paused?0:dt);disShow();hiFace();if(!$('stats').hidden&&!$('pC').hidden)stage();requestAnimationFrame(loop)}
+let last=0;function loop(t){if(amb&&bgm!=(world=='ocean'&&!party?'ocean':'pond'))level();const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(shared())net(dt);if(!paused||party&&!hold)step(dt,paused);draw();mug(paused?0:dt);disShow();hiFace();if(!$('stats').hidden&&!$('pC').hidden)stage();requestAnimationFrame(loop)}
 /* phones only, held upright */
 function gate(){
  const phone=TAB||matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600,o=screen.orientation&&screen.orientation.type,

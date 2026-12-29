@@ -42,6 +42,9 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Octopus', 0, true, true),
   ('Shark', 0, true, true),
   ('Whale', 500, true, true),
+  ('Blue whale', 1000, false, true),
+  ('Seal', 100, false, true),
+  ('Dolphin', 200, false, true),
   ('Chital', 25, true, false),
   ('Boal', 40, true, false),
   ('Tuna', 35, false, true),
@@ -327,7 +330,7 @@ begin
     if not found or v::text !~ '^[0-9]{1,2}$' then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
     n := (v::text)::int;
     total := total + n; gained := gained + n::bigint * pts;
-    if k = 'Whale' then whales := n; end if;
+    if k in ('Whale', 'Blue whale') then whales := whales + n; end if;
     if k like '%hark' then sharks := sharks + n; end if;
     c := jsonb_set(c, array[k], to_jsonb(coalesce((c ->> k)::int, 0) + n));
   end loop;
@@ -385,9 +388,9 @@ begin
     insert into public.wtf_weeks (week, username, points) values (date_trunc('week', now() at time zone 'utc')::date, u, gained)
     on conflict (week, username) do update set points = public.wtf_weeks.points + excluded.points;
   end if;
-  if whales > 0 then insert into public.wtf_feed (username, kind, num) values (u, 'whale', whales); end if;
+  insert into public.wtf_feed (username, kind, what) select u, 'whale', w1 from unnest(array['Whale', 'Blue whale']) w1 where p_catches ? w1;
   insert into public.wtf_feed (username, kind, what)
-    select u, 'catch', q.name from public.wtf_species q where q.points between 55 and 199 and p_catches ? q.name limit 1;
+    select u, 'catch', q.name from public.wtf_species q where q.points between 55 and 400 and p_catches ? q.name limit 1;
   if p_world = 'ocean' then
     insert into public.wtf_feed (username, kind, num)
       select u, 'mark', m from unnest(array[1000, 2500, 5000, 10000, 25000, 50000, 100000]) m where s.ocean < m and s.ocean + gained >= m

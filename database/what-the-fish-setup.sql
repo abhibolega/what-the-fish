@@ -130,10 +130,11 @@ insert into public.wtf_species (name, points, pond, ocean) values
   ('Box jellyfish', -45, false, true),
   ('Blue-ringed octopus', -50, false, true),
   ('Hammerhead shark', 0, false, true),
-  ('Great white shark', 0, false, true),
+  ('Great white shark', -100, false, true),
   ('Tiger shark', 0, false, true),
   ('Bull shark', 0, true, true),
-  ('Gharial', 0, true, true)
+  ('Gharial', 0, true, true),
+  ('Friendly mermaid', 0, true, true)
 on conflict (name) do update set points = excluded.points, pond = excluded.pond, ocean = excluded.ocean;
 
 create table if not exists public.wtf_stats (
@@ -366,6 +367,20 @@ begin
 
   b := s.bag;
   if jsonb_typeof(p_used) = 'object' then
+    -- the friendly mermaid sends the player home with one small gift each time she is caught
+    left_n := least(2, coalesce((p_catches ->> 'Friendly mermaid')::int, 0));
+    if left_n > 0 and jsonb_typeof(p_used -> 'gift') = 'object' then
+      foreach k in array array['syrup', 'mitt', 'gcrow'] loop
+        if coalesce(p_used -> 'gift' ->> k, '') ~ '^[0-9]{1,2}$' then
+          n := least(left_n, (p_used -> 'gift' ->> k)::int); left_n := left_n - n;
+          b := jsonb_set(b, array[k], to_jsonb(least(999, coalesce((b ->> k)::int, 0) + n)));
+        end if;
+      end loop;
+    end if;
+    left_n := coalesce((b ->> 'gcrow')::int, 0);        -- her scarecrow waits until it has really saved a fish
+    if left_n > 0 and coalesce(p_used ->> 'gcrow', '') ~ '^[0-9]{1,2}$' then
+      b := jsonb_set(b, '{gcrow}', to_jsonb(left_n - least(left_n, (p_used ->> 'gcrow')::int)));
+    end if;
     left_n := coalesce((b ->> 'mitt')::int, 0);         -- a crab costs nothing while the mitts last
     if left_n > 0 and jsonb_typeof(p_used -> 'mitt') = 'object' then
       for k, v in select * from jsonb_each(p_used -> 'mitt') loop
@@ -381,6 +396,9 @@ begin
     if left_n > 0 and coalesce(p_used ->> 'syrup', '') ~ '^[0-9]{1,2}$' then
       n := least(left_n, (p_used ->> 'syrup')::int, sharks);
       b := jsonb_set(b, '{syrup}', to_jsonb(left_n - n)); gained := gained + n * 40;
+      if coalesce(p_used ->> 'gw', '') ~ '^[0-9]{1,2}$' then   -- and a great white takes nothing either
+        gained := gained + 100 * least(n, (p_used ->> 'gw')::int, coalesce((p_catches ->> 'Great white shark')::int, 0));
+      end if;
     end if;
     left_n := coalesce((b ->> 'crow')::int, 0);         -- the scarecrow lasts a number of catches
     if left_n > 0 and coalesce(p_used ->> 'crow', '') ~ '^[0-9]{1,2}$' then

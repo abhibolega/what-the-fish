@@ -174,6 +174,9 @@ alter table public.wtf_stats add column if not exists look text;
 -- Gharials the player has saved up. Each one stops one crocodile.
 alter table public.wtf_stats add column if not exists gharials int not null default 0;
 
+-- Progress in today's order: {day, n, set, at}. Kept here so it follows the player to any phone.
+alter table public.wtf_stats add column if not exists order_prog jsonb;
+
 -- The shop. All time ocean points are the money; This week is never touched by spending.
 -- To change a price, edit it here and run the file again. uses: sharks, crabs or catches one purchase is good for.
 create table if not exists public.wtf_goods (
@@ -221,7 +224,7 @@ revoke all on function public.wtf_cat_add(jsonb,text) from public, anon, authent
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
-           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent, 'order_day', s.order_day,
+           'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent, 'order_day', s.order_day, 'prog', s.order_prog,
            'cat', s.cat, 'now', floor(extract(epoch from now())), 'gift', exists (select 1 from public.wtf_gifts g where g.username = s.username and g.claimed is null))
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
@@ -489,7 +492,7 @@ $$;
 revoke all on function public.wtf_shop() from public, anon, authenticated;
 grant execute on function public.wtf_shop() to anon;
 
--- The shopkeeper's order of the day, the same for everyone, changing at midnight in India. The phone counts the progress;
+-- The shopkeeper's order of the day, the same for everyone, changing at midnight in India. The phone counts the progress and saves it here;
 -- k says which order it is (the game has the words), and the gift takes turns.
 create or replace function public.wtf_order_of(p_day date)
 returns jsonb language sql immutable set search_path = public as $$
@@ -847,6 +850,196 @@ revoke all on function public.wtf_ban_word(text,boolean), public.wtf_mute(text,i
   public.wtf_talk(bigint,text,text,text), public.wtf_report(text,text,bigint) from public, anon, authenticated;
 grant execute on function public.wtf_say(text,text,text,text), public.wtf_talk(bigint,text,text,text), public.wtf_report(text,text,bigint) to anon;
 
+-- ------------------------------------------------------------------ the order's progress
+create or replace function public.wtf_order_save(p_username text, p_hash text, p_day text, p_n int, p_set text default '')
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); a bigint := floor(extract(epoch from clock_timestamp()) * 1000);
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  if p_day is distinct from (now() at time zone 'Asia/Kolkata')::date::text then return jsonb_build_object('ok', false, 'why', 'late'); end if;
+  if p_n is null or p_n not between 0 and 400 or length(coalesce(p_set, '')) > 300 then return jsonb_build_object('ok', false, 'why', 'bad'); end if;
+  insert into public.wtf_stats (username) values (u) on conflict (username) do nothing;
+  update public.wtf_stats set order_prog = jsonb_build_object('day', p_day, 'n', p_n, 'set', coalesce(p_set, ''), 'at', a) where username = u;
+  return jsonb_build_object('ok', true, 'at', a);
+end $$;
+revoke all on function public.wtf_order_save(text,text,text,int,text) from public, anon, authenticated;
+grant execute on function public.wtf_order_save(text,text,text,int,text) to anon;
+
+-- ------------------------------------------------------------------ notifications
+-- Two kinds: a reminder in the evening while the daily order is still open, and news written by hand. Nobody gets more than one a day.
+-- The messages are sent by the Edge Function "wtf-notify" (database/notify-function.txt). A timer in here wakes it only when there is something to send.
+--
+-- TO SEND NEWS, run one of these in the SQL Editor:
+--     select wtf_announce('Text of the message', 'your_username');     -- only to you, straight away, to see how it looks
+--     select wtf_announce('Text of the message');                      -- to everyone with Game news on, by day where they live
+create table if not exists public.wtf_push (            -- one row per phone that said yes
+  endpoint  text primary key,
+  username  text not null references public.players (username) on update cascade on delete cascade,
+  p256dh    text not null,
+  auth      text not null,
+  tz        text not null default 'Asia/Kolkata',
+  daily     boolean not null default true,
+  news      boolean not null default true,
+  made      timestamptz not null default now(),
+  last_at   timestamptz,                                -- the last message
+  last_day  date,                                       -- the same, as a date where the player lives
+  last_post bigint not null default 0,
+  ignored   int not null default 0                      -- reminders in a row without fishing afterwards; three and they stop
+);
+create index if not exists wtf_push_user on public.wtf_push (username);
+create table if not exists public.wtf_posts (
+  id bigserial primary key,
+  title text not null,
+  body text not null,
+  only_user text,
+  at timestamptz not null default now()
+);
+-- The keys are made here and by the sender itself, on their first run. They never leave this project, so there is nothing to copy by hand.
+create table if not exists public.wtf_push_conf (
+  id   int primary key default 1 check (id = 1),
+  url  text not null,
+  key  text not null,
+  pub  text,
+  priv text
+);
+insert into public.wtf_push_conf (url, key) values
+  ('https://egcoscxhidhlktqyqtit.supabase.co/functions/v1/wtf-notify', replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
+on conflict (id) do update set url = excluded.url;
+alter table public.wtf_push enable row level security;
+alter table public.wtf_posts enable row level security;
+alter table public.wtf_push_conf enable row level security;
+revoke all on public.wtf_push, public.wtf_posts, public.wtf_push_conf from public, anon, authenticated, service_role;
+revoke all on sequence public.wtf_posts_id_seq from public, anon, authenticated;
+
+-- The public half of the key, which a phone needs to say yes. Empty until the sender has run once; until then the game shows no switches.
+create or replace function public.wtf_push_key()
+returns text language sql stable security definer set search_path = public as $$ select pub from public.wtf_push_conf $$;
+
+-- Only the real delivery services of Google, Apple, Mozilla and Microsoft are accepted as an address.
+create or replace function public.wtf_push_set(p_username text, p_hash text, p_endpoint text, p_p256dh text, p_auth text, p_tz text, p_daily boolean, p_news boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); z text := 'Asia/Kolkata';
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  if coalesce(p_endpoint, '') !~ '^https://(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)/[^[:space:]]+$'
+     or length(p_endpoint) > 1000 or coalesce(p_p256dh, '') !~ '^[A-Za-z0-9_-]{87}$' or coalesce(p_auth, '') !~ '^[A-Za-z0-9_-]{22}$' then
+    return jsonb_build_object('ok', false, 'why', 'bad');
+  end if;
+  if not coalesce(p_daily, false) and not coalesce(p_news, false) then
+    delete from public.wtf_push where endpoint = p_endpoint;
+    return jsonb_build_object('ok', true);
+  end if;
+  select name into z from pg_timezone_names where name = p_tz;
+  z := coalesce(z, 'Asia/Kolkata');
+  insert into public.wtf_push (endpoint, username, p256dh, auth, tz, daily, news)
+    values (p_endpoint, u, p_p256dh, p_auth, z, coalesce(p_daily, false), coalesce(p_news, false))
+  on conflict (endpoint) do update set username = u, p256dh = excluded.p256dh, auth = excluded.auth, tz = z, daily = excluded.daily, news = excluded.news;
+  delete from public.wtf_push where username = u and endpoint not in (select endpoint from public.wtf_push where username = u order by made desc limit 5);
+  return jsonb_build_object('ok', true);
+end $$;
+create or replace function public.wtf_push_off(p_endpoint text)
+returns void language sql security definer set search_path = public as $$ delete from public.wtf_push where endpoint = p_endpoint $$;
+revoke all on function public.wtf_push_key(), public.wtf_push_off(text), public.wtf_push_set(text,text,text,text,text,text,boolean,boolean) from public, anon, authenticated;
+grant execute on function public.wtf_push_key(), public.wtf_push_off(text), public.wtf_push_set(text,text,text,text,text,text,boolean,boolean) to anon;
+
+-- Who should get what at this moment.
+create or replace function public.wtf_push_due(p_now timestamptz default now())
+returns table (endpoint text, post bigint, here date, title text, body text)
+language sql stable security definer set search_path = public as $$
+  with t as (select (p_now at time zone 'Asia/Kolkata')::date as day),
+  o as (select t.day, (public.wtf_order_of(t.day) ->> 'k')::int + 1 as k from t),
+  w as (select o.day, (array['5 catches worth 30 or more', '12 catches in a row, none of them minus', 'let 5 bad ones go', '2 catches worth 50 or more',
+      '2 things worth nothing', '6 different kinds worth points', '400 points of good fish', 'get eaten. For science'])[o.k] as what, (array[5, 12, 5, 2, 2, 6, 400, 1])[o.k] as m from o),
+  p as (select x.*, (p_now at time zone x.tz)::date as d, (p_now at time zone x.tz)::time as h from public.wtf_push x),
+  mine as (                                             -- a test, sent to one player straight away
+    select distinct on (p.endpoint) p.endpoint, n.id, p.d, n.title, n.body from p join public.wtf_posts n on n.only_user = p.username
+     where n.id > p.last_post and n.at > p_now - interval '1 hour' order by p.endpoint, n.id desc),
+  news as (
+    select distinct on (p.endpoint) p.endpoint, n.id, p.d, n.title, n.body from p join public.wtf_posts n on n.only_user is null
+     where p.news and n.id > p.last_post and n.at > p.made and n.at > p_now - interval '3 days'
+       and p.h >= '10:00' and p.h < '20:00' and p.last_day is distinct from p.d order by p.endpoint, n.id desc),
+  daily as (
+    select p.endpoint, null::bigint, p.d,
+      case when g.n >= w.m then 'Your order is done!' when g.n > 0 then 'Order: ' || g.n || ' of ' || w.m || ' done' else 'The otter is waiting for his order' end,
+      case when g.n >= w.m then 'Your gift is waiting in the shop. Come and collect it.' else 'Today: ' || w.what || '. ' || 'A gift is on the counter.' end
+      from p join public.wtf_stats s using (username) cross join w
+      cross join lateral (select case when s.order_prog ->> 'day' = w.day::text then coalesce((s.order_prog ->> 'n')::int, 0) else 0 end as n) g
+     where p.daily and p.h >= '19:00' and p.h < '21:00' and p.last_day is distinct from p.d
+       and (s.order_day is null or s.order_day < w.day) and s.seen < p_now - interval '20 minutes'
+       and (p.ignored < 3 or s.seen > p.last_at))
+  select * from mine union all select * from news where news.endpoint not in (select mine.endpoint from mine)
+  union all select * from daily where daily.endpoint not in (select mine.endpoint from mine) and daily.endpoint not in (select news.endpoint from news)
+$$;
+
+-- For the sender only: it proves itself with the key above, collects a batch, and reports addresses that no longer exist.
+create or replace function public.wtf_push_work(p_key text, p_do text, p_a text default null, p_b text default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare c public.wtf_push_conf; out jsonb;
+begin
+  select * into c from public.wtf_push_conf for update;
+  if p_key is null or c.key is distinct from p_key then return jsonb_build_object('ok', false); end if;
+  if p_do = 'start' then return jsonb_build_object('ok', true, 'pub', c.pub, 'priv', c.priv); end if;
+  if p_do = 'keys' then
+    update public.wtf_push_conf set pub = p_a, priv = p_b where pub is null returning * into c;
+    select * into c from public.wtf_push_conf;
+    return jsonb_build_object('ok', true, 'pub', c.pub, 'priv', c.priv);
+  end if;
+  if p_do = 'gone' then
+    delete from public.wtf_push where endpoint in (select jsonb_array_elements_text(p_a::jsonb));
+    return jsonb_build_object('ok', true);
+  end if;
+  with due as (select * from public.wtf_push_due() limit 200),
+  sent as (
+    update public.wtf_push p set last_at = now(),
+      last_day = case when due.post is not null and exists (select 1 from public.wtf_posts n where n.id = due.post and n.only_user is not null) then p.last_day else due.here end,
+      last_post = greatest(p.last_post, coalesce(due.post, 0)),
+      ignored = case when due.post is not null then p.ignored when p.last_at is null or s.seen > p.last_at then 1 else p.ignored + 1 end
+      from due, public.wtf_stats s where p.endpoint = due.endpoint and s.username = p.username
+    returning p.endpoint, p.p256dh, p.auth, due.title, due.body, due.post)
+  select coalesce(jsonb_agg(jsonb_build_object('to', endpoint, 'p', p256dh, 'a', auth, 'title', title, 'body', body, 'tag', case when post is null then 'order' else 'news' end)), '[]'::jsonb) into out from sent;
+  return jsonb_build_object('ok', true, 'jobs', out);
+end $$;
+
+-- Wakes the sender, but only when there is work.
+create or replace function public.wtf_push_kick()
+returns text language plpgsql security definer set search_path = public as $$
+declare c public.wtf_push_conf;
+begin
+  select * into c from public.wtf_push_conf;
+  if c.pub is not null and not exists (select 1 from public.wtf_push_due()) then return 'nothing to send'; end if;
+  execute 'select net.http_post(url := $1, body := ''{}''::jsonb, headers := $2, timeout_milliseconds := 60000)'
+    using c.url, jsonb_build_object('Content-Type', 'application/json', 'x-wtf-key', c.key);
+  return 'sender called';
+end $$;
+
+create or replace function public.wtf_announce(p_text text, p_to text default null, p_title text default 'What the Fish!')
+returns text language plpgsql security definer set search_path = public as $$
+declare t text := btrim(coalesce(p_text, '')); n int;
+begin
+  if length(t) not between 3 and 180 then return 'Not sent. The text must have 3 to 180 letters; this one has ' || length(t) || '.'; end if;
+  select count(*) into n from public.wtf_push where case when p_to is null then news else username = lower(p_to) end;
+  if n = 0 then return case when p_to is null then 'Not sent. Nobody has Game news on yet.' else 'Not sent. ' || p_to || ' has no phone with notifications on.' end; end if;
+  insert into public.wtf_posts (title, body, only_user) values (p_title, t, lower(p_to));
+  perform public.wtf_push_kick();
+  return case when p_to is null then 'On its way to ' || n || ' phone(s), between 10 am and 8 pm where each player lives.' else 'Sent to ' || p_to || '.' end;
+end $$;
+revoke all on function public.wtf_push_due(timestamptz), public.wtf_push_work(text,text,text,text), public.wtf_push_kick(), public.wtf_announce(text,text,text) from public, anon, authenticated, service_role;
+grant execute on function public.wtf_push_work(text,text,text,text) to service_role;
+
+-- The timer: every half hour, so it meets the evening in every time zone.
+do $$ begin
+  create extension if not exists pg_net with schema extensions;
+  create extension if not exists pg_cron with schema pg_catalog;
+  perform cron.schedule('wtf-notify', '7,37 * * * *', 'select public.wtf_push_kick()');
+  perform public.wtf_push_kick();
+exception when others then raise notice 'The notification timer could not be set: %', sqlerrm;
+end $$;
+
 notify pgrst, 'reload schema';
 
-select 'What the Fish is ready' as result, count(*) as creatures, (select count(*) from public.wtf_goods) as shop_items from public.wtf_species;
+select 'What the Fish is ready' as result, count(*) as creatures, (select count(*) from public.wtf_goods) as shop_items,
+  case when to_regclass('cron.job') is null then 'timer missing' else 'timer on' end as notifications from public.wtf_species;

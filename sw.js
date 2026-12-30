@@ -23,3 +23,18 @@ self.addEventListener("fetch", e => {
   const slow = new Promise(ok => setTimeout(async () => { const s = page && await saved().catch(() => null); if (s) ok(s); }, 5000));
   e.respondWith(Promise.race([net, slow]).catch(async () => (await saved()) || Response.error()));
 });
+// Notifications: the daily order and game news. A tap opens the game, or brings it back if it is already open.
+self.addEventListener("push", e => {
+  let d = {};
+  try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.title || "What the Fish!", {
+    body: d.body || "Something is moving in the water.", tag: d.tag || "wtf", icon: "icons/icon-192.png", badge: "icons/badge-96.png"
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(w => {
+    const open = w.find(c => c.url.startsWith(self.registration.scope));
+    return open ? open.focus() : clients.openWindow("./");
+  }));
+});

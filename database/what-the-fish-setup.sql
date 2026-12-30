@@ -177,6 +177,15 @@ alter table public.wtf_stats add column if not exists gharials int not null defa
 -- Progress in today's order: {day, n, set, at}. Kept here so it follows the player to any phone.
 alter table public.wtf_stats add column if not exists order_prog jsonb;
 
+-- Sea time: seconds really spent fishing in the ocean, when the last piece arrived, and the last anniversary celebrated (in months).
+alter table public.wtf_stats add column if not exists sea_s bigint not null default 0;
+alter table public.wtf_stats add column if not exists sea_at timestamptz;
+alter table public.wtf_stats add column if not exists fete int not null default 0;
+create table if not exists public.wtf_marks (name text primary key, day date not null);   -- the day a count began; written once
+insert into public.wtf_marks values ('sea', (now() at time zone 'Asia/Kolkata')::date) on conflict (name) do nothing;
+alter table public.wtf_marks enable row level security;
+revoke all on public.wtf_marks from public, anon, authenticated;
+
 -- The shop. All time ocean points are the money; This week is never touched by spending.
 -- To change a price, edit it here and run the file again. uses: sharks, crabs or catches one purchase is good for.
 create table if not exists public.wtf_goods (
@@ -225,6 +234,7 @@ create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
            'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent, 'order_day', s.order_day, 'prog', s.order_prog,
+           'sea', s.sea_s, 'since', (s.created_at at time zone 'Asia/Kolkata')::date, 'fete', s.fete, 'sea_from', (select day from public.wtf_marks where name = 'sea'),
            'cat', s.cat, 'now', floor(extract(epoch from now())), 'gift', exists (select 1 from public.wtf_gifts g where g.username = s.username and g.claimed is null))
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
@@ -557,11 +567,12 @@ begin
   ), m as (select k.pos, k.points, k.n from k where k.username = u
   ), x as (
     select k.n, k.n <= case when m.n > 24 then 19 else 20 end as top,
-           jsonb_build_object('pos', k.pos, 'n', k.n, 'name', p.display_name, 'points', k.points, 'me', coalesce(k.username = u, false), 'look', st.look) as line
+           jsonb_build_object('pos', k.pos, 'n', k.n, 'name', p.display_name, 'points', k.points, 'me', coalesce(k.username = u, false), 'look', st.look, 'sea', coalesce(st.sea_s, 0)) as line
     from k left join m on true join public.players p using (username) left join public.wtf_stats st using (username)
     where k.n <= 20 or (m.n > 20 and k.n between m.n - 3 and m.n + 3)
   )
   select jsonb_build_object(
+    'sea_from', (select day from public.wtf_marks where name = 'sea'),
     'players', (select count(*) from k),
     'me', (select jsonb_build_object('pos', m.pos, 'points', m.points) from m),
     'top', coalesce((select jsonb_agg(x.line order by x.n) from x where x.top), '[]'::jsonb),
@@ -849,6 +860,32 @@ end $$;
 revoke all on function public.wtf_ban_word(text,boolean), public.wtf_mute(text,int), public.wtf_is_rude(text), public.wtf_say(text,text,text,text),
   public.wtf_talk(bigint,text,text,text), public.wtf_report(text,text,bigint) from public, anon, authenticated;
 grant execute on function public.wtf_say(text,text,text,text), public.wtf_talk(bigint,text,text,text), public.wtf_report(text,text,bigint) to anon;
+
+-- ------------------------------------------------------------------ sea time
+-- The phone reports the seconds it counted. Never more is added than has really passed since the last report, and never more than an hour at once.
+create or replace function public.wtf_sea_time(p_username text, p_hash text, p_secs int)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); s public.wtf_stats; n int;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then
+    return jsonb_build_object('ok', false, 'why', 'login');
+  end if;
+  insert into public.wtf_stats (username) values (u) on conflict (username) do nothing;
+  select * into s from public.wtf_stats where username = u for update;
+  n := greatest(0, least(coalesce(p_secs, 0), 3600, case when s.sea_at is null then 3600 else floor(extract(epoch from now() - s.sea_at))::int end));
+  if n > 0 then update public.wtf_stats set sea_s = sea_s + n, sea_at = now() where username = u; end if;
+  return jsonb_build_object('ok', true, 'sea', s.sea_s + n);
+end $$;
+-- An anniversary was celebrated, so no other phone shows it again.
+create or replace function public.wtf_fete(p_username text, p_hash text, p_months int)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  update public.wtf_stats s set fete = greatest(fete, least(p_months, 1200)) from public.players p
+    where p.username = lower(p_username) and p.hash = p_hash and s.username = p.username;
+  return jsonb_build_object('ok', found);
+end $$;
+revoke all on function public.wtf_sea_time(text,text,int), public.wtf_fete(text,text,int) from public, anon, authenticated;
+grant execute on function public.wtf_sea_time(text,text,int), public.wtf_fete(text,text,int) to anon;
 
 -- ------------------------------------------------------------------ the order's progress
 create or replace function public.wtf_order_save(p_username text, p_hash text, p_day text, p_n int, p_set text default '')

@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261231161939">
+<meta name="wtf-build" content="20261231162645">
 <meta name="claude:search" content="A fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -922,24 +922,42 @@ vec4 shd(vec2 P,vec2 nd,float q){vec4 o=vec4(0.);for(int i=0;i<24;i++){if(float(
  float m=k*(1.-smoothstep(-s*.8,s,b));if(m<=o.x*.02)continue;float l=exp(-pow((dot(d,vec2(.25,1.))/R)*2.45+.30,2.)*5.)*(1.-smoothstep(-.6,.05,b));
  o.z=mix(o.z,D,m);o.w=mix(o.w,l*(1.-D),m);o.x=1.-(1.-o.x)*(1.-m);}return o;}
 vec3 under(vec3 c,vec3 deep,vec4 S,float h){c*=1.-S.y*(.75+.4*h);vec3 b=mix(deep*vec3(.10,.17,.24),deep*vec3(.34,.46,.54),S.z)*(.72+.55*h)+S.w*(deep*.55+.05)*(.55+.9*h);return mix(c,b,min(S.x,1.)*mix(.95,.70,S.z));}
-float wave(vec2 p,int n){float it=0.,f=1.,s=1.1,w=1.,a=0.,b=0.;for(int i=0;i<13;i++){if(i>=n)break;vec2 d=vec2(sin(it),cos(it));float x=dot(d,p)*f+t*s,e=exp(sin(x)-1.),g=-e*cos(x);p+=d*g*w*.32;a+=e*w;b+=w;w*=.8;f*=1.2;s*=1.06;it+=1232.399963;}return a/b;}
+vec3 wv(vec2 p,int n,float s,float dr){float it=0.,f=1.,w=1.,a=0.,b=0.;vec2 g=vec2(0.);for(int i=0;i<12;i++){if(i>=n)break;vec2 d=vec2(sin(it),cos(it));float x=dot(d,p)*f+t*s,e=exp(sin(x)-1.),k=e*cos(x);p-=d*k*w*dr;a+=e*w;g+=d*k*f*w;b+=w;w*=.8;f*=1.21;s*=1.06;it+=1232.399963;}return vec3(a,g)/b;}
+float web(vec2 p,float q){p+=.62*sin(p.yx*vec2(1.23,1.07)+q*vec2(1.,-1.3));p+=.40*sin(p.yx*vec2(2.1,2.37)+q*vec2(-1.2,.9));p+=.16*sin(p.yx*5.3+q*1.6);float f=abs(sin(p.x)*sin(p.y+.5*sin(p.x*.5))),b=.5+.5*sin(p.x*.7-p.y*.9+q);return (exp(-f*mix(15.,7.,b))+.30*exp(-f*3.5))*mix(.45,1.,b);}
 void main(){float y=1.-gl_FragCoord.y/r.y,x=(gl_FragCoord.x/r.x-.5);
- float z=1./(y+.05);vec2 p=vec2(x*z*9.,-z*11.5);
- float e=.014+.005*z,h=wave(p,13);
- vec3 n=normalize(vec3((h-wave(p+vec2(e,0.),13))/e,1.3,(h-wave(p+vec2(0.,e),13))/e));
- n=normalize(mix(n,vec3(0.,1.,0.),clamp(.10+z*.042,0.,.93)));
- vec4 S=shd(vec2(gl_FragCoord.x/r.y,y),n.xz*(.006+.030*y),ft);
- vec3 v=normalize(vec3(x*.9,-(y*.55+.05),1.));vec3 q=reflect(v,n);q.y=abs(q.y);
+ float z=1./(y+.05),nr=smoothstep(.10,.62,y);vec2 p=vec2(x*z*9.,-z*11.5);
+ // the swell, and close by the fine ripples the wind draws on it, in patches
+ vec3 A=wv(p,12,1.1,.32);float h=A.x,wind=.5+.5*sin(p.x*.21+t*.10+sin(p.y*.33-t*.07)*1.7);
+ vec3 B=wv(p*2.9+vec2(t*.22,3.),8,1.7,.24);
+ vec2 sl=-A.yz*(1.-.25*nr)-B.yz*nr*mix(.6,1.1,wind)*.8;
+ vec3 n=normalize(vec3(sl.x,1.3,sl.y));n=normalize(mix(n,vec3(0.,1.,0.),clamp(.06+z*.042,0.,.93)));
+ vec4 S=shd(vec2(gl_FragCoord.x/r.y,y),-A.yz*(.006+.030*y),ft);
+ vec3 v=normalize(vec3(x*.9,-(y*.55+.05),1.)),q=reflect(v,n);q.y=abs(q.y);
  float fr=.03+.97*pow(1.-clamp(dot(-v,n),0.,1.),5.);
- vec3 sky=mix(mix(rl,rh*1.12,smoothstep(.04,.38,y)),rh,smoothstep(0.,.5,q.y));
- vec3 deep=mix(fa,ne,smoothstep(0.,.85,y));
- vec3 c=deep*(.80+.42*h)+fa*vec3(.4,.6,.5)*pow(h,2.2)*(.9-.45*y);
+ vec3 sky=mix(mix(rl,rh*1.1,smoothstep(.04,.42,y)),rh,smoothstep(0.,.55,q.y));
+ // deep water, clearer and greener where the light comes through a crest
+ vec3 deep=mix(fa,ne,smoothstep(.02,.95,y));float big=.5+.5*sin(p.x*.13+p.y*.23-t*.12);
+ vec3 c=deep*(.66+.46*h+.12*big)*(1.-nr*.16*clamp(B.z,-1.2,1.2));c+=mix(fa,vec3(.35,.85,.80)*(fa.g+.12),.45)*pow(h,2.4)*mix(.62,.50,y);
+ // sunlight on its way down, gathered into a moving net
+ float day=clamp(gs*1.15,.10,1.);
+ if(y>.22){float k=web(vec2(x*r.x/r.y*z*13.,-z*19.)*1.75+sl*.55,t*.55);c+=mix(fa,rh,.40)*k*smoothstep(.22,.62,y)*day*.34*(1.-rg*.75);}
  c=under(c,deep,S,h);
- c=mix(c,sky,clamp(fr*.55,0.,.62));c*=1.-min(S.x,1.)*mix(.34,.03,smoothstep(.05,.5,y));
- float sx=(x-sun);float path=exp(-sx*sx*(26.+60.*(1.-y)));
- float gl=pow(clamp(dot(q,normalize(vec3(sun*.9,.16,1.))),0.,1.),90.);
- c+=gc*gl*path*gs*(1.-smoothstep(.12,.72,y)*.93);
- float cr=smoothstep(.60-.12*rg,.80-.10*rg,h)*smoothstep(.02,.3,y);c=mix(c,mix(rl,vec3(.9,.97,1.),.5+.2*rg),cr*(.30+.34*rg));
+ // the sky lies on every slope that leans away
+ float lean=clamp(sl.y*.55+.5,0.,1.);
+ c=mix(c,sky,clamp(fr*.62+nr*(lean*lean)*.26,0.,.66)*(1.-min(S.x,1.)*mix(.55,.15,smoothstep(.05,.5,y))));
+ // the sun's road, and single sparks well outside it
+ float sx=x-sun,path=exp(-sx*sx*(24.+52.*(1.-y))),D=clamp(dot(q,normalize(vec3(sun*.9,.16,1.))),0.,1.);
+ c+=gc*pow(D,84.)*path*gs*(1.-smoothstep(.14,.80,y)*.90);
+ float sp=smoothstep(.70,.86,B.x)*smoothstep(.55,1.3,sl.y)*(.25+.75*exp(-sx*sx*9.));c+=gc*sp*gs*(.30+.55*nr)*(1.-.5*y)*(1.-rg*.6);
+ // a low sun warms the whole sea, most of all beneath it
+ float warm=clamp((rl.r-rl.b)*1.7,0.,1.);c=mix(c,c*vec3(1.42,.98,.80)+rl*vec3(.17,.09,.05),warm*(.30+.55*exp(-sx*sx*5.))*(1.-.45*y));
+ // foam: a little lace on the highest crests, more in a storm
+ float lace=smoothstep(.40,.56,B.x+.10*wind),cr=smoothstep(.62-.13*rg,.80-.10*rg,h)*smoothstep(.03,.3,y);
+ vec3 fo=mix(rl,vec3(.93,.98,1.),.55+.2*rg)*(.55+.45*clamp(dot(rh,vec3(.4))+.25,0.,1.));
+ c=mix(c,fo,cr*(.10+.42*lace)*(.62+.55*rg));
+ // and where it laps against the dock
+ float ed=1.-y,lap=.016+.007*sin(x*17.+t*.8)+.006*sin(x*41.-t*1.25)+.010*(B.x-.4);
+ float line=smoothstep(lap,lap-.007,ed),veil=smoothstep(lap+.030,lap,ed);c=mix(c,fo,line*(.45+.45*lace)+(1.-line)*veil*smoothstep(.46,.54,B.x)*.40);
  c=mix(hz,c,smoothstep(0.,.055,y));
  gl_FragColor=vec4(c,1.);}`;
 const fsA=new Float32Array(96);
@@ -1092,21 +1110,32 @@ vec4 shd(vec2 P,vec2 nd,float q){vec4 o=vec4(0.);for(int i=0;i<24;i++){if(float(
  float m=k*(1.-smoothstep(-s*.8,s,b));if(m<=o.x*.02)continue;float l=exp(-pow((dot(d,vec2(.25,1.))/R)*2.45+.30,2.)*5.)*(1.-smoothstep(-.6,.05,b));
  o.z=mix(o.z,D,m);o.w=mix(o.w,l*(1.-D),m);o.x=1.-(1.-o.x)*(1.-m);}return o;}
 vec3 under(vec3 c,vec3 deep,vec4 S,float h){c*=1.-S.y*(.75+.4*h);vec3 b=mix(deep*vec3(.10,.17,.24),deep*vec3(.34,.46,.54),S.z)*(.72+.55*h)+S.w*(deep*.55+.05)*(.55+.9*h);return mix(c,b,min(S.x,1.)*mix(.95,.70,S.z));}
-float wave(vec2 p,int n){float it=0.,f=1.,s=.9,w=1.,a=0.,b=0.;for(int i=0;i<9;i++){if(i>=n)break;vec2 d=vec2(sin(it),cos(it));float x=dot(d,p)*f+t*s,e=exp(sin(x)-1.),g=-e*cos(x);p+=d*g*w*.3;a+=e*w;b+=w;w*=.78;f*=1.24;s*=1.07;it+=1232.399963;}return a/b;}
-void main(){float y=1.-gl_FragCoord.y/r.y,x=(gl_FragCoord.x/r.x-.5);
- if(top>.5){vec2 p=vec2(x*r.x,y*r.y)/r.x*15.;float h=wave(p,9),e=.06,k=wave(p+vec2(e,e*.6),9);float l=(h-k)/e;
-  vec3 c=mix(fa,ne,.22+.78*smoothstep(0.,1.,y))*(.95+.14*h);vec4 S=shd(vec2(gl_FragCoord.x/r.y,y),vec2(h-.5,l*.35)*.022,ft);c=under(c,c,S,h);c+=rh*max(0.,l)*.16;float w=smoothstep(.5,.78,h);c=mix(c,rl,w*.13);c+=gc*gs*pow(max(0.,l),3.)*.10*exp(-pow((x-sun)*3.,2.)-y*2.);gl_FragColor=vec4(c,1.);return;}
- float z=1./(y+.06);vec2 p=vec2(x*z*13.,-z*17.);float e=.014+.006*z,h=wave(p,9);
- vec2 g=vec2(h-wave(p+vec2(e,0.),9),h-wave(p+vec2(0.,e),9))/e;
+vec3 wv(vec2 p,int n,float s,float dr){float it=0.,f=1.,w=1.,a=0.,b=0.;vec2 g=vec2(0.);for(int i=0;i<12;i++){if(i>=n)break;vec2 d=vec2(sin(it),cos(it));float x=dot(d,p)*f+t*s,e=exp(sin(x)-1.),k=e*cos(x);p-=d*k*w*dr;a+=e*w;g+=d*k*f*w;b+=w;w*=.8;f*=1.21;s*=1.06;it+=1232.399963;}return vec3(a,g)/b;}
+float web(vec2 p,float q){p+=.62*sin(p.yx*vec2(1.23,1.07)+q*vec2(1.,-1.3));p+=.40*sin(p.yx*vec2(2.1,2.37)+q*vec2(-1.2,.9));p+=.16*sin(p.yx*5.3+q*1.6);float f=abs(sin(p.x)*sin(p.y+.5*sin(p.x*.5))),b=.5+.5*sin(p.x*.7-p.y*.9+q);return (exp(-f*mix(15.,7.,b))+.30*exp(-f*3.5))*mix(.45,1.,b);}
+void main(){float y=1.-gl_FragCoord.y/r.y,x=(gl_FragCoord.x/r.x-.5),day=clamp(gs*1.15,.10,1.);
+ if(top>.5){vec2 p=vec2(x*r.x,y*r.y)/r.x*15.;vec3 A=wv(p,8,.9,.3);float h=A.x,l=-(A.y+.6*A.z);
+  vec3 c=mix(fa,ne,.22+.78*smoothstep(0.,1.,y))*(.93+.16*h);
+  float k=web(p*1.05+A.yz*.4,t*.5);c+=mix(fa,rh,.5)*k*day*.20;
+  vec4 S=shd(vec2(gl_FragCoord.x/r.y,y),vec2(h-.5,l*.35)*.022,ft);c=under(c,c,S,h);c+=rh*max(0.,l)*.14;c=mix(c,rl,smoothstep(.55,.8,h)*.08);c+=gc*gs*pow(max(0.,l),3.)*.10*exp(-pow((x-sun)*3.,2.)-y*2.);gl_FragColor=vec4(c,1.);return;}
+ float z=1./(y+.06),nr=smoothstep(.12,.75,y);vec2 p=vec2(x*z*13.,-z*17.);
+ vec3 A=wv(p,8,.9,.3),B=wv(vec2(p.x*1.7,p.y*3.1)+vec2(t*.12,1.),7,1.3,.22);float h=A.x;
  float gust=.45+.55*smoothstep(.35,.75,sin(x*5.+t*.11+sin(y*7.-t*.07)*1.3)*.5+.5);
+ vec2 g=-A.yz-B.yz*nr*gust*.55;
  float am=mix(.006,.05,smoothstep(0.,.75,y))*gust;
  vec2 q=vec2(x+.5+g.x*am*.8,1.-(y*sk+g.y*am*1.5+.004));q.y=q.y<.03?.03:q.y;
  vec3 s=texture2D(m,vec2(clamp(q.x,.002,.998),q.y)).rgb;
- vec3 deep=mix(fa,ne,smoothstep(0.,.8,y))*(.93+.14*h);vec4 S=shd(vec2(gl_FragCoord.x/r.y,y),g*(.004+.016*y),ft);deep=under(deep,deep,S,h);
- float fr=mix(.80,.26,smoothstep(.0,.9,y))+clamp(g.y*.09,-.10,.16);
- vec3 c=mix(deep,s*mix(vec3(.93),vec3(1.),y*.5),clamp(fr,.1,.9));c*=1.-min(S.x,1.)*mix(.46,.10,smoothstep(.05,.6,y));
- float sx=x-sun;float path=exp(-sx*sx*(34.+50.*(1.-y)));c+=gc*gs*path*pow(clamp(g.y*.55+.42,0.,1.),5.)*(1.-smoothstep(.15,.95,y)*.8)*1.7;
- float ed=smoothstep(.56,.70,h)*(1.-smoothstep(.72,.95,h));c+=rl*ed*smoothstep(.04,.4,y)*(.05+.13*gust);
+ // still, green water with light moving in it
+ vec3 deep=mix(fa,ne,smoothstep(0.,.8,y))*(.90+.17*h);
+ if(y>.25){float k=web(vec2(x*r.x/r.y*z*13.,-z*19.)*1.6+g*.4,t*.42);deep+=mix(fa,rh,.30)*k*smoothstep(.25,.70,y)*day*.25;}
+ vec4 S=shd(vec2(gl_FragCoord.x/r.y,y),-A.yz*(.004+.016*y),ft);deep=under(deep,deep,S,h);
+ float fr=mix(.80,.24,smoothstep(.0,.9,y))+clamp(g.y*.10,-.12,.20);
+ vec3 c=mix(deep,s*mix(vec3(.93),vec3(1.),y*.5),clamp(fr,.08,.9));c*=1.-min(S.x,1.)*mix(.46,.10,smoothstep(.05,.6,y));
+ float sx=x-sun,path=exp(-sx*sx*(30.+46.*(1.-y)));c+=gc*gs*path*pow(clamp(g.y*.55+.42,0.,1.),5.)*(1.-smoothstep(.15,.95,y)*.75)*1.6;
+ // thin bright rims on the ripples, and a few sparks
+ float rim=smoothstep(.52,.62,B.x)*(1.-smoothstep(.62,.78,B.x))*smoothstep(.3,1.,g.y);c+=rl*rim*nr*(.05+.13*gust);
+ c+=gc*gs*smoothstep(.72,.86,B.x)*smoothstep(.6,1.3,g.y)*gust*(.12+.5*exp(-sx*sx*10.))*smoothstep(.08,.4,y)*.7;
+ // the water's edge at the dock
+ float ed=1.-y,lap=.009+.004*sin(x*19.+t*.6)+.003*sin(x*43.-t*.9);c=mix(c,rl,smoothstep(lap,lap-.005,ed)*.38);
  c*=mix(.80,1.,smoothstep(0.,.035,y));
  gl_FragColor=vec4(c,1.);}`;
 let pgl,pglTry=0;

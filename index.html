@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261231212058">
+<meta name="wtf-build" content="20261231214030">
 <meta name="claude:search" content="A fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -4356,7 +4356,7 @@ if(navigator.standalone===true){document.documentElement.classList.add('app');
  const loop=()=>{requestAnimationFrame(loop);if(step)pic((performance.now()-t0)/1000);if(!$('hlb').hidden&&SHOP&&SHOP.otter){const x=$('hlo').getContext('2d'),t=performance.now()/1000;x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,75,75);x.save();x.beginPath();x.arc(37,37,36,0,7);x.fillStyle='#bfe9f1';x.fill();x.clip();x.lineCap=x.lineJoin='round';SHOP.otter(x,37,58,.86,t,{talk:t%5<2.4?1:0});x.restore()}};requestAnimationFrame(loop)}
 /* ---------- TEMPORARY: a surprise for a few players ----------
  Once, on the next visit, the player's own cat plays a trick on the screen and leaves. Nobody else ever sees it. Take the whole block out afterwards. */
-{let since=0;const CATS={rahul:'push',bond:'prints',don69:'nap',spongebob:'heart'},who=()=>U?String(U.u).toLowerCase():'',mine=()=>Object.hasOwn(CATS,who()),key=()=>who()=='marcos'?'wtf-scratch':'wtf-cat1-'+who();
+{let since=0;const CATS={rahul:'push',bond:'prints',don69:'nap',spongebob:'heart'},who=()=>U?String(U.u).toLowerCase():'',mine=()=>Object.hasOwn(CATS,who()),key=()=>(who()=='spongebob'?'wtf-cat2-':'wtf-cat1-')+who();
  const iv=setInterval(()=>{if(!mine()||document.hidden)return;if(LS.g(key(),0))return;const free=mode=='menu'&&!$('start').hidden&&!document.querySelector('.over:not([hidden]):not(#start)')&&!(SHOP&&SHOP.on)&&!$('gre')&&catOf();if(!free){since=0;return}if(!since){since=Date.now();return}if(Date.now()-since<1300)return;since=0;LS.s(key(),1);go(CATS[who()])},300);
  function go(kind){const el=$('shS'),r0=el.getBoundingClientRect();if(kind=='push'&&(el.hidden||r0.width<100||r0.top<40||r0.bottom>innerHeight*.62))kind='scratch';const c=document.createElement('canvas'),dp=Math.min(2,PX()),w=innerWidth,h=innerHeight,x=c.getContext('2d'),k=CATK[catOf()],wear=catLook(),z=Math.min(w/118,h/215),LEN={scratch:8.6,push:9.4,prints:9.2,nap:10.6,heart:9.8}[kind];c.width=w*dp;c.height=h*dp;c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:28;pointer-events:none';document.body.append(c);
   const E2=(t,a,b)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)},done=new Set,once=(i,at,t,f)=>{if(t>=at&&!done.has(i)){done.add(i);f()}};

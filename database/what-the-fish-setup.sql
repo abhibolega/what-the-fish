@@ -246,13 +246,133 @@ returns jsonb language sql stable set search_path = public as $$
 $$;
 revoke all on function public.wtf_cat_add(jsonb,text) from public, anon, authenticated;
 
+-- ------------------------------------------------------------------ sizes
+-- Every catch has a size, in cm. big is the longest anyone can land; anything longer is ignored.
+alter table public.wtf_species add column if not exists big numeric;
+update public.wtf_species q set big = v.big from (values
+  ('Prawn', 22),
+  ('Tilapia', 50),
+  ('Tengra', 30),
+  ('Rohu', 130),
+  ('Pabda', 32),
+  ('Singhi', 32),
+  ('Mangur', 48),
+  ('Catla', 150),
+  ('Murrel', 95),
+  ('Golden mahseer', 210),
+  ('Bangda', 38),
+  ('Bombil', 40),
+  ('Pomfret', 48),
+  ('Rawas', 160),
+  ('Surmai', 200),
+  ('Hilsa', 62),
+  ('Mud crab', 26),
+  ('Red crab', 16),
+  ('Turtle', 120),
+  ('Crocodile', 620),
+  ('Octopus', 130),
+  ('Shark', 380),
+  ('Whale', 1800),
+  ('Chital', 122),
+  ('Boal', 200),
+  ('Tuna', 280),
+  ('Sailfish', 340),
+  ('Fiddler crab', 5.5),
+  ('Blue crab', 24),
+  ('Spider crab', 380),
+  ('Pufferfish', 60),
+  ('Sea cucumber', 45),
+  ('Frog', 16),
+  ('Snail', 12),
+  ('Lobster', 64),
+  ('Squid', 70),
+  ('Eel', 130),
+  ('Stingray', 200),
+  ('Seahorse', 30),
+  ('Piranha', 48),
+  ('Goldfish', 42),
+  ('Rainbow trout', 112),
+  ('Betta', 8.5),
+  ('Koi', 95),
+  ('Discus', 24),
+  ('Nile perch', 195),
+  ('Axolotl', 42),
+  ('Sturgeon', 480),
+  ('Arapaima', 310),
+  ('Sardine', 28),
+  ('Clownfish', 16),
+  ('Flying fish', 48),
+  ('Parrotfish', 125),
+  ('Salmon', 148),
+  ('Mahi-mahi', 205),
+  ('Ocean sunfish', 330),
+  ('Nautilus', 27),
+  ('Anglerfish', 105),
+  ('Coelacanth', 200),
+  ('Leech', 26),
+  ('Crayfish', 40),
+  ('Water bug', 12),
+  ('Lamprey', 110),
+  ('Snapping turtle', 78),
+  ('Electric eel', 245),
+  ('Jellyfish', 95),
+  ('Sea urchin', 18),
+  ('Mantis shrimp', 40),
+  ('Crown-of-thorns', 75),
+  ('Lionfish', 46),
+  ('Moray eel', 300),
+  ('Man-of-war', 32),
+  ('Cone snail', 23),
+  ('Sea snake', 275),
+  ('Stonefish', 50),
+  ('Guppy', 6.5),
+  ('Freshwater angelfish', 18),
+  ('Oscar', 45),
+  ('Pike', 148),
+  ('Peacock bass', 98),
+  ('Paddlefish', 215),
+  ('Wels catfish', 300),
+  ('Alligator gar', 300),
+  ('Diving beetle', 4.8),
+  ('Cane toad', 26),
+  ('Water snake', 145),
+  ('River stingray', 240),
+  ('Goliath tigerfish', 178),
+  ('Tadpole', 16),
+  ('Starfish', 64),
+  ('Blue tang', 32),
+  ('Cod', 200),
+  ('Red snapper', 100),
+  ('Moorish idol', 24),
+  ('Cuttlefish', 58),
+  ('Mandarinfish', 8.5),
+  ('Halibut', 280),
+  ('Barracuda', 205),
+  ('Swordfish', 455),
+  ('Oarfish', 1100),
+  ('Hermit crab', 40),
+  ('Fireworm', 36),
+  ('Triggerfish', 78),
+  ('Scorpionfish', 52),
+  ('Box jellyfish', 34),
+  ('Blue-ringed octopus', 20),
+  ('Hammerhead shark', 610),
+  ('Great white shark', 640),
+  ('Tiger shark', 560),
+  ('Bull shark', 400),
+  ('Gharial', 620),
+  ('Blue whale', 3300),
+  ('Seal', 250),
+  ('Dolphin', 390)) as v(name, big) where q.name = v.name;
+alter table public.wtf_stats add column if not exists sizes jsonb not null default '{}'::jsonb;
+
 -- What the game shows a player about themselves (internal helper).
 create or replace function public.wtf_view(p_username text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true, 'name', p.display_name, 'ocean', s.ocean, 'pond', s.pond, 'best', s.best,
            'games', s.games, 'parties', s.parties, 'wins', s.wins, 'catches', s.catches, 'batch', s.last_batch, 'look', s.look, 'gharials', s.gharials, 'bag', s.bag, 'spent', s.spent, 'order_day', s.order_day, 'prog', s.order_prog,
            'sea', s.sea_s, 'since', (s.created_at at time zone 'Asia/Kolkata')::date, 'fete', s.fete, 'sea_from', (select day from public.wtf_marks where name = 'sea'),
-           'cat', s.cat, 'wardrobe', s.wardrobe, 'now', floor(extract(epoch from now())), 'gift', exists (select 1 from public.wtf_gifts g where g.username = s.username and g.claimed is null))
+           'cat', s.cat, 'wardrobe', s.wardrobe, 'sizes', s.sizes, 'now', floor(extract(epoch from now())), 'gift', exists (select 1 from public.wtf_gifts g where g.username = s.username and g.claimed is null))
   from public.wtf_stats s join public.players p using (username) where s.username = p_username
 $$;
 
@@ -340,8 +460,9 @@ grant execute on function public.wtf_news() to anon;
 -- p_used says which shop items helped, for example {"mitt": {"Red crab": 1}, "syrup": 1, "crow": 3}. Nothing counts
 -- unless the player owns it and the batch really holds such a catch.
 drop function if exists public.wtf_log(text,text,text,text,jsonb,jsonb);
+drop function if exists public.wtf_log(text,text,text,text,jsonb,jsonb,jsonb);
 create or replace function public.wtf_log(p_username text, p_hash text, p_batch text, p_world text,
-  p_catches jsonb, p_game jsonb default null, p_used jsonb default null)
+  p_catches jsonb, p_game jsonb default null, p_used jsonb default null, p_sizes jsonb default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   u text := lower(p_username); s public.wtf_stats; k text; v jsonb; n int; pts int;
@@ -385,6 +506,16 @@ begin
       s.parties := s.parties + 1;
       if p_game -> 'won' = 'true'::jsonb then s.wins := s.wins + 1; end if;
     end if;
+  end if;
+
+  -- the biggest of each kind, only for kinds that are in this batch
+  if jsonb_typeof(p_sizes) = 'object' then
+    for k, v in select * from jsonb_each(p_sizes) loop
+      if p_catches ? k and jsonb_typeof(v) = 'number' and exists (select 1 from public.wtf_species where name = k and big is not null and (v::text)::numeric between 0.1 and big)
+         and (v::text)::numeric > coalesce((s.sizes ->> k)::numeric, 0) then
+        s.sizes := jsonb_set(s.sizes, array[k], to_jsonb(round((v::text)::numeric, 1)));
+      end if;
+    end loop;
   end if;
 
   b := s.bag;
@@ -435,7 +566,7 @@ begin
   end if;
 
   update public.wtf_stats set
-    bag = b,
+    bag = b, sizes = s.sizes,
     -- the game starts a new batch at every gharial, so within one batch gharials always come before crocodiles
     gharials = greatest(0, least(99, gharials + coalesce((p_catches ->> 'Gharial')::int, 0)) - coalesce((p_catches ->> 'Crocodile')::int, 0)),
     ocean = ocean + case when p_world = 'ocean' then gained else 0 end,
@@ -446,6 +577,10 @@ begin
   if p_world = 'ocean' and total > 0 then
     insert into public.wtf_weeks (week, username, points) values (date_trunc('week', now() at time zone 'utc')::date, u, gained)
     on conflict (week, username) do update set points = public.wtf_weeks.points + excluded.points;
+  end if;
+  if p_world = 'ocean' and total > 0 then
+    insert into public.wtf_hour_log (a, username, n, pts) select h.a, u, total, gained from public.wtf_hour_at(now() - interval '1 minute') h where h.a <= now()
+    on conflict (a, username) do update set n = public.wtf_hour_log.n + excluded.n, pts = public.wtf_hour_log.pts + excluded.pts;
   end if;
   insert into public.wtf_feed (username, kind, what) select u, 'whale', w1 from unnest(array['Whale', 'Blue whale']) w1 where p_catches ? w1;
   insert into public.wtf_feed (username, kind, what)
@@ -673,9 +808,9 @@ revoke all on function public.wtf_board(boolean,text,text), public.wtf_swim(text
 grant execute on function public.wtf_board(boolean,text,text), public.wtf_swim(text,boolean) to anon;
 
 revoke all on function public.wtf_view(text), public.wtf_me(text,text,int),
-  public.wtf_log(text,text,text,text,jsonb,jsonb,jsonb), public.wtf_top(boolean) from public, anon, authenticated;
+  public.wtf_log(text,text,text,text,jsonb,jsonb,jsonb,jsonb), public.wtf_top(boolean) from public, anon, authenticated;
 grant execute on function public.wtf_me(text,text,int),
-  public.wtf_log(text,text,text,text,jsonb,jsonb,jsonb), public.wtf_top(boolean) to anon;
+  public.wtf_log(text,text,text,text,jsonb,jsonb,jsonb,jsonb), public.wtf_top(boolean) to anon;
 
 -- Forgotten passwords. Nobody can read a password here, not even you: only a scrambled form is stored. To help someone,
 -- make a one-time code in the SQL Editor and send it to them:
@@ -938,6 +1073,16 @@ begin
     where p.username = lower(p_username) and p.hash = p_hash and s.username = p.username;
   return jsonb_build_object('ok', found);
 end $$;
+-- The biggest of every kind that anyone has landed, and who did.
+create or replace function public.wtf_sizes()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(x.key, jsonb_build_array(x.cm, x.display_name)), '{}'::jsonb) from (
+    select distinct on (e.key) e.key, e.value::numeric as cm, p.display_name
+      from public.wtf_stats t join public.players p using (username) cross join lateral jsonb_each_text(t.sizes) e
+     order by e.key, e.value::numeric desc, t.created_at) x
+$$;
+revoke all on function public.wtf_sizes() from public, anon, authenticated;
+grant execute on function public.wtf_sizes() to anon;
 -- Finding 50 creatures, and finding every one of them: a hat nobody can buy, and points. Once each, counted from the catches kept here.
 create or replace function public.wtf_dex(p_username text, p_hash text, p_step text)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -1080,13 +1225,79 @@ returns table (a timestamptz, b timestamptz) language sql stable security define
    where extract(dow from x.a at time zone 'Asia/Kolkata')::int = any (x.days) and x.a + make_interval(mins => x.mins) > p_now
    order by x.a limit 1
 $$;
-create or replace function public.wtf_hour()
+-- Who is coming, and what everyone lands together while it lasts. a: the start of that hour.
+alter table public.wtf_hour_plan add column if not exists steps int[] not null default '{100,300,600}';     -- how many catches together light each row of lanterns
+alter table public.wtf_hour_plan add column if not exists gifts int[] not null default '{200,400,800}';     -- ocean points for each row, for everyone with 5 catches or more
+create table if not exists public.wtf_hour_log (
+  a        timestamptz not null,
+  username text not null references public.players(username) on delete cascade,
+  coming   boolean not null default false,
+  said     timestamptz not null default now(),
+  n        int not null default 0,
+  pts      bigint not null default 0,
+  paid     int not null default 0,
+  primary key (a, username)
+);
+alter table public.wtf_hour_log enable row level security;
+revoke all on public.wtf_hour_log from public, anon, authenticated;
+create or replace function public.wtf_hour_sum(p_a timestamptz, p_username text)     -- one hour in numbers (internal helper)
 returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce((select jsonb_build_object('ok', true, 'now', extract(epoch from now()), 'a', extract(epoch from h.a), 'b', extract(epoch from h.b)) from public.wtf_hour_at() h),
-                  jsonb_build_object('ok', false))
+  select jsonb_build_object('total', coalesce(sum(l.n), 0), 'people', count(*) filter (where l.n > 0),
+    'coming', count(*) filter (where l.coming),
+    'names', coalesce((select jsonb_agg(q.display_name order by q.said) from (select p.display_name, h.said from public.wtf_hour_log h join public.players p using (username)
+              where h.a = p_a and h.coming and h.username is distinct from p_username order by h.said limit 3) q), '[]'::jsonb),
+    'me', coalesce(bool_or(l.coming) filter (where l.username = p_username), false),
+    'mine', coalesce(sum(l.n) filter (where l.username = p_username), 0), 'pts', coalesce(sum(l.pts) filter (where l.username = p_username), 0),
+    'paid', coalesce(sum(l.paid) filter (where l.username = p_username), 0),
+    'top', (select jsonb_build_array(p.display_name, h.n) from public.wtf_hour_log h join public.players p using (username) where h.a = p_a and h.n > 0 order by h.n desc, h.said limit 1),
+    'steps', (select to_jsonb(steps) from public.wtf_hour_plan), 'gifts', (select to_jsonb(gifts) from public.wtf_hour_plan))
+  from public.wtf_hour_log l where l.a = p_a
 $$;
-revoke all on function public.wtf_hour_at(timestamptz), public.wtf_hour() from public, anon, authenticated;
-grant execute on function public.wtf_hour() to anon;
+drop function if exists public.wtf_hour();
+create or replace function public.wtf_hour(p_username text default null, p_hash text default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare u text; h record; last_a timestamptz; o jsonb;
+begin
+  select username into u from public.players where username = lower(p_username) and hash = p_hash;
+  select * into h from public.wtf_hour_at();
+  if not found then return jsonb_build_object('ok', false); end if;
+  o := jsonb_build_object('ok', true, 'now', extract(epoch from now()), 'a', extract(epoch from h.a), 'b', extract(epoch from h.b)) || jsonb_build_object('all', public.wtf_hour_sum(h.a, u));
+  if u is not null then                                    -- the last one this player fished in, for two days
+    select max(l.a) into last_a from public.wtf_hour_log l where l.username = u and l.n > 0 and l.a < h.a and l.a > now() - interval '2 days';
+    if last_a is not null then o := o || jsonb_build_object('last', public.wtf_hour_sum(last_a, u) || jsonb_build_object('a', extract(epoch from last_a))); end if;
+  end if;
+  return o;
+end $$;
+create or replace function public.wtf_hour_go(p_username text, p_hash text, p_on boolean default true)      -- I'm coming
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); h record;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then return jsonb_build_object('ok', false, 'why', 'login'); end if;
+  select * into h from public.wtf_hour_at();
+  if not found then return jsonb_build_object('ok', false); end if;
+  insert into public.wtf_hour_log (a, username, coming) values (h.a, u, coalesce(p_on, true))
+  on conflict (a, username) do update set coming = excluded.coming, said = case when excluded.coming and not public.wtf_hour_log.coming then now() else public.wtf_hour_log.said end;
+  return public.wtf_hour(p_username, p_hash);
+end $$;
+create or replace function public.wtf_hour_gift(p_username text, p_hash text)      -- points for the lanterns lit in an hour this player took part in, once each
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare u text := lower(p_username); l record; pl public.wtf_hour_plan; total bigint; lit int; won bigint := 0;
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then return jsonb_build_object('ok', false, 'why', 'login'); end if;
+  select * into pl from public.wtf_hour_plan limit 1;
+  for l in select * from public.wtf_hour_log where username = u and n >= 5 and a > now() - interval '3 days' for update loop
+    select sum(n) into total from public.wtf_hour_log where a = l.a;
+    select count(*) into lit from unnest(pl.steps) x where x <= total;
+    if lit > l.paid then
+      won := won + (select coalesce(sum(pl.gifts[i]), 0) from generate_series(l.paid + 1, lit) i);
+      update public.wtf_hour_log set paid = lit where a = l.a and username = u;
+    end if;
+  end loop;
+  if won > 0 then update public.wtf_stats set ocean = ocean + won where username = u; end if;
+  return public.wtf_view(u) || jsonb_build_object('won', won);
+end $$;
+revoke all on function public.wtf_hour_at(timestamptz), public.wtf_hour_sum(timestamptz,text), public.wtf_hour(text,text), public.wtf_hour_go(text,text,boolean), public.wtf_hour_gift(text,text) from public, anon, authenticated;
+grant execute on function public.wtf_hour(text,text), public.wtf_hour_go(text,text,boolean), public.wtf_hour_gift(text,text) to anon;
 
 -- Festival mornings: a row here goes to phones with Game news on, at 7:30 am where each player lives. The row for tomorrow is put in
 -- the evening before, and finished ones are taken out, together with greeting.js in the game. It doesn't use up the one message a day.
@@ -1125,7 +1336,7 @@ language sql stable security definer set search_path = public as $$
       case when p_now < hr.a then 'Ocean hour starts at ' || to_char(hr.a at time zone p.tz, 'FMHH12:MI am') else 'Ocean hour is on!' end,
       'Everyone fishes together, and rare visitors come closer.'
       from p join public.wtf_stats s using (username) cross join hr
-     where p.news and p_now >= hr.a - interval '30 minutes' and p_now < hr.b - interval '20 minutes'
+     where (p.news or exists (select 1 from public.wtf_hour_log l where l.a = hr.a and l.username = p.username and l.coming)) and p_now >= hr.a - interval '30 minutes' and p_now < hr.b - interval '20 minutes'
        and p.h >= '09:00' and p.h < '22:30' and p.last_day is distinct from p.d and s.seen < p_now - interval '3 minutes'),
   daily as (
     select p.endpoint, null::bigint, p.d,

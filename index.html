@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20261231125223">
+<meta name="wtf-build" content="20261231130201">
 <meta name="claude:search" content="A fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -4188,10 +4188,10 @@ if(navigator.standalone===true){document.documentElement.classList.add('app');
  $('greb').onclick=()=>{const e=today();if(e)play(e)};let calmAt=0,dayWas=day();
  setTimeout(load,900);setInterval(()=>{if(document.hidden)return;if(gotDay!=day()||Date.now()-gotAt>36e5)load();if(dayWas!=day()){dayWas=day();ribbon()}const e=today();if(!e||!free()){calmAt=0;return}if(LS.g('wtf-greet','')==e.on+e.id)return;if(!calmAt)calmAt=Date.now();else if(Date.now()-calmAt>900){LS.s('wtf-greet',e.on+e.id);play(e)}},500);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(gotDay!=day()||Date.now()-gotAt>6e5))load()})}
-/* ---------- TEMPORARY: the otter helps one player ----------
+/* ---------- TEMPORARY: the otter helps the players in WHO ----------
  First the game's icon on the Home Screen, then notifications. Nobody else ever sees this. Take the whole block out when both are done. */
-{const WHO='spongebob',on=()=>!!U&&String(U.u).toLowerCase()==WHO,app=()=>matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true,inside=/Instagram|FBAN|FBAV|Line\//.test(navigator.userAgent);
- let st=LS.g('wtf-help',{}),seen=0,step=0,t0=0,gotAt=0;const real=new Image();if(on())real.src='icons/icon-192.png';const keep2=o=>LS.s('wtf-help',Object.assign(st,o)),got=()=>noteOn('daily')||noteOn('news'),home=()=>app()||!!st.home&&!IOS;
+{const WHO=['spongebob','don69'],on=()=>!!U&&WHO.includes(String(U.u).toLowerCase()),app=()=>matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true,inside=/Instagram|FBAN|FBAV|Line\//.test(navigator.userAgent);
+ let st=LS.g('wtf-help-'+(U?U.u:''),{}),seen=0,step=0,t0=0,gotAt=0;const real=new Image();if(on())real.src='icons/icon-192.png';const keep2=o=>LS.s('wtf-help-'+(U?U.u:''),Object.assign(st,o)),got=()=>noteOn('daily')||noteOn('news'),home=()=>app()||!!st.home&&!IOS;
  const L1=()=>inside?['Tap the three dots at the top','Choose \u201cOpen in browser\u201d','Come back to me there']:IOS?['Tap <b>Share</b>. Can\u2019t see it? Tap the three dots first','Scroll down to <b>Add to Home Screen</b>','Tap <b>Add</b> in the corner']:inst?[]:['Tap the three dots at the top right','Tap <b>Add to Home screen</b>','Tap <b>Install</b> or <b>Add</b>'];
  function show(s){step=s;t0=performance.now();const nm=U.name||U.u;$('hln').textContent=s==3?'':'Step '+(s==4?1:s)+' of 2';
   $('hlh').textContent=s==1?'Hi '+nm+'! Shall we put the game on your Home Screen?':s==4?'Lovely! Now open it from the icon':s==2?'One last thing, '+nm+'!':'All done. Thank you, '+nm+'!';

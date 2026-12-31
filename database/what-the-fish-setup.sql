@@ -1001,6 +1001,36 @@ returns void language sql security definer set search_path = public as $$ delete
 revoke all on function public.wtf_push_key(), public.wtf_push_off(text), public.wtf_push_set(text,text,text,text,text,text,boolean,boolean) from public, anon, authenticated;
 grant execute on function public.wtf_push_key(), public.wtf_push_off(text), public.wtf_push_set(text,text,text,text,text,text,boolean,boolean) to anon;
 
+-- ------------------------------------------------------------------ the ocean hour
+-- When everybody fishes together. Change it whenever you like; phones notice within 15 minutes:
+--     update wtf_hour_plan set days = '{6}', at = '21:00', mins = 60;     -- India time. 0 = Sunday, 1 = Monday ... 6 = Saturday; '{3,6}' means two days
+--     update wtf_hour_plan set live = false;                             -- switches it off, true brings it back
+create table if not exists public.wtf_hour_plan (
+  id   int primary key default 1 check (id = 1),
+  days int[] not null default '{6}',
+  at   time not null default '21:00',
+  mins int not null default 60 check (mins between 10 and 720),
+  live boolean not null default true
+);
+insert into public.wtf_hour_plan (id) values (1) on conflict (id) do nothing;
+alter table public.wtf_hour_plan enable row level security;
+revoke all on public.wtf_hour_plan from public, anon, authenticated;
+create or replace function public.wtf_hour_at(p_now timestamptz default now())      -- the one going on, or the next one
+returns table (a timestamptz, b timestamptz) language sql stable security definer set search_path = public as $$
+  select x.a, x.a + make_interval(mins => x.mins) from (
+    select ((p_now at time zone 'Asia/Kolkata')::date + n + h.at) at time zone 'Asia/Kolkata' as a, h.mins, h.days
+      from public.wtf_hour_plan h cross join generate_series(-1, 8) n where h.live) x
+   where extract(dow from x.a at time zone 'Asia/Kolkata')::int = any (x.days) and x.a + make_interval(mins => x.mins) > p_now
+   order by x.a limit 1
+$$;
+create or replace function public.wtf_hour()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('ok', true, 'now', extract(epoch from now()), 'a', extract(epoch from h.a), 'b', extract(epoch from h.b)) from public.wtf_hour_at() h),
+                  jsonb_build_object('ok', false))
+$$;
+revoke all on function public.wtf_hour_at(timestamptz), public.wtf_hour() from public, anon, authenticated;
+grant execute on function public.wtf_hour() to anon;
+
 -- Who should get what at this moment.
 create or replace function public.wtf_push_due(p_now timestamptz default now())
 returns table (endpoint text, post bigint, here date, title text, body text)
@@ -1017,6 +1047,14 @@ language sql stable security definer set search_path = public as $$
     select distinct on (p.endpoint) p.endpoint, n.id, p.d, n.title, n.body from p join public.wtf_posts n on n.only_user is null
      where p.news and n.id > p.last_post and n.at > p.made and n.at > p_now - interval '3 days'
        and p.h >= '10:00' and p.h < '20:00' and p.last_day is distinct from p.d order by p.endpoint, n.id desc),
+  hr as (select h.a, h.b from public.wtf_hour_at(p_now) h),
+  hour_ as (                                            -- the ocean hour, from half an hour before; it goes to phones with Game news on
+    select p.endpoint, 0::bigint as id, p.d,
+      case when p_now < hr.a then 'Ocean hour starts at ' || to_char(hr.a at time zone p.tz, 'FMHH12:MI am') else 'Ocean hour is on!' end,
+      'Everyone fishes together, and rare visitors come closer.'
+      from p join public.wtf_stats s using (username) cross join hr
+     where p.news and p_now >= hr.a - interval '30 minutes' and p_now < hr.b - interval '20 minutes'
+       and p.h >= '09:00' and p.h < '22:30' and p.last_day is distinct from p.d and s.seen < p_now - interval '3 minutes'),
   daily as (
     select p.endpoint, null::bigint, p.d,
       case when g.n >= w.m then 'Your order is done!' when g.n > 0 then 'Order: ' || g.n || ' of ' || w.m || ' done' else 'The otter is waiting for his order' end,
@@ -1025,8 +1063,11 @@ language sql stable security definer set search_path = public as $$
       cross join lateral (select case when s.order_prog ->> 'day' = w.day::text then coalesce((s.order_prog ->> 'n')::int, 0) else 0 end as n) g
      where p.daily and p.h >= '19:00' and p.h < '21:00' and p.last_day is distinct from p.d
        and (s.order_day is null or s.order_day < w.day) and s.seen < p_now - interval '20 minutes'
-       and (p.ignored < 3 or s.seen > p.last_at))
+       and (p.ignored < 3 or s.seen > p.last_at)
+       -- still one message a day: if the ocean hour is close, that message goes instead
+       and not (p.news and exists (select 1 from hr where hr.b > p_now and hr.a < p_now + interval '3 hours')))
   select * from mine union all select * from news where news.endpoint not in (select mine.endpoint from mine)
+  union all select * from hour_ where hour_.endpoint not in (select mine.endpoint from mine) and hour_.endpoint not in (select news.endpoint from news)
   union all select * from daily where daily.endpoint not in (select mine.endpoint from mine) and daily.endpoint not in (select news.endpoint from news)
 $$;
 

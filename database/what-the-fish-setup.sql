@@ -1088,6 +1088,17 @@ $$;
 revoke all on function public.wtf_hour_at(timestamptz), public.wtf_hour() from public, anon, authenticated;
 grant execute on function public.wtf_hour() to anon;
 
+-- Festival mornings: a row here goes to phones with Game news on, at 7:30 am where each player lives. The row for tomorrow is put in
+-- the evening before, and finished ones are taken out, together with greeting.js in the game. It doesn't use up the one message a day.
+create table if not exists public.wtf_fest (
+  day   date primary key,
+  title text not null check (length(title) between 3 and 60),
+  body  text not null check (length(body) between 3 and 180)
+);
+alter table public.wtf_fest enable row level security;
+revoke all on public.wtf_fest from public, anon, authenticated, service_role;
+alter table public.wtf_push add column if not exists last_fest date;
+
 -- Who should get what at this moment.
 create or replace function public.wtf_push_due(p_now timestamptz default now())
 returns table (endpoint text, post bigint, here date, title text, body text)
@@ -1104,6 +1115,10 @@ language sql stable security definer set search_path = public as $$
     select distinct on (p.endpoint) p.endpoint, n.id, p.d, n.title, n.body from p join public.wtf_posts n on n.only_user is null
      where p.news and n.id > p.last_post and n.at > p.made and n.at > p_now - interval '3 days'
        and p.h >= '10:00' and p.h < '20:00' and p.last_day is distinct from p.d order by p.endpoint, n.id desc),
+  fest as (
+    select p.endpoint, (-1)::bigint, p.d, f.title, f.body from p join public.wtf_fest f on f.day = p.d
+     where p.news and p.h >= '07:30' and p.h < '10:00' and p.last_fest is distinct from p.d
+       and p.endpoint not in (select mine.endpoint from mine)),
   hr as (select h.a, h.b from public.wtf_hour_at(p_now) h),
   hour_ as (                                            -- the ocean hour, from half an hour before; it goes to phones with Game news on
     select p.endpoint, 0::bigint as id, p.d,
@@ -1123,9 +1138,10 @@ language sql stable security definer set search_path = public as $$
        and (p.ignored < 3 or s.seen > p.last_at)
        -- still one message a day: if the ocean hour is close, that message goes instead
        and not (p.news and exists (select 1 from hr where hr.b > p_now and hr.a < p_now + interval '3 hours')))
-  select * from mine union all select * from news where news.endpoint not in (select mine.endpoint from mine)
-  union all select * from hour_ where hour_.endpoint not in (select mine.endpoint from mine) and hour_.endpoint not in (select news.endpoint from news)
-  union all select * from daily where daily.endpoint not in (select mine.endpoint from mine) and daily.endpoint not in (select news.endpoint from news)
+  select * from mine union all select * from fest
+  union all select * from news where news.endpoint not in (select mine.endpoint from mine) and news.endpoint not in (select fest.endpoint from fest)
+  union all select * from hour_ where hour_.endpoint not in (select mine.endpoint from mine) and hour_.endpoint not in (select news.endpoint from news) and hour_.endpoint not in (select fest.endpoint from fest)
+  union all select * from daily where daily.endpoint not in (select mine.endpoint from mine) and daily.endpoint not in (select news.endpoint from news) and daily.endpoint not in (select fest.endpoint from fest)
 $$;
 
 -- For the sender only: it proves itself with the key above, collects a batch, and reports addresses that no longer exist.
@@ -1148,7 +1164,8 @@ begin
   with due as (select * from public.wtf_push_due() limit 200),
   sent as (
     update public.wtf_push p set last_at = now(),
-      last_day = case when due.post is not null and exists (select 1 from public.wtf_posts n where n.id = due.post and n.only_user is not null) then p.last_day else due.here end,
+      last_fest = case when due.post = -1 then due.here else p.last_fest end,
+      last_day = case when due.post = -1 then p.last_day when due.post is not null and exists (select 1 from public.wtf_posts n where n.id = due.post and n.only_user is not null) then p.last_day else due.here end,
       last_post = greatest(p.last_post, coalesce(due.post, 0)),
       ignored = case when due.post is not null then p.ignored when p.last_at is null or s.seen > p.last_at then 1 else p.ignored + 1 end
       from due, public.wtf_stats s where p.endpoint = due.endpoint and s.username = p.username
@@ -1188,6 +1205,7 @@ do $$ begin
   create extension if not exists pg_net with schema extensions;
   create extension if not exists pg_cron with schema pg_catalog;
   perform cron.schedule('wtf-notify', '7,37 * * * *', 'select public.wtf_push_kick()');
+  perform cron.schedule('wtf-festival', '0,30 * * * *', 'select public.wtf_push_kick()');   -- on the half hour, for 7:30 am sharp
   perform public.wtf_push_kick();
 exception when others then raise notice 'The notification timer could not be set: %', sqlerrm;
 end $$;

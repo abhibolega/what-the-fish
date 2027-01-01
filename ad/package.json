@@ -1,0 +1,11 @@
+{
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "tonejs-instrument-bass-electric-mp3": "^1.1.2",
+    "tonejs-instrument-contrabass-mp3": "^1.1.2",
+    "tonejs-instrument-guitar-acoustic-mp3": "^1.1.2",
+    "tonejs-instrument-guitar-nylon-mp3": "^1.1.1",
+    "tonejs-instrument-xylophone-mp3": "^1.1.2"
+  }
+}

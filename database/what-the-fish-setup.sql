@@ -1499,6 +1499,60 @@ end $$;
 revoke all on function public.wtf_crew_settle(text), public.wtf_crew_me(text, text, text), public.wtf_crew_from(text), public.wtf_crew_join(text, text, text, text) from public, anon, authenticated;
 grant execute on function public.wtf_crew_me(text, text, text), public.wtf_crew_from(text), public.wtf_crew_join(text, text, text, text) to anon, service_role;
 
+alter table public.wtf_crew add column if not exists need int not null default 3;
+alter table public.wtf_crew drop constraint if exists wtf_crew_goal_check;
+alter table public.wtf_crew add constraint wtf_crew_goal_check check (goal in ('cat', 'cap', 'rod', 'shark'));
+-- who counts: joined with the link, 30 catches, and a catch on a later day. Offers for one friend (rod, shark) give the gift at once;
+-- offers for three bring royal bait for the first friend and the big gift for the third.
+create or replace function public.wtf_crew_settle(p_owner text) returns void language plpgsql security definer set search_path to 'public' as $$
+declare c public.wtf_crew; f record; n int; was int; g jsonb; k text;
+begin
+  select * into c from public.wtf_crew where owner = p_owner for update;
+  if not found then return; end if;
+  was := c.paid;
+  for f in select i.friend from public.wtf_crew_in i join public.wtf_stats s on s.username = i.friend
+     where i.owner = p_owner and i.real_at is null and (s.seen at time zone 'Asia/Kolkata')::date > (i.at at time zone 'Asia/Kolkata')::date
+       and (select coalesce(sum(value::int), 0) from jsonb_each_text(coalesce(s.catches, '{}'::jsonb))) >= 30 loop
+    update public.wtf_crew_in set real_at = now() where friend = f.friend;
+    update public.wtf_stats set bag = jsonb_set(bag, '{broy}', to_jsonb(least(999, coalesce((bag ->> 'broy')::int, 0) + 50))) where username = f.friend;
+  end loop;
+  select count(*) into n from public.wtf_crew_in where owner = p_owner and real_at is not null;
+  g := case when n >= c.need and was < 2 and c.goal = 'rod' then '{"rodw": 100}' when n >= c.need and was < 2 and c.goal = 'shark' then '{"syrup": 10, "crow": 50}'
+            when c.goal in ('cat', 'cap') and n >= 1 and was < 1 then '{"broy": 50}' else '{}' end;
+  for k in select jsonb_object_keys(g) loop
+    update public.wtf_stats set bag = jsonb_set(bag, array[k], to_jsonb(least(999, coalesce((bag ->> k)::int, 0) + (g ->> k)::int))) where username = p_owner;
+  end loop;
+  if n >= c.need and was < 2 then
+    if c.goal = 'cat' then insert into public.wtf_gifts (username) values (p_owner) on conflict (username) do update set claimed = null;
+    elsif c.goal = 'cap' then update public.wtf_stats set wardrobe = (select coalesce(jsonb_agg(distinct x), '[]'::jsonb) from jsonb_array_elements(coalesce(wardrobe, '[]'::jsonb) || '["fit_captain", "hat_captain"]'::jsonb) x) where username = p_owner; end if;
+    update public.wtf_crew set paid = 2 where owner = p_owner; c.paid := 2;
+  elsif n >= 1 and was < 1 then update public.wtf_crew set paid = 1 where owner = p_owner; c.paid := 1; end if;
+  if c.paid > was then
+    begin perform public.wtf_announce(case when c.paid = 2 and c.need = 1 then 'Your friend stayed! Your gift is waiting in the game.' when c.paid = 2 then 'Three friends are in. Your gift is waiting in the game!'
+      else 'Your first friend is in! Royal masala is in your bag. ' || n || ' of 3.' end, p_owner, 'Your crew is growing');
+    exception when others then null; end;
+  end if;
+end $$;
+
+create or replace function public.wtf_crew_me(p_username text, p_hash text, p_phone text default '') returns jsonb language plpgsql security definer set search_path to 'public' as $$
+declare u text := lower(p_username); c public.wtf_crew; i public.wtf_crew_in; r jsonb := jsonb_build_object('ok', true);
+begin
+  if not exists (select 1 from public.players where username = u and hash = p_hash) then return jsonb_build_object('ok', false, 'why', 'login'); end if;
+  select * into i from public.wtf_crew_in where friend = u;
+  if found then
+    if i.real_at is null then perform public.wtf_crew_settle(i.owner); select * into i from public.wtf_crew_in where friend = u; end if;
+    r := r || jsonb_build_object('from', (select display_name from public.players where username = i.owner), 'real', i.real_at is not null);
+  end if;
+  select * into c from public.wtf_crew where owner = u;
+  if found then
+    if p_phone ~ '^[0-9a-f]{16}$' and not c.phones @> array[p_phone] and coalesce(array_length(c.phones, 1), 0) < 8 then update public.wtf_crew set phones = phones || p_phone where owner = u; end if;
+    perform public.wtf_crew_settle(u); select * into c from public.wtf_crew where owner = u;
+    r := r || jsonb_build_object('mine', jsonb_build_object('code', c.code, 'goal', c.goal, 'pitch', c.pitch, 'need', c.need, 'paid', c.paid,
+      'n', (select count(*) from public.wtf_crew_in x where x.owner = u and x.real_at is not null), 'way', (select count(*) from public.wtf_crew_in x where x.owner = u and x.real_at is null)));
+  end if;
+  return r;
+end $$;
+
 notify pgrst, 'reload schema';
 
 select 'What the Fish is ready' as result, count(*) as creatures, (select count(*) from public.wtf_goods) as shop_items,

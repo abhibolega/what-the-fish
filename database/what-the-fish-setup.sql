@@ -448,10 +448,10 @@ revoke all on public.wtf_feed from public, anon, authenticated;
 create or replace function public.wtf_news()
 returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('ok', true,
-    'day', (select count(*) from public.wtf_stats where seen > now() - interval '24 hours' and catches <> '{}'::jsonb),
+    'day', (select count(*) from public.wtf_stats where seen > now() - interval '24 hours' and catches <> '{}'::jsonb and username <> 'abhinav1'),
     'items', coalesce((select jsonb_agg(jsonb_build_object('name', x.name, 'kind', x.kind, 'what', x.what, 'n', x.num, 'ago', floor(extract(epoch from now() - x.at))) order by x.at desc)
       from (select p.display_name as name, f.kind, f.what, f.num, f.at from public.wtf_feed f join public.players p using (username)
-            where f.at > now() - interval '4 days' order by f.at desc limit 6) x), '[]'::jsonb))
+            where f.at > now() - interval '4 days' and f.username <> 'abhinav1' order by f.at desc limit 6) x), '[]'::jsonb))
 $$;
 revoke all on function public.wtf_news() from public, anon, authenticated;
 grant execute on function public.wtf_news() to anon;
@@ -731,10 +731,10 @@ create or replace function public.wtf_top(p_week boolean default false)
 returns jsonb language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('name', name, 'points', points) order by points desc, name), '[]'::jsonb) from (
     (select p.display_name as name, s.ocean as points from public.wtf_stats s join public.players p using (username)
-      where not coalesce(p_week, false) and s.ocean > 0 order by s.ocean desc limit 50)
+      where not coalesce(p_week, false) and s.ocean > 0 and s.username <> 'abhinav1' order by s.ocean desc limit 50)
     union all
     (select p.display_name, w.points from public.wtf_weeks w join public.players p using (username)
-      where coalesce(p_week, false) and w.week = date_trunc('week', now() at time zone 'utc')::date and w.points > 0
+      where coalesce(p_week, false) and w.week = date_trunc('week', now() at time zone 'utc')::date and w.points > 0 and w.username <> 'abhinav1'
       order by w.points desc limit 50)
   ) x
 $$;
@@ -748,9 +748,9 @@ declare u text; wk date := date_trunc('week', now() at time zone 'utc')::date; r
 begin
   select username into u from public.players where username = lower(p_username) and hash = p_hash;
   with b as (
-    select s.username, s.ocean as points from public.wtf_stats s where not coalesce(p_week, false) and s.ocean > 0
+    select s.username, s.ocean as points from public.wtf_stats s where not coalesce(p_week, false) and s.ocean > 0 and s.username <> 'abhinav1'
     union all
-    select w.username, w.points from public.wtf_weeks w where coalesce(p_week, false) and w.week = wk and w.points > 0
+    select w.username, w.points from public.wtf_weeks w where coalesce(p_week, false) and w.week = wk and w.points > 0 and w.username <> 'abhinav1'
   ), k as (
     select b.*, rank() over (order by b.points desc) as pos, row_number() over (order by b.points desc, b.username) as n from b
   ), m as (select k.pos, k.points, k.n from k where k.username = u

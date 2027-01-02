@@ -27,7 +27,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="What the Fish!">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="wtf-build" content="20270102104942">
+<meta name="wtf-build" content="20270102121924">
 <meta name="claude:search" content="A fishing game for phones. The phone is the rod: flick it forward to cast into an illustrated pond at sunrise, tilt or swing it to steer the bait, and pull it back when something bites. Fish score points, crabs take points away, a rare whale is worth 200, and sharks, crocodiles, octopuses and turtles bite back. Fish in a pond, or in one shared ocean beside players from anywhere, with an all-time leaderboard. Up to sixteen people can join a private pond party with a 4-letter code and fish live from their own phones, four to a deck on each side, seeing each other's lines and scores. Made for phones held upright, by motion or swipes, with calm water sounds and soft music. An arcade motion-control mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
@@ -1402,7 +1402,7 @@ const REGS=[
  {n:'Quiet Mei',lk:{g:'f',sk:'#f0c49a',hf:1,ht:0,tp:3,tc:'#3f8f6b',bt:0,bc:'#23404a'},c:['Rawas','Pomfret','Hilsa'],em:[0],p:.8},
  {n:'Unlucky Bo',lk:{sk:'#c68a5e',hm:0,hc:'#b5532a',ht:2,kc:'#6f9f4a',fh:1,tp:0,tc:'#4b6fb0',bt:1,bc:'#7a6a4a'},c:['Sea cucumber','Jellyfish'],em:[6,10],p:.9},
  {n:'Captain Jo',lk:{g:'f',sk:'#8a5636',hf:6,ht:1,kc:'#23404a',tp:1,tc:'#f6f2e9',bt:0,bc:'#23404a'},c:['Cod','Tuna','Rawas'],em:[8,1],p:.9}];
-const REGS_FOR=['uday1'],regsOn=()=>{try{return !!U&&REGS_FOR.includes(String(U.u).toLowerCase())}catch{return false}}; // the players who see the dock regulars, with their line on the home page
+const regsOn=()=>{try{return !U}catch{return false}}; // only guests see the dock regulars, with their line on the home page; signed-up players fish with real people only
 const regs=new Map();let regNap=0,regFace=null;
 const regNow=()=>window.DRIFT_T??Date.now()/1000;
 // who would be here at this moment: 2 to 5 of them, changing every ten minutes or so, one at a time
